@@ -2,15 +2,13 @@
 
 library(poLCA)
 
-load(data)
+load("~/Ysabella/Vaccination data analysis/data_clean.RData")
 
-# Define the model formula (all variables must be factors or integers)
+# model formula (all variables must be factors or integers)
+form <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ house_tenure
 
-f <- cbind(vaccine_effective, last_vaccine, side_effect_concern) ~ age + sex
-
-# Fit a 3-class model
-
-model_3 <- poLCA(f, data = survey_data, nclass = 3, maxiter = 1000, graphs = TRUE)
+# fit a 3-class model
+model_3 <- poLCA(form, data = data, nclass = 3, maxiter = 1000, graphs = TRUE)
 summary(model_3)
 
 # optimal number of classes
@@ -24,7 +22,3 @@ for (k in 2:5) {
 }
 plot(2:5, BICs[2:5], type="b", xlab="Number of Classes", ylab="BIC")
 
-
-### latent class regression mixture model
-
-library(mclust)

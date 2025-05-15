@@ -61,6 +61,8 @@ data <- vaccine_survey |>
 # "Facebook", "X", "LinkedIn", "Pinterest", "Instagram", "Snapchat", "TikTok", "Facebook Messenger", "WhatsApp", "Skype"
 # "Gross household income"
 # "Gross personal income"
+
+save(data, file = "~/Ysabella/Vaccination data analysis/data_clean.RData")
 ```
 
 ```{r fig.height=10}
