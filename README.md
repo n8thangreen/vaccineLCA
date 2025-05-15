@@ -1,4 +1,4 @@
-﻿# Vaccine analysis
+# Vaccine analysis {#vaccine-analysis}
 
 As part of the pan-London "Why We Get Vaccinated" campaign conducted a baseline survey of about 2000 people via YouGov. It had both multiple choice questions and open text questions.
 
@@ -6,6 +6,6 @@ Academics at Nottingham completed the linguistic analysis of the open text quest
 
 This analysis will perform the following:
 
-* _Fit models to the survey data_ to understand the responses for different demographic groups and cohorts of respondents to inform future plans
+-   *Fit models to the survey data* to understand the responses for different demographic groups and cohorts of respondents to inform future plans
 
-* _Combine linguistic analysis with closed text question analysis_ to better understand possible intervention opportunities and language to use
+-   *Combine linguistic analysis with closed text question analysis* to better understand possible intervention opportunities and language to use
