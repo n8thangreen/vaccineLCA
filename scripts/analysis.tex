@@ -1,0 +1,939 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{float}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+\usepackage{xcolor}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{\vspace{-2.5em}}
+
+\begin{document}
+
+\section{analysis script}\label{analysis-script}
+
+(e.g.~a person is likely to have positive views about vaccinations if
+their demographics are X and Y, where as those with A and B demographics
+are more likely to have negative views about vaccinations). Ultimately,
+we want to be able to see if the data helps us understand the
+differences in responses for different types of people which might help
+develop approaches to reach those people differently or focus particular
+messaging (e.g.~white middle aged men don't typically see campaigns, but
+get their information mostly from radio) and how we need to shape that
+messaging (e.g.~Bangladeshi young women are worried about X and Y, but
+not A) A lot of vaccination data is done by region (e.g.~south east
+London) / borough or IMD and ethnicity so we can use those as the base
+categories that the data is split by.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(readr)}
+\FunctionTok{library}\NormalTok{(dplyr)}
+\FunctionTok{library}\NormalTok{(forcats)}
+\FunctionTok{library}\NormalTok{(effects)}
+\FunctionTok{library}\NormalTok{(ggeffects)}
+\FunctionTok{library}\NormalTok{(ggplot2)}
+\FunctionTok{library}\NormalTok{(sjPlot)}
+\FunctionTok{library}\NormalTok{(dotwhisker)}
+\FunctionTok{library}\NormalTok{(broom)}
+\FunctionTok{library}\NormalTok{(knitr)}
+\FunctionTok{library}\NormalTok{(kableExtra)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{vaccine\_survey }\OtherTok{\textless{}{-}} \FunctionTok{read\_csv}\NormalTok{(}\StringTok{"\textasciitilde{}/Ysabella/Vaccination data analysis/Vaccine Survey.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Rows: 2053 Columns: 127
+## -- Column specification --------------------------------------------------------
+## Delimiter: ","
+## chr (127): Gender, Age, Social Grade, Government Region, Marital Status, Wor...
+## 
+## i Use `spec()` to retrieve the full column specification for this data.
+## i Specify the column types or set `show_col_types = FALSE` to quiet this message.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{data }\OtherTok{\textless{}{-}}\NormalTok{ vaccine\_survey }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{vacc\_last\_yr =} \FunctionTok{as.factor}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Received flu vaccine last winter}\StringTok{\textasciigrave{}}\NormalTok{),}
+         \AttributeTok{vacc\_next\_yr =} \FunctionTok{as.factor}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Flu vaccine likelihood in next year}\StringTok{\textasciigrave{}}\NormalTok{),}
+         \AttributeTok{mmr\_doses =} \FunctionTok{as.factor}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Oldest child received MMR doses}\StringTok{\textasciigrave{}}\NormalTok{),}
+         \AttributeTok{vacc\_eff =} \FunctionTok{as.factor}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Vaccines are effective}\StringTok{\textasciigrave{}}\NormalTok{),}
+         \AttributeTok{concerned =} \FunctionTok{as.factor}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{I am concerned about serious adverse effects (i.e. negative side effects or unwanted results) of vaccines}\StringTok{\textasciigrave{}}\NormalTok{),}
+         \AttributeTok{vacc\_important =} \FunctionTok{factor}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Childhood vaccines are important for a child\textquotesingle{}s health}\StringTok{\textasciigrave{}}\NormalTok{),}
+         \AttributeTok{negative\_hear =} \StringTok{\textasciigrave{}}\AttributeTok{Not applicable {-} I\textquotesingle{}ve only heard negative comments about one or more of these campaigns}\StringTok{\textasciigrave{}}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+
+  \CommentTok{\# combine working status to single column}
+  \FunctionTok{mutate}\NormalTok{(}\FunctionTok{across}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"Working full time"}\NormalTok{, }\StringTok{"Working part time"}\NormalTok{, }\StringTok{"Full time student"}\NormalTok{, }\StringTok{"Retired"}\NormalTok{, }\StringTok{"Unemployed"}\NormalTok{, }\StringTok{"Not working/ Other"}\NormalTok{),}
+                \SpecialCharTok{\textasciitilde{}} \FunctionTok{if\_else}\NormalTok{(.x }\SpecialCharTok{==} \StringTok{"y"}\NormalTok{, }\FunctionTok{cur\_column}\NormalTok{(), }\ConstantTok{NA\_character\_}\NormalTok{))) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{working\_status =} \FunctionTok{coalesce}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Working full time}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{Working part time}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{Full time student}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{Retired}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{Unemployed}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{Not working/ Other}\StringTok{\textasciigrave{}}\NormalTok{),}
+         \AttributeTok{working\_status =} \FunctionTok{as.factor}\NormalTok{(working\_status)) }\SpecialCharTok{|\textgreater{}}
+
+  \CommentTok{\# combine children in household to single column}
+  \FunctionTok{mutate}\NormalTok{(}\FunctionTok{across}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"0"}\NormalTok{, }\StringTok{"1"}\NormalTok{, }\StringTok{"2"}\NormalTok{, }\StringTok{"3+"}\NormalTok{, }\StringTok{"Refused"}\NormalTok{),}
+                \SpecialCharTok{\textasciitilde{}} \FunctionTok{if\_else}\NormalTok{(.x }\SpecialCharTok{==} \StringTok{"y"}\NormalTok{, }\FunctionTok{cur\_column}\NormalTok{(), }\ConstantTok{NA\_character\_}\NormalTok{))) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{children\_in\_household =} \FunctionTok{coalesce}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{0}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{1}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{2}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{3+}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{Refused}\StringTok{\textasciigrave{}}\NormalTok{),}
+         \AttributeTok{children\_in\_household =} \FunctionTok{as.factor}\NormalTok{(children\_in\_household)) }\SpecialCharTok{|\textgreater{}}
+
+  \CommentTok{\# combine parent or guardian to single column}
+  \FunctionTok{mutate}\NormalTok{(}\FunctionTok{across}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"Not parent/ guardian"}\NormalTok{, }\StringTok{"4 years and under"}\NormalTok{, }\StringTok{"5 to 11 years"}\NormalTok{, }\StringTok{"12 to 16 years"}\NormalTok{, }\StringTok{"17 to 18 years"}\NormalTok{, }\StringTok{"18 years and under"}\NormalTok{, }\StringTok{"Over 18 years"}\NormalTok{),}
+                \SpecialCharTok{\textasciitilde{}} \FunctionTok{if\_else}\NormalTok{(.x }\SpecialCharTok{==} \StringTok{"y"}\NormalTok{, }\FunctionTok{cur\_column}\NormalTok{(), }\ConstantTok{NA\_character\_}\NormalTok{))) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{parent\_guardian =} \FunctionTok{coalesce}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Not parent/ guardian}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{4 years and under}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{5 to 11 years}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{12 to 16 years}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{17 to 18 years}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{18 years and under}\StringTok{\textasciigrave{}}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{Over 18 years}\StringTok{\textasciigrave{}}\NormalTok{),}
+         \AttributeTok{parent\_guardian =} \FunctionTok{as.factor}\NormalTok{(parent\_guardian)) }\SpecialCharTok{|\textgreater{}}
+
+  \CommentTok{\# add a house tenure blank label}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{house\_tenure =} \FunctionTok{ifelse}\NormalTok{(}\FunctionTok{is.na}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{House Tenure}\StringTok{\textasciigrave{}}\NormalTok{), }\StringTok{"blank"}\NormalTok{, }\StringTok{\textasciigrave{}}\AttributeTok{House Tenure}\StringTok{\textasciigrave{}}\NormalTok{),}
+         \AttributeTok{house\_tenure =} \FunctionTok{as.factor}\NormalTok{(house\_tenure)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{Age =} \FunctionTok{factor}\NormalTok{(Age, }\AttributeTok{levels =} \FunctionTok{c}\NormalTok{(}\StringTok{"18{-}24"}\NormalTok{, }\StringTok{"25{-}34"}\NormalTok{, }\StringTok{"35{-}44"}\NormalTok{, }\StringTok{"45{-}54"}\NormalTok{, }\StringTok{"55+"}\NormalTok{)),  }\CommentTok{\#, ordered = TRUE}
+         \AttributeTok{Gender =} \FunctionTok{as.factor}\NormalTok{(Gender))}
+
+\CommentTok{\# other demographic variables are:}
+\CommentTok{\# "Facebook", "X", "LinkedIn", "Pinterest", "Instagram", "Snapchat", "TikTok", "Facebook Messenger", "WhatsApp", "Skype"}
+\CommentTok{\# "Gross household income"}
+\CommentTok{\# "Gross personal income"}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\#\# vaccinated last year}
+
+\NormalTok{dat\_last\_yr }\OtherTok{\textless{}{-}}\NormalTok{ data }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(vacc\_last\_yr }\SpecialCharTok{!=} \StringTok{"Don\textquotesingle{}t know/ can\textquotesingle{}t recall"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{vacc\_last\_yr =} \FunctionTok{fct\_drop}\NormalTok{(vacc\_last\_yr),}
+         \AttributeTok{vacc\_last\_yr =} \FunctionTok{as.numeric}\NormalTok{(vacc\_last\_yr) }\SpecialCharTok{{-}} \DecValTok{1}\NormalTok{)}
+
+\NormalTok{fit }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(vacc\_last\_yr }\SpecialCharTok{\textasciitilde{}}\NormalTok{ Age }\SpecialCharTok{+}\NormalTok{ Gender, }\AttributeTok{data =}\NormalTok{ dat\_last\_yr)}
+
+\NormalTok{broom}\SpecialCharTok{::}\FunctionTok{tidy}\NormalTok{(fit, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{3}\NormalTok{, }\AttributeTok{caption =} \StringTok{"Logistic Regression Results"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{kable\_styling}\NormalTok{(}\AttributeTok{full\_width =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[t]{lrrrrrr}
+\caption{\label{tab:unnamed-chunk-3}Logistic Regression Results}\\
+\toprule
+term & estimate & std.error & statistic & p.value & conf.low & conf.high\\
+\midrule
+(Intercept) & 0.404 & 0.035 & 11.677 & 0.000 & 0.337 & 0.472\\
+Age25-34 & -0.076 & 0.039 & -1.956 & 0.051 & -0.152 & 0.000\\
+Age35-44 & 0.007 & 0.042 & 0.174 & 0.862 & -0.076 & 0.091\\
+Age45-54 & -0.047 & 0.045 & -1.046 & 0.296 & -0.134 & 0.041\\
+Age55+ & 0.265 & 0.038 & 6.979 & 0.000 & 0.191 & 0.339\\
+\addlinespace
+GenderMale & 0.045 & 0.022 & 2.054 & 0.040 & 0.002 & 0.087\\
+\bottomrule
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(vacc\_last\_yr }\SpecialCharTok{\textasciitilde{}}\NormalTok{ working\_status }\SpecialCharTok{+}\NormalTok{ children\_in\_household }\SpecialCharTok{+}\NormalTok{ parent\_guardian }\SpecialCharTok{+}\NormalTok{ house\_tenure, }\AttributeTok{data =}\NormalTok{ dat\_last\_yr)}
+
+\NormalTok{broom}\SpecialCharTok{::}\FunctionTok{tidy}\NormalTok{(fit, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{3}\NormalTok{, }\AttributeTok{caption =} \StringTok{"Logistic Regression Results"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{kable\_styling}\NormalTok{(}\AttributeTok{full\_width =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[t]{lrrrrrr}
+\caption{\label{tab:unnamed-chunk-3}Logistic Regression Results}\\
+\toprule
+term & estimate & std.error & statistic & p.value & conf.low & conf.high\\
+\midrule
+(Intercept) & 0.371 & 0.092 & 4.035 & 0.000 & 0.191 & 0.552\\
+working\_statusNot working/ Other & 0.074 & 0.065 & 1.139 & 0.255 & -0.053 & 0.200\\
+working\_statusRetired & 0.318 & 0.065 & 4.889 & 0.000 & 0.190 & 0.445\\
+working\_statusUnemployed & -0.042 & 0.068 & -0.621 & 0.535 & -0.175 & 0.091\\
+working\_statusWorking full time & 0.055 & 0.057 & 0.962 & 0.336 & -0.057 & 0.166\\
+\addlinespace
+working\_statusWorking part time & 0.075 & 0.061 & 1.224 & 0.221 & -0.045 & 0.194\\
+children\_in\_household1 & 0.055 & 0.046 & 1.197 & 0.231 & -0.035 & 0.144\\
+children\_in\_household2 & -0.027 & 0.051 & -0.525 & 0.600 & -0.126 & 0.073\\
+children\_in\_household3+ & 0.084 & 0.056 & 1.516 & 0.130 & -0.025 & 0.193\\
+children\_in\_householdRefused & 0.058 & 0.052 & 1.106 & 0.269 & -0.045 & 0.160\\
+\addlinespace
+parent\_guardian17 to 18 years & -0.067 & 0.098 & -0.677 & 0.498 & -0.260 & 0.126\\
+parent\_guardian4 years and under & 0.080 & 0.060 & 1.342 & 0.180 & -0.037 & 0.197\\
+parent\_guardian5 to 11 years & -0.127 & 0.057 & -2.240 & 0.025 & -0.239 & -0.016\\
+parent\_guardianNot parent/ guardian & 0.009 & 0.059 & 0.150 & 0.881 & -0.107 & 0.125\\
+parent\_guardianOver 18 years & 0.050 & 0.065 & 0.779 & 0.436 & -0.076 & 0.177\\
+\addlinespace
+house\_tenureNeither I live rent-free with my parents, family or friends & -0.054 & 0.060 & -0.898 & 0.370 & -0.171 & 0.064\\
+house\_tenureNeither I live with my parents, family or friends but pay some rent to them & -0.106 & 0.064 & -1.648 & 0.100 & -0.232 & 0.020\\
+house\_tenureOther & -0.145 & 0.078 & -1.852 & 0.064 & -0.298 & 0.008\\
+house\_tenureOwn (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent) & 0.020 & 0.083 & 0.240 & 0.810 & -0.143 & 0.183\\
+house\_tenureOwn outright & 0.113 & 0.048 & 2.371 & 0.018 & 0.020 & 0.207\\
+\addlinespace
+house\_tenureOwn with a mortgage & 0.036 & 0.049 & 0.733 & 0.464 & -0.060 & 0.131\\
+house\_tenureRent from a housing association & -0.068 & 0.059 & -1.139 & 0.255 & -0.184 & 0.049\\
+house\_tenureRent from a private landlord & -0.085 & 0.047 & -1.832 & 0.067 & -0.176 & 0.006\\
+house\_tenureRent from my local authority & -0.012 & 0.061 & -0.201 & 0.841 & -0.131 & 0.107\\
+\bottomrule
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# plot(allEffects(fit))}
+
+\NormalTok{eff\_list }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(}\FunctionTok{allEffects}\NormalTok{(fit))}
+
+\CommentTok{\# Convert to list of data frames with a consistent column name}
+\NormalTok{eff\_df }\OtherTok{\textless{}{-}}
+\NormalTok{  purrr}\SpecialCharTok{::}\FunctionTok{map}\NormalTok{(}\FunctionTok{names}\NormalTok{(eff\_list), }\ControlFlowTok{function}\NormalTok{(varname) \{}
+\NormalTok{    df }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(eff\_list[[varname]])}
+    \FunctionTok{colnames}\NormalTok{(df)[}\DecValTok{1}\NormalTok{] }\OtherTok{\textless{}{-}} \StringTok{"predictor\_level"}         \CommentTok{\# Rename first column}
+\NormalTok{    df}\SpecialCharTok{$}\NormalTok{predictor }\OtherTok{\textless{}{-}}\NormalTok{ varname                      }\CommentTok{\# Add new column with variable name}
+\NormalTok{    df}
+\NormalTok{  \}) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{bind\_rows}\NormalTok{()}
+
+\FunctionTok{ggplot}\NormalTok{(eff\_df, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ predictor\_level, }\AttributeTok{y =}\NormalTok{ fit)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_errorbar}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{ymin =}\NormalTok{ lower, }\AttributeTok{ymax =}\NormalTok{ upper), }\AttributeTok{width =} \FloatTok{0.2}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{facet\_grid}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ predictor, }\AttributeTok{scales =} \StringTok{"free\_x"}\NormalTok{, }\AttributeTok{drop =} \ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{analysis_files/figure-latex/unnamed-chunk-3-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{tidy}\NormalTok{(}\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{dwplot}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_vline}\NormalTok{(}\AttributeTok{xintercept =} \DecValTok{0}\NormalTok{, }\AttributeTok{linetype =} \StringTok{"dashed"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{legend.position =} \StringTok{"none"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{analysis_files/figure-latex/unnamed-chunk-3-2.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\#\# vaccinated next year}
+
+\NormalTok{dat\_next\_yr }\OtherTok{\textless{}{-}}\NormalTok{ data }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(vacc\_next\_yr }\SpecialCharTok{!=} \StringTok{"Don\textquotesingle{}t know/ unsure"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{vacc\_next\_yr =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{    vacc\_next\_yr }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Fairly likely"}\NormalTok{, }\StringTok{"Very likely"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \DecValTok{1}\NormalTok{,}
+\NormalTok{    vacc\_next\_yr }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Not at all likely"}\NormalTok{, }\StringTok{"Not very likely"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \DecValTok{0}
+\NormalTok{  ))}
+
+\NormalTok{fit }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(vacc\_next\_yr }\SpecialCharTok{\textasciitilde{}}\NormalTok{ Age }\SpecialCharTok{+}\NormalTok{ Gender, }\AttributeTok{data =}\NormalTok{ dat\_next\_yr)}
+
+\NormalTok{broom}\SpecialCharTok{::}\FunctionTok{tidy}\NormalTok{(fit, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{3}\NormalTok{, }\AttributeTok{caption =} \StringTok{"Logistic Regression Results"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{kable\_styling}\NormalTok{(}\AttributeTok{full\_width =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[t]{lrrrrrr}
+\caption{\label{tab:unnamed-chunk-3}Logistic Regression Results}\\
+\toprule
+term & estimate & std.error & statistic & p.value & conf.low & conf.high\\
+\midrule
+(Intercept) & 0.585 & 0.035 & 16.876 & 0.000 & 0.517 & 0.653\\
+Age25-34 & -0.072 & 0.039 & -1.837 & 0.066 & -0.149 & 0.005\\
+Age35-44 & -0.097 & 0.043 & -2.287 & 0.022 & -0.181 & -0.014\\
+Age45-54 & -0.142 & 0.045 & -3.141 & 0.002 & -0.230 & -0.053\\
+Age55+ & 0.128 & 0.038 & 3.353 & 0.001 & 0.053 & 0.203\\
+\addlinespace
+GenderMale & 0.068 & 0.022 & 3.091 & 0.002 & 0.025 & 0.111\\
+\bottomrule
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(vacc\_next\_yr }\SpecialCharTok{\textasciitilde{}}\NormalTok{ working\_status }\SpecialCharTok{+}\NormalTok{ children\_in\_household }\SpecialCharTok{+}\NormalTok{ parent\_guardian }\SpecialCharTok{+}\NormalTok{ house\_tenure, }\AttributeTok{data =}\NormalTok{ dat\_next\_yr)}
+
+\NormalTok{broom}\SpecialCharTok{::}\FunctionTok{tidy}\NormalTok{(fit, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{3}\NormalTok{, }\AttributeTok{caption =} \StringTok{"Logistic Regression Results"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{kable\_styling}\NormalTok{(}\AttributeTok{full\_width =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[t]{lrrrrrr}
+\caption{\label{tab:unnamed-chunk-3}Logistic Regression Results}\\
+\toprule
+term & estimate & std.error & statistic & p.value & conf.low & conf.high\\
+\midrule
+(Intercept) & 0.454 & 0.093 & 4.866 & 0.000 & 0.271 & 0.636\\
+working\_statusNot working/ Other & 0.003 & 0.065 & 0.042 & 0.966 & -0.125 & 0.131\\
+working\_statusRetired & 0.187 & 0.066 & 2.839 & 0.005 & 0.058 & 0.316\\
+working\_statusUnemployed & -0.037 & 0.069 & -0.534 & 0.594 & -0.172 & 0.098\\
+working\_statusWorking full time & 0.023 & 0.058 & 0.407 & 0.684 & -0.089 & 0.136\\
+\addlinespace
+working\_statusWorking part time & -0.005 & 0.062 & -0.082 & 0.934 & -0.126 & 0.115\\
+children\_in\_household1 & 0.082 & 0.047 & 1.744 & 0.081 & -0.010 & 0.173\\
+children\_in\_household2 & 0.089 & 0.052 & 1.699 & 0.089 & -0.014 & 0.192\\
+children\_in\_household3+ & 0.160 & 0.056 & 2.871 & 0.004 & 0.051 & 0.270\\
+children\_in\_householdRefused & 0.084 & 0.051 & 1.653 & 0.099 & -0.016 & 0.184\\
+\addlinespace
+parent\_guardian17 to 18 years & 0.020 & 0.100 & 0.200 & 0.841 & -0.176 & 0.216\\
+parent\_guardian4 years and under & 0.066 & 0.060 & 1.105 & 0.270 & -0.051 & 0.183\\
+parent\_guardian5 to 11 years & -0.013 & 0.059 & -0.215 & 0.830 & -0.128 & 0.102\\
+parent\_guardianNot parent/ guardian & 0.019 & 0.060 & 0.312 & 0.755 & -0.098 & 0.136\\
+parent\_guardianOver 18 years & 0.072 & 0.065 & 1.097 & 0.273 & -0.056 & 0.199\\
+\addlinespace
+house\_tenureNeither I live rent-free with my parents, family or friends & 0.033 & 0.061 & 0.539 & 0.590 & -0.086 & 0.151\\
+house\_tenureNeither I live with my parents, family or friends but pay some rent to them & 0.019 & 0.065 & 0.293 & 0.769 & -0.109 & 0.148\\
+house\_tenureOther & -0.029 & 0.080 & -0.357 & 0.721 & -0.186 & 0.129\\
+house\_tenureOwn (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent) & 0.058 & 0.084 & 0.700 & 0.484 & -0.105 & 0.222\\
+house\_tenureOwn outright & 0.160 & 0.049 & 3.250 & 0.001 & 0.063 & 0.256\\
+\addlinespace
+house\_tenureOwn with a mortgage & 0.048 & 0.049 & 0.972 & 0.331 & -0.049 & 0.145\\
+house\_tenureRent from a housing association & -0.017 & 0.061 & -0.285 & 0.775 & -0.136 & 0.101\\
+house\_tenureRent from a private landlord & -0.038 & 0.047 & -0.810 & 0.418 & -0.131 & 0.054\\
+house\_tenureRent from my local authority & 0.093 & 0.062 & 1.508 & 0.132 & -0.028 & 0.215\\
+\bottomrule
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# plot(allEffects(fit))}
+
+\NormalTok{eff\_list }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(}\FunctionTok{allEffects}\NormalTok{(fit))}
+
+\CommentTok{\# Convert to list of data frames with a consistent column name}
+\NormalTok{eff\_df }\OtherTok{\textless{}{-}}
+\NormalTok{  purrr}\SpecialCharTok{::}\FunctionTok{map}\NormalTok{(}\FunctionTok{names}\NormalTok{(eff\_list), }\ControlFlowTok{function}\NormalTok{(varname) \{}
+\NormalTok{    df }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(eff\_list[[varname]])}
+    \FunctionTok{colnames}\NormalTok{(df)[}\DecValTok{1}\NormalTok{] }\OtherTok{\textless{}{-}} \StringTok{"predictor\_level"}         \CommentTok{\# Rename first column}
+\NormalTok{    df}\SpecialCharTok{$}\NormalTok{predictor }\OtherTok{\textless{}{-}}\NormalTok{ varname                      }\CommentTok{\# Add new column with variable name}
+\NormalTok{    df}
+\NormalTok{  \}) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{bind\_rows}\NormalTok{()}
+
+\FunctionTok{ggplot}\NormalTok{(eff\_df, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ predictor\_level, }\AttributeTok{y =}\NormalTok{ fit)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_errorbar}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{ymin =}\NormalTok{ lower, }\AttributeTok{ymax =}\NormalTok{ upper), }\AttributeTok{width =} \FloatTok{0.2}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{facet\_grid}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ predictor, }\AttributeTok{scales =} \StringTok{"free\_x"}\NormalTok{, }\AttributeTok{drop =} \ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{analysis_files/figure-latex/unnamed-chunk-3-3.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{tidy}\NormalTok{(}\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{dwplot}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_vline}\NormalTok{(}\AttributeTok{xintercept =} \DecValTok{0}\NormalTok{, }\AttributeTok{linetype =} \StringTok{"dashed"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{legend.position =} \StringTok{"none"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{analysis_files/figure-latex/unnamed-chunk-3-4.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\#\# MMR doses}
+
+\NormalTok{dat\_mmr }\OtherTok{\textless{}{-}}\NormalTok{ data }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(}\SpecialCharTok{!}\NormalTok{mmr\_doses }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Don\textquotesingle{}t know/ unsure"}\NormalTok{,}
+                              \StringTok{"Not applicable {-} My oldest child is still not old enough to get the MMR vaccine"}\NormalTok{)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{mmr\_doses =} \FunctionTok{fct\_drop}\NormalTok{(mmr\_doses),}
+         \AttributeTok{mmr\_doses =} \FunctionTok{as.numeric}\NormalTok{(mmr\_doses) }\SpecialCharTok{{-}} \DecValTok{1}\NormalTok{)}
+
+\NormalTok{fit }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(mmr\_doses }\SpecialCharTok{\textasciitilde{}}\NormalTok{ Age }\SpecialCharTok{+}\NormalTok{ Gender, }\AttributeTok{data =}\NormalTok{ dat\_mmr)}
+
+\NormalTok{broom}\SpecialCharTok{::}\FunctionTok{tidy}\NormalTok{(fit, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{3}\NormalTok{, }\AttributeTok{caption =} \StringTok{"Logistic Regression Results"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{kable\_styling}\NormalTok{(}\AttributeTok{full\_width =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[t]{lrrrrrr}
+\caption{\label{tab:unnamed-chunk-3}Logistic Regression Results}\\
+\toprule
+term & estimate & std.error & statistic & p.value & conf.low & conf.high\\
+\midrule
+(Intercept) & 0.774 & 0.053 & 14.672 & 0.000 & 0.671 & 0.878\\
+Age25-34 & 0.088 & 0.057 & 1.559 & 0.119 & -0.023 & 0.199\\
+Age35-44 & 0.123 & 0.058 & 2.138 & 0.033 & 0.010 & 0.236\\
+Age45-54 & 0.132 & 0.058 & 2.285 & 0.023 & 0.019 & 0.246\\
+Age55+ & 0.131 & 0.054 & 2.439 & 0.015 & 0.026 & 0.237\\
+\addlinespace
+GenderMale & -0.008 & 0.022 & -0.367 & 0.714 & -0.052 & 0.036\\
+\bottomrule
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(mmr\_doses }\SpecialCharTok{\textasciitilde{}}\NormalTok{ working\_status }\SpecialCharTok{+}\NormalTok{ children\_in\_household }\SpecialCharTok{+}\NormalTok{ parent\_guardian }\SpecialCharTok{+}\NormalTok{ house\_tenure, }\AttributeTok{data =}\NormalTok{ dat\_mmr)}
+
+\NormalTok{broom}\SpecialCharTok{::}\FunctionTok{tidy}\NormalTok{(fit, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{3}\NormalTok{, }\AttributeTok{caption =} \StringTok{"Logistic Regression Results"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{kable\_styling}\NormalTok{(}\AttributeTok{full\_width =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[t]{lrrrrrr}
+\caption{\label{tab:unnamed-chunk-3}Logistic Regression Results}\\
+\toprule
+term & estimate & std.error & statistic & p.value & conf.low & conf.high\\
+\midrule
+(Intercept) & 0.383 & 0.194 & 1.973 & 0.049 & 0.003 & 0.763\\
+working\_statusNot working/ Other & 0.519 & 0.190 & 2.730 & 0.006 & 0.146 & 0.891\\
+working\_statusRetired & 0.473 & 0.189 & 2.503 & 0.013 & 0.103 & 0.844\\
+working\_statusUnemployed & 0.525 & 0.195 & 2.688 & 0.007 & 0.142 & 0.908\\
+working\_statusWorking full time & 0.502 & 0.186 & 2.700 & 0.007 & 0.138 & 0.867\\
+\addlinespace
+working\_statusWorking part time & 0.464 & 0.187 & 2.476 & 0.013 & 0.097 & 0.831\\
+children\_in\_household1 & 0.011 & 0.053 & 0.203 & 0.839 & -0.094 & 0.115\\
+children\_in\_household2 & 0.085 & 0.055 & 1.553 & 0.121 & -0.022 & 0.192\\
+children\_in\_household3+ & 0.042 & 0.061 & 0.689 & 0.491 & -0.078 & 0.162\\
+children\_in\_householdRefused & -0.023 & 0.073 & -0.318 & 0.750 & -0.167 & 0.120\\
+\addlinespace
+parent\_guardian17 to 18 years & 0.006 & 0.067 & 0.088 & 0.930 & -0.125 & 0.137\\
+parent\_guardian4 years and under & -0.002 & 0.041 & -0.048 & 0.962 & -0.082 & 0.078\\
+parent\_guardian5 to 11 years & -0.027 & 0.039 & -0.696 & 0.486 & -0.104 & 0.049\\
+parent\_guardianOver 18 years & 0.056 & 0.058 & 0.958 & 0.338 & -0.058 & 0.169\\
+house\_tenureNeither I live rent-free with my parents, family or friends & -0.238 & 0.110 & -2.165 & 0.031 & -0.453 & -0.022\\
+\addlinespace
+house\_tenureNeither I live with my parents, family or friends but pay some rent to them & -0.066 & 0.104 & -0.640 & 0.522 & -0.270 & 0.137\\
+house\_tenureOther & -0.033 & 0.093 & -0.355 & 0.722 & -0.215 & 0.149\\
+house\_tenureOwn (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent) & -0.017 & 0.091 & -0.191 & 0.849 & -0.196 & 0.162\\
+house\_tenureOwn outright & -0.002 & 0.054 & -0.044 & 0.965 & -0.108 & 0.103\\
+house\_tenureOwn with a mortgage & 0.046 & 0.054 & 0.845 & 0.398 & -0.061 & 0.153\\
+\addlinespace
+house\_tenureRent from a housing association & -0.095 & 0.065 & -1.475 & 0.141 & -0.222 & 0.031\\
+house\_tenureRent from a private landlord & -0.104 & 0.057 & -1.834 & 0.067 & -0.216 & 0.007\\
+house\_tenureRent from my local authority & -0.120 & 0.065 & -1.856 & 0.064 & -0.246 & 0.007\\
+\bottomrule
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# plot(allEffects(fit))}
+
+\NormalTok{eff\_list }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(}\FunctionTok{allEffects}\NormalTok{(fit))}
+
+\CommentTok{\# Convert to list of data frames with a consistent column name}
+\NormalTok{eff\_df }\OtherTok{\textless{}{-}}
+\NormalTok{  purrr}\SpecialCharTok{::}\FunctionTok{map}\NormalTok{(}\FunctionTok{names}\NormalTok{(eff\_list), }\ControlFlowTok{function}\NormalTok{(varname) \{}
+\NormalTok{    df }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(eff\_list[[varname]])}
+    \FunctionTok{colnames}\NormalTok{(df)[}\DecValTok{1}\NormalTok{] }\OtherTok{\textless{}{-}} \StringTok{"predictor\_level"}         \CommentTok{\# Rename first column}
+\NormalTok{    df}\SpecialCharTok{$}\NormalTok{predictor }\OtherTok{\textless{}{-}}\NormalTok{ varname                      }\CommentTok{\# Add new column with variable name}
+\NormalTok{    df}
+\NormalTok{  \}) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{bind\_rows}\NormalTok{()}
+
+\FunctionTok{ggplot}\NormalTok{(eff\_df, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ predictor\_level, }\AttributeTok{y =}\NormalTok{ fit)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_errorbar}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{ymin =}\NormalTok{ lower, }\AttributeTok{ymax =}\NormalTok{ upper), }\AttributeTok{width =} \FloatTok{0.2}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{facet\_grid}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ predictor, }\AttributeTok{scales =} \StringTok{"free\_x"}\NormalTok{, }\AttributeTok{drop =} \ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{analysis_files/figure-latex/unnamed-chunk-3-5.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{tidy}\NormalTok{(}\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{dwplot}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_vline}\NormalTok{(}\AttributeTok{xintercept =} \DecValTok{0}\NormalTok{, }\AttributeTok{linetype =} \StringTok{"dashed"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{legend.position =} \StringTok{"none"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{analysis_files/figure-latex/unnamed-chunk-3-6.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\#\# vaccine effective}
+
+\NormalTok{dat\_vacc\_eff }\OtherTok{\textless{}{-}}\NormalTok{ data }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(vacc\_eff }\SpecialCharTok{!=} \StringTok{"Neither agree nor disagree"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{vacc\_eff =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{    vacc\_eff }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Strongly agree"}\NormalTok{, }\StringTok{"Tend to agree"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \DecValTok{1}\NormalTok{,}
+\NormalTok{    vacc\_eff }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Strongly disagree"}\NormalTok{, }\StringTok{"Tend to disagree"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \DecValTok{0}
+\NormalTok{  ))}
+
+\NormalTok{fit }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(vacc\_eff }\SpecialCharTok{\textasciitilde{}}\NormalTok{ Age }\SpecialCharTok{+}\NormalTok{ Gender, }\AttributeTok{data =}\NormalTok{ dat\_vacc\_eff)}
+
+\NormalTok{broom}\SpecialCharTok{::}\FunctionTok{tidy}\NormalTok{(fit, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{3}\NormalTok{, }\AttributeTok{caption =} \StringTok{"Logistic Regression Results"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{kable\_styling}\NormalTok{(}\AttributeTok{full\_width =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[t]{lrrrrrr}
+\caption{\label{tab:unnamed-chunk-3}Logistic Regression Results}\\
+\toprule
+term & estimate & std.error & statistic & p.value & conf.low & conf.high\\
+\midrule
+(Intercept) & 0.957 & 0.013 & 76.269 & 0.000 & 0.932 & 0.982\\
+Age25-34 & 0.015 & 0.014 & 1.028 & 0.304 & -0.013 & 0.042\\
+Age35-44 & -0.009 & 0.016 & -0.548 & 0.583 & -0.039 & 0.022\\
+Age45-54 & -0.004 & 0.017 & -0.249 & 0.803 & -0.037 & 0.029\\
+Age55+ & -0.002 & 0.014 & -0.162 & 0.871 & -0.029 & 0.025\\
+\addlinespace
+GenderMale & 0.021 & 0.008 & 2.528 & 0.012 & 0.005 & 0.037\\
+\bottomrule
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(vacc\_eff }\SpecialCharTok{\textasciitilde{}}\NormalTok{ working\_status }\SpecialCharTok{+}\NormalTok{ children\_in\_household }\SpecialCharTok{+}\NormalTok{ parent\_guardian }\SpecialCharTok{+}\NormalTok{ house\_tenure, }\AttributeTok{data =}\NormalTok{ dat\_vacc\_eff)}
+
+\NormalTok{broom}\SpecialCharTok{::}\FunctionTok{tidy}\NormalTok{(fit, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{3}\NormalTok{, }\AttributeTok{caption =} \StringTok{"Logistic Regression Results"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{kable\_styling}\NormalTok{(}\AttributeTok{full\_width =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[t]{lrrrrrr}
+\caption{\label{tab:unnamed-chunk-3}Logistic Regression Results}\\
+\toprule
+term & estimate & std.error & statistic & p.value & conf.low & conf.high\\
+\midrule
+(Intercept) & 1.013 & 0.034 & 29.576 & 0.000 & 0.946 & 1.080\\
+working\_statusNot working/ Other & -0.027 & 0.024 & -1.154 & 0.249 & -0.074 & 0.019\\
+working\_statusRetired & -0.053 & 0.024 & -2.191 & 0.029 & -0.100 & -0.006\\
+working\_statusUnemployed & -0.034 & 0.025 & -1.328 & 0.184 & -0.083 & 0.016\\
+working\_statusWorking full time & -0.026 & 0.021 & -1.226 & 0.220 & -0.066 & 0.015\\
+\addlinespace
+working\_statusWorking part time & -0.003 & 0.022 & -0.127 & 0.899 & -0.046 & 0.041\\
+children\_in\_household1 & 0.003 & 0.017 & 0.174 & 0.862 & -0.031 & 0.037\\
+children\_in\_household2 & 0.011 & 0.019 & 0.606 & 0.545 & -0.026 & 0.049\\
+children\_in\_household3+ & 0.026 & 0.021 & 1.235 & 0.217 & -0.015 & 0.067\\
+children\_in\_householdRefused & -0.025 & 0.020 & -1.265 & 0.206 & -0.063 & 0.014\\
+\addlinespace
+parent\_guardian17 to 18 years & -0.022 & 0.036 & -0.603 & 0.547 & -0.093 & 0.049\\
+parent\_guardian4 years and under & -0.049 & 0.022 & -2.182 & 0.029 & -0.092 & -0.005\\
+parent\_guardian5 to 11 years & -0.023 & 0.021 & -1.079 & 0.281 & -0.065 & 0.019\\
+parent\_guardianNot parent/ guardian & -0.010 & 0.022 & -0.434 & 0.664 & -0.053 & 0.034\\
+parent\_guardianOver 18 years & -0.011 & 0.024 & -0.434 & 0.664 & -0.058 & 0.037\\
+\addlinespace
+house\_tenureNeither I live rent-free with my parents, family or friends & -0.019 & 0.023 & -0.847 & 0.397 & -0.063 & 0.025\\
+house\_tenureNeither I live with my parents, family or friends but pay some rent to them & -0.015 & 0.024 & -0.625 & 0.532 & -0.062 & 0.032\\
+house\_tenureOther & 0.012 & 0.030 & 0.400 & 0.689 & -0.046 & 0.070\\
+house\_tenureOwn (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent) & 0.026 & 0.031 & 0.829 & 0.407 & -0.035 & 0.086\\
+house\_tenureOwn outright & 0.010 & 0.018 & 0.562 & 0.574 & -0.025 & 0.045\\
+\addlinespace
+house\_tenureOwn with a mortgage & 0.012 & 0.018 & 0.663 & 0.508 & -0.024 & 0.048\\
+house\_tenureRent from a housing association & -0.068 & 0.023 & -3.000 & 0.003 & -0.112 & -0.023\\
+house\_tenureRent from a private landlord & -0.011 & 0.018 & -0.599 & 0.549 & -0.045 & 0.024\\
+house\_tenureRent from my local authority & -0.059 & 0.024 & -2.480 & 0.013 & -0.105 & -0.012\\
+\bottomrule
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# plot(allEffects(fit))}
+
+\NormalTok{eff\_list }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(}\FunctionTok{allEffects}\NormalTok{(fit))}
+
+\CommentTok{\# Convert to list of data frames with a consistent column name}
+\NormalTok{eff\_df }\OtherTok{\textless{}{-}}
+\NormalTok{  purrr}\SpecialCharTok{::}\FunctionTok{map}\NormalTok{(}\FunctionTok{names}\NormalTok{(eff\_list), }\ControlFlowTok{function}\NormalTok{(varname) \{}
+\NormalTok{    df }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(eff\_list[[varname]])}
+    \FunctionTok{colnames}\NormalTok{(df)[}\DecValTok{1}\NormalTok{] }\OtherTok{\textless{}{-}} \StringTok{"predictor\_level"}         \CommentTok{\# Rename first column}
+\NormalTok{    df}\SpecialCharTok{$}\NormalTok{predictor }\OtherTok{\textless{}{-}}\NormalTok{ varname                      }\CommentTok{\# Add new column with variable name}
+\NormalTok{    df}
+\NormalTok{  \}) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{bind\_rows}\NormalTok{()}
+
+\FunctionTok{ggplot}\NormalTok{(eff\_df, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ predictor\_level, }\AttributeTok{y =}\NormalTok{ fit)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_errorbar}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{ymin =}\NormalTok{ lower, }\AttributeTok{ymax =}\NormalTok{ upper), }\AttributeTok{width =} \FloatTok{0.2}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{facet\_grid}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ predictor, }\AttributeTok{scales =} \StringTok{"free\_x"}\NormalTok{, }\AttributeTok{drop =} \ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{analysis_files/figure-latex/unnamed-chunk-3-7.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{tidy}\NormalTok{(}\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{dwplot}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_vline}\NormalTok{(}\AttributeTok{xintercept =} \DecValTok{0}\NormalTok{, }\AttributeTok{linetype =} \StringTok{"dashed"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{legend.position =} \StringTok{"none"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{analysis_files/figure-latex/unnamed-chunk-3-8.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\#\# concerned about negative side effects}
+
+\NormalTok{dat\_vacc\_imp }\OtherTok{\textless{}{-}}\NormalTok{ data }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(vacc\_important }\SpecialCharTok{!=} \StringTok{"Neither agree nor disagree"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{vacc\_important =} \FunctionTok{case\_when}\NormalTok{(}
+\NormalTok{    vacc\_important }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Strongly agree"}\NormalTok{, }\StringTok{"Tend to agree"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \DecValTok{1}\NormalTok{,}
+\NormalTok{    vacc\_important }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"Strongly disagree"}\NormalTok{, }\StringTok{"Tend to disagree"}\NormalTok{) }\SpecialCharTok{\textasciitilde{}} \DecValTok{0}
+\NormalTok{  ))}
+
+\NormalTok{fit }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(vacc\_important }\SpecialCharTok{\textasciitilde{}}\NormalTok{ Age }\SpecialCharTok{+}\NormalTok{ Gender, }\AttributeTok{data =}\NormalTok{ dat\_vacc\_imp)}
+
+\NormalTok{broom}\SpecialCharTok{::}\FunctionTok{tidy}\NormalTok{(fit, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{3}\NormalTok{, }\AttributeTok{caption =} \StringTok{"Logistic Regression Results"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{kable\_styling}\NormalTok{(}\AttributeTok{full\_width =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[t]{lrrrrrr}
+\caption{\label{tab:unnamed-chunk-3}Logistic Regression Results}\\
+\toprule
+term & estimate & std.error & statistic & p.value & conf.low & conf.high\\
+\midrule
+(Intercept) & 0.955 & 0.009 & 100.739 & 0.000 & 0.936 & 0.973\\
+Age25-34 & 0.034 & 0.011 & 3.165 & 0.002 & 0.013 & 0.055\\
+Age35-44 & 0.024 & 0.012 & 1.983 & 0.047 & 0.000 & 0.047\\
+Age45-54 & 0.014 & 0.013 & 1.068 & 0.286 & -0.011 & 0.038\\
+Age55+ & 0.021 & 0.011 & 1.949 & 0.052 & 0.000 & 0.041\\
+\addlinespace
+GenderMale & 0.011 & 0.006 & 1.770 & 0.077 & -0.001 & 0.023\\
+\bottomrule
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(vacc\_important }\SpecialCharTok{\textasciitilde{}}\NormalTok{ working\_status }\SpecialCharTok{+}\NormalTok{ children\_in\_household }\SpecialCharTok{+}\NormalTok{ parent\_guardian }\SpecialCharTok{+}\NormalTok{ house\_tenure, }\AttributeTok{data =}\NormalTok{ dat\_vacc\_imp)}
+
+\NormalTok{broom}\SpecialCharTok{::}\FunctionTok{tidy}\NormalTok{(fit, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{3}\NormalTok{, }\AttributeTok{caption =} \StringTok{"Logistic Regression Results"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{kable\_styling}\NormalTok{(}\AttributeTok{full\_width =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[t]{lrrrrrr}
+\caption{\label{tab:unnamed-chunk-3}Logistic Regression Results}\\
+\toprule
+term & estimate & std.error & statistic & p.value & conf.low & conf.high\\
+\midrule
+(Intercept) & 1.018 & 0.026 & 38.561 & 0.000 & 0.966 & 1.069\\
+working\_statusNot working/ Other & -0.036 & 0.018 & -1.957 & 0.050 & -0.071 & 0.000\\
+working\_statusRetired & -0.018 & 0.019 & -0.960 & 0.337 & -0.054 & 0.019\\
+working\_statusUnemployed & -0.019 & 0.019 & -1.000 & 0.318 & -0.057 & 0.019\\
+working\_statusWorking full time & -0.011 & 0.016 & -0.709 & 0.478 & -0.043 & 0.020\\
+\addlinespace
+working\_statusWorking part time & -0.009 & 0.017 & -0.520 & 0.603 & -0.043 & 0.025\\
+children\_in\_household1 & -0.003 & 0.013 & -0.203 & 0.839 & -0.029 & 0.024\\
+children\_in\_household2 & -0.018 & 0.015 & -1.260 & 0.208 & -0.047 & 0.010\\
+children\_in\_household3+ & -0.007 & 0.016 & -0.462 & 0.644 & -0.038 & 0.024\\
+children\_in\_householdRefused & -0.004 & 0.015 & -0.244 & 0.808 & -0.033 & 0.026\\
+\addlinespace
+parent\_guardian17 to 18 years & -0.032 & 0.028 & -1.136 & 0.256 & -0.087 & 0.023\\
+parent\_guardian4 years and under & -0.013 & 0.017 & -0.757 & 0.449 & -0.047 & 0.021\\
+parent\_guardian5 to 11 years & -0.002 & 0.017 & -0.133 & 0.894 & -0.035 & 0.030\\
+parent\_guardianNot parent/ guardian & -0.018 & 0.017 & -1.052 & 0.293 & -0.052 & 0.016\\
+parent\_guardianOver 18 years & -0.021 & 0.019 & -1.145 & 0.252 & -0.058 & 0.015\\
+\addlinespace
+house\_tenureNeither I live rent-free with my parents, family or friends & -0.013 & 0.017 & -0.788 & 0.431 & -0.047 & 0.020\\
+house\_tenureNeither I live with my parents, family or friends but pay some rent to them & -0.007 & 0.018 & -0.388 & 0.698 & -0.043 & 0.029\\
+house\_tenureOther & 0.019 & 0.023 & 0.837 & 0.403 & -0.026 & 0.064\\
+house\_tenureOwn (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent) & 0.015 & 0.024 & 0.611 & 0.542 & -0.032 & 0.062\\
+house\_tenureOwn outright & 0.005 & 0.014 & 0.383 & 0.702 & -0.022 & 0.032\\
+\addlinespace
+house\_tenureOwn with a mortgage & 0.001 & 0.014 & 0.065 & 0.948 & -0.027 & 0.028\\
+house\_tenureRent from a housing association & -0.027 & 0.017 & -1.530 & 0.126 & -0.061 & 0.007\\
+house\_tenureRent from a private landlord & -0.012 & 0.013 & -0.878 & 0.380 & -0.038 & 0.015\\
+house\_tenureRent from my local authority & -0.002 & 0.018 & -0.085 & 0.933 & -0.037 & 0.034\\
+\bottomrule
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# plot(allEffects(fit))}
+
+\NormalTok{eff\_list }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(}\FunctionTok{allEffects}\NormalTok{(fit))}
+
+\CommentTok{\# Convert to list of data frames with a consistent column name}
+\NormalTok{eff\_df }\OtherTok{\textless{}{-}}
+\NormalTok{  purrr}\SpecialCharTok{::}\FunctionTok{map}\NormalTok{(}\FunctionTok{names}\NormalTok{(eff\_list), }\ControlFlowTok{function}\NormalTok{(varname) \{}
+\NormalTok{    df }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(eff\_list[[varname]])}
+    \FunctionTok{colnames}\NormalTok{(df)[}\DecValTok{1}\NormalTok{] }\OtherTok{\textless{}{-}} \StringTok{"predictor\_level"}         \CommentTok{\# Rename first column}
+\NormalTok{    df}\SpecialCharTok{$}\NormalTok{predictor }\OtherTok{\textless{}{-}}\NormalTok{ varname                      }\CommentTok{\# Add new column with variable name}
+\NormalTok{    df}
+\NormalTok{  \}) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{bind\_rows}\NormalTok{()}
+
+\FunctionTok{ggplot}\NormalTok{(eff\_df, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ predictor\_level, }\AttributeTok{y =}\NormalTok{ fit)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_errorbar}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{ymin =}\NormalTok{ lower, }\AttributeTok{ymax =}\NormalTok{ upper), }\AttributeTok{width =} \FloatTok{0.2}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{facet\_grid}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ predictor, }\AttributeTok{scales =} \StringTok{"free\_x"}\NormalTok{, }\AttributeTok{drop =} \ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{analysis_files/figure-latex/unnamed-chunk-3-9.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{tidy}\NormalTok{(}\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{dwplot}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_vline}\NormalTok{(}\AttributeTok{xintercept =} \DecValTok{0}\NormalTok{, }\AttributeTok{linetype =} \StringTok{"dashed"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{legend.position =} \StringTok{"none"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{analysis_files/figure-latex/unnamed-chunk-3-10.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DocumentationTok{\#\#\# heard (positive) about campaign}
+
+\NormalTok{dat\_heard }\OtherTok{\textless{}{-}}\NormalTok{ data }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  dplyr}\SpecialCharTok{::}\FunctionTok{filter}\NormalTok{(}\FunctionTok{is.na}\NormalTok{(negative\_hear)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{campaign\_hear =} \FunctionTok{ifelse}\NormalTok{(}\FunctionTok{is.na}\NormalTok{(}\StringTok{\textasciigrave{}}\AttributeTok{Not applicable {-} I\textquotesingle{}ve not heard anything about any of these campaigns}\StringTok{\textasciigrave{}}\NormalTok{), }\DecValTok{1}\NormalTok{, }\DecValTok{0}\NormalTok{))}
+
+\NormalTok{fit }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(campaign\_hear }\SpecialCharTok{\textasciitilde{}}\NormalTok{ Age }\SpecialCharTok{+}\NormalTok{ Gender, }\AttributeTok{data =}\NormalTok{ dat\_heard)}
+
+\NormalTok{broom}\SpecialCharTok{::}\FunctionTok{tidy}\NormalTok{(fit, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{3}\NormalTok{, }\AttributeTok{caption =} \StringTok{"Logistic Regression Results"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{kable\_styling}\NormalTok{(}\AttributeTok{full\_width =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[t]{lrrrrrr}
+\caption{\label{tab:unnamed-chunk-3}Logistic Regression Results}\\
+\toprule
+term & estimate & std.error & statistic & p.value & conf.low & conf.high\\
+\midrule
+(Intercept) & 0.726 & 0.029 & 25.367 & 0.000 & 0.670 & 0.782\\
+Age25-34 & -0.002 & 0.032 & -0.055 & 0.956 & -0.065 & 0.061\\
+Age35-44 & 0.000 & 0.036 & 0.012 & 0.990 & -0.069 & 0.070\\
+Age45-54 & 0.035 & 0.038 & 0.940 & 0.348 & -0.038 & 0.109\\
+Age55+ & 0.015 & 0.032 & 0.481 & 0.630 & -0.047 & 0.078\\
+\addlinespace
+GenderMale & 0.090 & 0.019 & 4.884 & 0.000 & 0.054 & 0.127\\
+\bottomrule
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(campaign\_hear }\SpecialCharTok{\textasciitilde{}}\NormalTok{ working\_status }\SpecialCharTok{+}\NormalTok{ children\_in\_household }\SpecialCharTok{+}\NormalTok{ parent\_guardian }\SpecialCharTok{+}\NormalTok{ house\_tenure, }\AttributeTok{data =}\NormalTok{ dat\_heard)}
+
+\NormalTok{broom}\SpecialCharTok{::}\FunctionTok{tidy}\NormalTok{(fit, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{kable}\NormalTok{(}\AttributeTok{digits =} \DecValTok{3}\NormalTok{, }\AttributeTok{caption =} \StringTok{"Logistic Regression Results"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{kable\_styling}\NormalTok{(}\AttributeTok{full\_width =} \ConstantTok{FALSE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[t]{lrrrrrr}
+\caption{\label{tab:unnamed-chunk-3}Logistic Regression Results}\\
+\toprule
+term & estimate & std.error & statistic & p.value & conf.low & conf.high\\
+\midrule
+(Intercept) & 0.743 & 0.078 & 9.559 & 0.000 & 0.591 & 0.896\\
+working\_statusNot working/ Other & 0.004 & 0.054 & 0.083 & 0.934 & -0.101 & 0.110\\
+working\_statusRetired & -0.060 & 0.055 & -1.086 & 0.277 & -0.167 & 0.048\\
+working\_statusUnemployed & 0.026 & 0.057 & 0.466 & 0.641 & -0.085 & 0.138\\
+working\_statusWorking full time & -0.001 & 0.047 & -0.019 & 0.985 & -0.094 & 0.092\\
+\addlinespace
+working\_statusWorking part time & -0.009 & 0.051 & -0.175 & 0.861 & -0.108 & 0.090\\
+children\_in\_household1 & 0.063 & 0.039 & 1.612 & 0.107 & -0.014 & 0.139\\
+children\_in\_household2 & 0.092 & 0.043 & 2.147 & 0.032 & 0.008 & 0.177\\
+children\_in\_household3+ & 0.128 & 0.048 & 2.699 & 0.007 & 0.035 & 0.222\\
+children\_in\_householdRefused & 0.061 & 0.042 & 1.444 & 0.149 & -0.022 & 0.143\\
+\addlinespace
+parent\_guardian17 to 18 years & 0.088 & 0.088 & 0.996 & 0.320 & -0.085 & 0.261\\
+parent\_guardian4 years and under & 0.052 & 0.051 & 1.019 & 0.309 & -0.048 & 0.152\\
+parent\_guardian5 to 11 years & 0.027 & 0.049 & 0.556 & 0.578 & -0.068 & 0.122\\
+parent\_guardianNot parent/ guardian & -0.010 & 0.050 & -0.199 & 0.842 & -0.108 & 0.088\\
+parent\_guardianOver 18 years & 0.039 & 0.055 & 0.698 & 0.485 & -0.070 & 0.147\\
+\addlinespace
+house\_tenureNeither I live rent-free with my parents, family or friends & -0.065 & 0.050 & -1.296 & 0.195 & -0.163 & 0.033\\
+house\_tenureNeither I live with my parents, family or friends but pay some rent to them & -0.059 & 0.055 & -1.083 & 0.279 & -0.166 & 0.048\\
+house\_tenureOther & 0.034 & 0.065 & 0.524 & 0.600 & -0.093 & 0.161\\
+house\_tenureOwn (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent) & 0.007 & 0.071 & 0.105 & 0.916 & -0.132 & 0.147\\
+house\_tenureOwn outright & 0.079 & 0.041 & 1.923 & 0.055 & -0.002 & 0.159\\
+\addlinespace
+house\_tenureOwn with a mortgage & -0.048 & 0.042 & -1.148 & 0.251 & -0.129 & 0.034\\
+house\_tenureRent from a housing association & 0.020 & 0.051 & 0.399 & 0.690 & -0.080 & 0.120\\
+house\_tenureRent from a private landlord & -0.021 & 0.040 & -0.521 & 0.602 & -0.098 & 0.057\\
+house\_tenureRent from my local authority & 0.034 & 0.052 & 0.642 & 0.521 & -0.069 & 0.136\\
+\bottomrule
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# plot(allEffects(fit))}
+
+\NormalTok{eff\_list }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(}\FunctionTok{allEffects}\NormalTok{(fit))}
+
+\CommentTok{\# Convert to list of data frames with a consistent column name}
+\NormalTok{eff\_df }\OtherTok{\textless{}{-}}
+\NormalTok{  purrr}\SpecialCharTok{::}\FunctionTok{map}\NormalTok{(}\FunctionTok{names}\NormalTok{(eff\_list), }\ControlFlowTok{function}\NormalTok{(varname) \{}
+\NormalTok{    df }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(eff\_list[[varname]])}
+    \FunctionTok{colnames}\NormalTok{(df)[}\DecValTok{1}\NormalTok{] }\OtherTok{\textless{}{-}} \StringTok{"predictor\_level"}         \CommentTok{\# Rename first column}
+\NormalTok{    df}\SpecialCharTok{$}\NormalTok{predictor }\OtherTok{\textless{}{-}}\NormalTok{ varname                      }\CommentTok{\# Add new column with variable name}
+\NormalTok{    df}
+\NormalTok{  \}) }\SpecialCharTok{|\textgreater{}} 
+  \FunctionTok{bind\_rows}\NormalTok{()}
+
+\FunctionTok{ggplot}\NormalTok{(eff\_df, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ predictor\_level, }\AttributeTok{y =}\NormalTok{ fit)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_errorbar}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{ymin =}\NormalTok{ lower, }\AttributeTok{ymax =}\NormalTok{ upper), }\AttributeTok{width =} \FloatTok{0.2}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{facet\_grid}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{ predictor, }\AttributeTok{scales =} \StringTok{"free\_x"}\NormalTok{, }\AttributeTok{drop =} \ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{analysis_files/figure-latex/unnamed-chunk-3-11.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fit }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{tidy}\NormalTok{(}\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{dwplot}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{geom\_vline}\NormalTok{(}\AttributeTok{xintercept =} \DecValTok{0}\NormalTok{, }\AttributeTok{linetype =} \StringTok{"dashed"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{coord\_flip}\NormalTok{() }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{legend.position =} \StringTok{"none"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme}\NormalTok{(}\AttributeTok{axis.text.x =} \FunctionTok{element\_text}\NormalTok{(}\AttributeTok{angle =} \DecValTok{45}\NormalTok{, }\AttributeTok{hjust =} \DecValTok{1}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{analysis_files/figure-latex/unnamed-chunk-3-12.pdf}}
+
+\end{document}

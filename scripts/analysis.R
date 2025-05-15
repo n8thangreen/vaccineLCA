@@ -1,6 +1,5 @@
 # analysis script
 
-# Similar to the Newham work, it would be helpful to get some visual representation of the analysis
 # (e.g. a person is likely to have positive views about vaccinations if their demographics are X and Y,
 #   where as those with A and B demographics are more likely to have negative views about vaccinations).
 #
@@ -17,6 +16,12 @@
 library(readr)
 library(dplyr)
 library(forcats)
+library(effects)
+library(ggeffects)
+library(ggplot2)
+library(sjPlot)
+library(dotwhisker)
+library(broom)
 
 vaccine_survey <- read_csv("~/Ysabella/Vaccination data analysis/Vaccine Survey.csv")
 
@@ -73,6 +78,17 @@ fit <- glm(vacc_last_yr ~ working_status + children_in_household + parent_guardi
 
 fit
 
+plot(allEffects(fit))
+
+fit %>%
+  tidy(conf.int = TRUE) %>%
+  dwplot() +
+  theme_minimal() +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  coord_flip() +
+  theme(legend.position = "none") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
 ### vaccinated next year
 
 dat_next_yr <- data |>
@@ -90,6 +106,17 @@ fit <- glm(vacc_next_yr ~ working_status + children_in_household + parent_guardi
 
 fit
 
+plot(allEffects(fit))
+
+fit %>%
+  tidy(conf.int = TRUE) %>%
+  dwplot() +
+  theme_minimal() +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  coord_flip() +
+  theme(legend.position = "none") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
 ### MMR doses
 
 dat_mmr <- data |>
@@ -105,6 +132,17 @@ fit
 fit <- glm(mmr_doses ~ working_status + children_in_household + parent_guardian + house_tenure, data = dat_mmr)
 
 fit
+
+plot(allEffects(fit))
+
+fit %>%
+  tidy(conf.int = TRUE) %>%
+  dwplot() +
+  theme_minimal() +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  coord_flip() +
+  theme(legend.position = "none") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 ### vaccine effective
 
@@ -123,6 +161,19 @@ fit <- glm(vacc_eff ~ working_status + children_in_household + parent_guardian +
 
 fit
 
+plot(allEffects(fit))
+# plot_model(fit, type = "est", show.values = TRUE) +
+#   ylim(-0.1, 0.1)
+
+fit %>%
+  tidy(conf.int = TRUE) %>%
+  dwplot() +
+  theme_minimal() +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  coord_flip() +
+  theme(legend.position = "none") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
 ### concerned about negative side effects
 
 dat_vacc_imp <- data |>
@@ -140,6 +191,18 @@ fit <- glm(vacc_important ~ working_status + children_in_household + parent_guar
 
 fit
 
+plot(allEffects(fit))
+# plot(ggpredict(fit, terms = "working_status"))
+
+fit %>%
+  tidy(conf.int = TRUE) %>%
+  dwplot() +
+  theme_minimal() +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  coord_flip() +
+  theme(legend.position = "none") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
 ### heard (positive) about campaign
 
 dat_heard <- data |>
@@ -153,4 +216,15 @@ fit
 fit <- glm(campaign_hear ~ working_status + children_in_household + parent_guardian + house_tenure, data = dat_heard)
 
 fit
+
+plot(allEffects(fit))
+
+fit %>%
+  tidy(conf.int = TRUE) %>%
+  dwplot() +
+  theme_minimal() +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  coord_flip() +
+  theme(legend.position = "none") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
