@@ -2,10 +2,14 @@
 output:
   html_document: default
   pdf_document: default
+editor_options: 
+  chunk_output_type: console
 ---
-# analysis script
 
-(e.g. a person is likely to have positive views about vaccinations if their demographics are X and Y, where as those with A and B demographics are more likely to have negative views about vaccinations). Ultimately, we want to be able to see if the data helps us understand the differences in responses for different types of people which might help develop approaches to reach those people differently or focus particular messaging (e.g. white middle aged men don’t typically see campaigns, but get their information mostly from radio) and how we need to shape that messaging (e.g. Bangladeshi young women are worried about X and Y, but not A) A lot of vaccination data is done by region (e.g. south east London) / borough or IMD and ethnicity so we can use those as the base categories that the data is split by.
+# Vaccine survey analysis
+
+This document investigates the effect of covariates on the responses given in the Camden vaccine survey using generalised linear regression.
+This aims to answer questions such as is a person more likely to have positive views about vaccinations if their demographics are X and Y, where as those with A and B demographics are more likely to have negative views about vaccinations. Ultimately, we want to be able to see if the data helps us understand the differences in responses for different types of people which might help develop approaches to reach those people differently or focus particular messaging (e.g. white middle aged men don’t typically see campaigns, but get their information mostly from radio) and how we need to shape that messaging (e.g. Bangladeshi young women are worried about X and Y, but not A) A lot of vaccination data is done by region (e.g. south east London) / borough or IMD and ethnicity so we can use those as the base categories that the data is split by.
 
 ```{r message=FALSE, warning=FALSE}
 library(readr)
@@ -25,34 +29,40 @@ library(kableExtra)
 vaccine_survey <- read_csv("~/Ysabella/Vaccination data analysis/Vaccine Survey.csv")
 
 data <- vaccine_survey |>
-  mutate(vacc_last_yr = as.factor(`Received flu vaccine last winter`),
-         vacc_next_yr = as.factor(`Flu vaccine likelihood in next year`),
-         mmr_doses = as.factor(`Oldest child received MMR doses`),
-         vacc_eff = as.factor(`Vaccines are effective`),
-         concerned = as.factor(`I am concerned about serious adverse effects (i.e. negative side effects or unwanted results) of vaccines`),
-         vacc_important = factor(`Childhood vaccines are important for a child's health`),
-         negative_hear = `Not applicable - I've only heard negative comments about one or more of these campaigns`) |>
+  mutate(vacc_last_yr = as.factor(`Received flu vaccine last winter`),    # NLV_Q2
+         vacc_next_yr = as.factor(`Flu vaccine likelihood in next year`), # NLV_Q3
+         mmr_doses = as.factor(`Oldest child received MMR doses`),        # NLV_Q5
+         vacc_eff = as.factor(`Vaccines are effective`),                  # NLV_Q6_1
+         concerned = as.factor(`I am concerned about serious adverse effects (i.e. negative side effects or unwanted results) of vaccines`), # NLV_Q6_2
+         vacc_important = factor(`Childhood vaccines are important for a child's health`),  # NNLV_Q6_3
+         negative_hear = `Not applicable - I've only heard negative comments about one or more of these campaigns`) |>  # NLV_Q8a
 
   # combine working status to single column
   mutate(across(c("Working full time", "Working part time", "Full time student", "Retired", "Unemployed", "Not working/ Other"),
-                ~ if_else(.x == "y", cur_column(), NA_character_))) %>%
+                # ~ if_else(.x == "y", cur_column(), NA_character_))) %>%
+                ~ if_else(.x == "selected", cur_column(), NA_character_))) %>%
   mutate(working_status = coalesce(`Working full time`, `Working part time`, `Full time student`, `Retired`, `Unemployed`, `Not working/ Other`),
          working_status = as.factor(working_status)) |>
 
   # combine children in household to single column
   mutate(across(c("0", "1", "2", "3+", "Refused"),
-                ~ if_else(.x == "y", cur_column(), NA_character_))) %>%
+                # ~ if_else(.x == "y", cur_column(), NA_character_))) %>%
+                ~ if_else(.x == "selected", cur_column(), NA_character_))) %>%
   mutate(children_in_household = coalesce(`0`, `1`, `2`, `3+`, `Refused`),
          children_in_household = as.factor(children_in_household)) |>
 
   # combine parent or guardian to single column
   mutate(across(c("Not parent/ guardian", "4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years", "18 years and under", "Over 18 years"),
-                ~ if_else(.x == "y", cur_column(), NA_character_))) %>%
+                # ~ if_else(.x == "y", cur_column(), NA_character_))) %>%
+                ~ if_else(.x == "selected", cur_column(), NA_character_))) %>%
   mutate(parent_guardian = coalesce(`Not parent/ guardian`, `4 years and under`, `5 to 11 years`, `12 to 16 years`, `17 to 18 years`, `18 years and under`, `Over 18 years`),
          parent_guardian = as.factor(parent_guardian)) |>
 
   # add a house tenure blank label
   mutate(house_tenure = ifelse(is.na(`House Tenure`), "blank", `House Tenure`),
+         house_tenure = iconv(house_tenure, from = "", to = "UTF-8", sub = ""),
+         house_tenure = gsub(x = house_tenure, pattern = "[^[:print:]]", replacement = ""),  # remove nonprintable chars
+         house_tenure = gsub(x = house_tenure, pattern = "\\?\\? ", replacement = ""),
          house_tenure = as.factor(house_tenure)) |>
   mutate(Age = factor(Age, levels = c("18-24", "25-34", "35-44", "45-54", "55+")),  #, ordered = TRUE
          Gender = as.factor(Gender))
@@ -79,7 +89,8 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 
-fit <- glm(vacc_last_yr ~ working_status + children_in_household + parent_guardian + house_tenure, data = dat_last_yr)
+fit <- glm(vacc_last_yr ~ working_status + children_in_household + parent_guardian + house_tenure,
+           data = dat_last_yr, family = binomial(link = "logit"))
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -87,6 +98,7 @@ broom::tidy(fit, conf.int = TRUE) |>
 
 # plot(allEffects(fit))
 
+# effect ie average on prob scale
 eff_list <- as.data.frame(allEffects(fit))
 
 # Convert to list of data frames with a consistent column name
@@ -104,7 +116,8 @@ ggplot(eff_df, aes(x = predictor_level, y = fit)) +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  facet_grid(~ predictor, scales = "free_x", drop = TRUE)
+  facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
+  ylab("Probability vaccinated last year")
 
 
 fit %>%
@@ -114,8 +127,11 @@ fit %>%
   geom_vline(xintercept = 0, linetype = "dashed") +
   coord_flip() +
   theme(legend.position = "none") +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  xlab("Log-odds ratio for vaccinated last year")
+```
 
+```{r}
 ### vaccinated next year
 
 dat_next_yr <- data |>
@@ -156,7 +172,8 @@ ggplot(eff_df, aes(x = predictor_level, y = fit)) +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  facet_grid(~ predictor, scales = "free_x", drop = TRUE)
+  facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
+  ylab("Probability vaccinated next year")
 
 fit %>%
   tidy(conf.int = TRUE) %>%
@@ -165,8 +182,11 @@ fit %>%
   geom_vline(xintercept = 0, linetype = "dashed") +
   coord_flip() +
   theme(legend.position = "none") +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  xlab("Log-odds ratio for vaccinated next year")
+```
 
+```{r}
 ### MMR doses
 
 dat_mmr <- data |>
@@ -206,7 +226,8 @@ ggplot(eff_df, aes(x = predictor_level, y = fit)) +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  facet_grid(~ predictor, scales = "free_x", drop = TRUE)
+  facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
+  ylab("Probability MMR doses")
     
 fit %>%
   tidy(conf.int = TRUE) %>%
@@ -215,8 +236,11 @@ fit %>%
   geom_vline(xintercept = 0, linetype = "dashed") +
   coord_flip() +
   theme(legend.position = "none") +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  xlab("Log-odds ratio for MMR doses")
+```
 
+```{r}
 ### vaccine effective
 
 dat_vacc_eff <- data |>
@@ -257,7 +281,8 @@ ggplot(eff_df, aes(x = predictor_level, y = fit)) +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  facet_grid(~ predictor, scales = "free_x", drop = TRUE)
+  facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
+  ylab("Probability vaccine effective")
 
 fit %>%
   tidy(conf.int = TRUE) %>%
@@ -266,8 +291,11 @@ fit %>%
   geom_vline(xintercept = 0, linetype = "dashed") +
   coord_flip() +
   theme(legend.position = "none") +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  xlab("Log-odds ratio for vaccine effective")
+```
 
+```{r}
 ### concerned about negative side effects
 
 dat_vacc_imp <- data |>
@@ -308,7 +336,8 @@ ggplot(eff_df, aes(x = predictor_level, y = fit)) +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  facet_grid(~ predictor, scales = "free_x", drop = TRUE)
+  facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
+  ylab("Probability concerned about negative side effects")
 
 fit %>%
   tidy(conf.int = TRUE) %>%
@@ -317,13 +346,18 @@ fit %>%
   geom_vline(xintercept = 0, linetype = "dashed") +
   coord_flip() +
   theme(legend.position = "none") +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  xlab("Log-odds ratio for concerned about negative side effects")
+```
 
+```{r}
 ### heard (positive) about campaign
 
+# remove heard negative and then did they hear anything?
 dat_heard <- data |>
-  dplyr::filter(is.na(negative_hear)) |>
-  mutate(campaign_hear = ifelse(is.na(`Not applicable - I've not heard anything about any of these campaigns`), 1, 0))
+  dplyr::filter(negative_hear != "selected") |>
+  mutate(campaign_hear = ifelse(`Not applicable - I've not heard anything about any of these campaigns` == "selected", 0, 1))
+  # mutate(campaign_hear = ifelse(is.na(`Not applicable - I've not heard anything about any of these campaigns`), 1, 0))
 
 fit <- glm(campaign_hear ~ Age + Gender, data = dat_heard)
 
@@ -336,8 +370,6 @@ fit <- glm(campaign_hear ~ working_status + children_in_household + parent_guard
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
-
-# plot(allEffects(fit))
 
 eff_list <- as.data.frame(allEffects(fit))
 
@@ -356,7 +388,8 @@ ggplot(eff_df, aes(x = predictor_level, y = fit)) +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  facet_grid(~ predictor, scales = "free_x", drop = TRUE)
+  facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
+  ylab("Probability heard (positive) about campaignr")
 
 fit %>%
   tidy(conf.int = TRUE) %>%
@@ -365,5 +398,6 @@ fit %>%
   geom_vline(xintercept = 0, linetype = "dashed") +
   coord_flip() +
   theme(legend.position = "none") +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  xlab("Log-odds ratio for heard (positive) about campaign")
 ```
