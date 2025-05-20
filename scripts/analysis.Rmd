@@ -5,11 +5,20 @@ output:
 editor_options: 
   chunk_output_type: console
 ---
+  <!-- ioslides_presentation: default -->
+  
 
 # Vaccine survey analysis
 
 This document investigates the effect of covariates on the responses given in the Camden vaccine survey using generalised linear regression.
 This aims to answer questions such as is a person more likely to have positive views about vaccinations if their demographics are X and Y, where as those with A and B demographics are more likely to have negative views about vaccinations. Ultimately, we want to be able to see if the data helps us understand the differences in responses for different types of people which might help develop approaches to reach those people differently or focus particular messaging (e.g. white middle aged men don’t typically see campaigns, but get their information mostly from radio) and how we need to shape that messaging (e.g. Bangladeshi young women are worried about X and Y, but not A) A lot of vaccination data is done by region (e.g. south east London) / borough or IMD and ethnicity so we can use those as the base categories that the data is split by.
+
+We have taken binary valued outcomes from the survey and used with logistic regression.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
 
 ```{r message=FALSE, warning=FALSE}
 library(readr)
@@ -25,7 +34,9 @@ library(knitr)
 library(kableExtra)
 ```
 
-```{r}
+## Data cleaning
+
+```{r message=FALSE, warning=FALSE}
 vaccine_survey <- read_csv("~/Ysabella/Vaccination data analysis/Vaccine Survey.csv")
 
 data <- vaccine_survey |>
@@ -65,31 +76,36 @@ data <- vaccine_survey |>
          house_tenure = gsub(x = house_tenure, pattern = "\\?\\? ", replacement = ""),
          house_tenure = as.factor(house_tenure)) |>
   mutate(Age = factor(Age, levels = c("18-24", "25-34", "35-44", "45-54", "55+")),  #, ordered = TRUE
-         Gender = as.factor(Gender))
+         Gender = as.factor(Gender)) |> 
+
+  # social grade:
+  # ABC1: more affluent or middle-class groups (Grades A, B, and C1)
+  # C2DE: less affluent or working-class groups (Grades C2, D, and E)
+  mutate(social_grade = ifelse(`Social Grade` == "ABC1", "high", "low")) |> 
+  mutate(marital_status = `Marital Status`)   ##TODO: 41 NA?
 
 # other demographic variables are:
 # "Facebook", "X", "LinkedIn", "Pinterest", "Instagram", "Snapchat", "TikTok", "Facebook Messenger", "WhatsApp", "Skype"
-# "Gross household income"
-# "Gross personal income"
+# "Gross household income", "Gross personal income"
 
 save(data, file = "~/Ysabella/Vaccination data analysis/data_clean.RData")
 ```
 
-```{r fig.height=10}
-### vaccinated last year
+## Vaccinated last year
 
+```{r fig.height=10}
 dat_last_yr <- data |>
   filter(vacc_last_yr != "Don't know/ can't recall") %>%
   mutate(vacc_last_yr = fct_drop(vacc_last_yr),
          vacc_last_yr = as.numeric(vacc_last_yr) - 1)
 
-fit <- glm(vacc_last_yr ~ Age + Gender, data = dat_last_yr)
+fit <- glm(vacc_last_yr ~ Age + Gender + social_grade, data = dat_last_yr)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 
-fit <- glm(vacc_last_yr ~ working_status + children_in_household + parent_guardian + house_tenure,
+fit <- glm(vacc_last_yr ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure,
            data = dat_last_yr, family = binomial(link = "logit"))
 
 broom::tidy(fit, conf.int = TRUE) |> 
@@ -131,8 +147,9 @@ fit %>%
   xlab("Log-odds ratio for vaccinated last year")
 ```
 
-```{r}
-### vaccinated next year
+## Vaccinated next year
+
+```{r fig.height=10}
 
 dat_next_yr <- data |>
   filter(vacc_next_yr != "Don't know/ unsure") %>%
@@ -141,13 +158,13 @@ dat_next_yr <- data |>
     vacc_next_yr %in% c("Not at all likely", "Not very likely") ~ 0
   ))
 
-fit <- glm(vacc_next_yr ~ Age + Gender, data = dat_next_yr)
+fit <- glm(vacc_next_yr ~ Age + Gender + social_grade, data = dat_next_yr)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 
-fit <- glm(vacc_next_yr ~ working_status + children_in_household + parent_guardian + house_tenure, data = dat_next_yr)
+fit <- glm(vacc_next_yr ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure, data = dat_next_yr)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -186,22 +203,22 @@ fit %>%
   xlab("Log-odds ratio for vaccinated next year")
 ```
 
-```{r}
-### MMR doses
+## MMR doses
 
+```{r fig.height=10}
 dat_mmr <- data |>
   filter(!mmr_doses %in% c("Don't know/ unsure",
                               "Not applicable - My oldest child is still not old enough to get the MMR vaccine")) |>
   mutate(mmr_doses = fct_drop(mmr_doses),
          mmr_doses = as.numeric(mmr_doses) - 1)
 
-fit <- glm(mmr_doses ~ Age + Gender, data = dat_mmr)
+fit <- glm(mmr_doses ~ Age + Gender + social_grade, data = dat_mmr)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 
-fit <- glm(mmr_doses ~ working_status + children_in_household + parent_guardian + house_tenure, data = dat_mmr)
+fit <- glm(mmr_doses ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure, data = dat_mmr)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -240,9 +257,9 @@ fit %>%
   xlab("Log-odds ratio for MMR doses")
 ```
 
-```{r}
-### vaccine effective
+## Vaccine effective
 
+```{r fig.height=10}
 dat_vacc_eff <- data |>
   filter(vacc_eff != "Neither agree nor disagree") |>
   mutate(vacc_eff = case_when(
@@ -250,13 +267,13 @@ dat_vacc_eff <- data |>
     vacc_eff %in% c("Strongly disagree", "Tend to disagree") ~ 0
   ))
 
-fit <- glm(vacc_eff ~ Age + Gender, data = dat_vacc_eff)
+fit <- glm(vacc_eff ~ Age + Gender + social_grade, data = dat_vacc_eff)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 
-fit <- glm(vacc_eff ~ working_status + children_in_household + parent_guardian + house_tenure, data = dat_vacc_eff)
+fit <- glm(vacc_eff ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure, data = dat_vacc_eff)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -295,9 +312,9 @@ fit %>%
   xlab("Log-odds ratio for vaccine effective")
 ```
 
-```{r}
-### concerned about negative side effects
+## Concerned about negative side effects
 
+```{r fig.height=10}
 dat_vacc_imp <- data |>
   filter(vacc_important != "Neither agree nor disagree") |>
   mutate(vacc_important = case_when(
@@ -305,13 +322,13 @@ dat_vacc_imp <- data |>
     vacc_important %in% c("Strongly disagree", "Tend to disagree") ~ 0
   ))
 
-fit <- glm(vacc_important ~ Age + Gender, data = dat_vacc_imp)
+fit <- glm(vacc_important ~ Age + Gender + social_grade, data = dat_vacc_imp)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 
-fit <- glm(vacc_important ~ working_status + children_in_household + parent_guardian + house_tenure, data = dat_vacc_imp)
+fit <- glm(vacc_important ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure, data = dat_vacc_imp)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -350,22 +367,22 @@ fit %>%
   xlab("Log-odds ratio for concerned about negative side effects")
 ```
 
-```{r}
-### heard (positive) about campaign
+## Heard (positive) about campaign
 
+```{r fig.height=10}
 # remove heard negative and then did they hear anything?
 dat_heard <- data |>
   dplyr::filter(negative_hear != "selected") |>
   mutate(campaign_hear = ifelse(`Not applicable - I've not heard anything about any of these campaigns` == "selected", 0, 1))
   # mutate(campaign_hear = ifelse(is.na(`Not applicable - I've not heard anything about any of these campaigns`), 1, 0))
 
-fit <- glm(campaign_hear ~ Age + Gender, data = dat_heard)
+fit <- glm(campaign_hear ~ Age + Gender + social_grade, data = dat_heard)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 
-fit <- glm(campaign_hear ~ working_status + children_in_household + parent_guardian + house_tenure, data = dat_heard)
+fit <- glm(campaign_hear ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure, data = dat_heard)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
