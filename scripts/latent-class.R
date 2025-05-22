@@ -15,7 +15,7 @@ load("~/Ysabella/Vaccination data analysis/data_clean.RData")
 # model formula (all variables must be factors or integers)
 form0 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ 1
 
-data_complete <- na.omit(data[, c("vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned", "Age", "Gender", "social_grade")])
+data_complete <- na.omit(data[, c("vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned", "Age", "Gender")])  #, "social_grade")])
 
 # fit different number of classes
 model0_1 <- poLCA(form0, data = data_complete, nclass = 1, maxiter = 10000, graphs = TRUE, nrep = 10)
@@ -39,7 +39,7 @@ model_fit <- data.frame(
 
 gg <-
   ggplot(model_fit, aes(x = Classes, y = Value, color = Criterion, group = Criterion)) +
-  geom_line(size = 1) +
+  geom_line(linewidth = 1) +
   geom_point(size = 3) +
   labs(
     # title = "Model Fit Statistics by Number of Latent Classes",
@@ -53,6 +53,7 @@ gg <-
     legend.position = "bottom" # Move legend to the bottom
   ) +
   scale_color_manual(values = c("AIC" = "darkblue", "BIC" = "darkred")) # Custom colors
+gg
 
 ggsave(plot = gg, path = "figures", filename = "nclass_plot.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
@@ -82,7 +83,18 @@ exemplar_2 <- data_complete[strongly_in_class2_indices, ]
 strongly_in_class3_indices <- which(data_complete$posterior[, 3] > 0.9999)
 exemplar_3 <- data_complete[strongly_in_class3_indices, ]
 
+# simple most frequent profile without probabilities
+data_by_class <- split(x = data_complete, f = data_complete$predclass)
 
+most_frequent_row <- lapply(
+  data_by_class, FUN = function(x) {x %>%
+      group_by(across(everything())) %>%
+      summarise(count = n(), .groups = 'drop') %>%
+      arrange(desc(count)) %>%
+      slice_head(n = 1)
+  })
+
+###################
 # three-step approach to predict class membership
 data_complete$predclass <- factor(data_complete$predclass)
 
