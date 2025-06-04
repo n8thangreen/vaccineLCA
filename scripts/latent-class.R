@@ -111,6 +111,15 @@ save(data0, file = "output_data/lca_no_covariates.RData")
 
 data_cov <- data0
 
+most_frequent_row <- lapply(
+  data_by_class, FUN = function(x) {x %>%
+      group_by(across(everything())) %>%
+      summarise(count = n(), .groups = 'drop') %>%
+      arrange(desc(count)) %>%
+      slice_head(n = 1)
+  })
+
+###################
 # three-step approach to predict class membership
 # point estimate with no uncertainty
 data_cov$predclass <- factor(data_cov$predclass)
