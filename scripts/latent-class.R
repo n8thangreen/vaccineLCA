@@ -86,13 +86,25 @@ exemplar_3 <- data_complete[strongly_in_class3_indices, ]
 # simple most frequent profile without probabilities
 data_by_class <- split(x = data_complete, f = data_complete$predclass)
 
+lapply(data_by_class, nrow)
+
 most_frequent_row <- lapply(
-  data_by_class, FUN = function(x) {x %>%
+  data_by_class, FUN = function(x) {
+    total_rows_in_x <- nrow(x)
+
+    x %>%
       group_by(across(everything())) %>%
-      summarise(count = n(), .groups = 'drop') %>%
+      summarise(
+        count = n(),
+        prop = count / total_rows_in_x,
+        .groups = 'drop'
+      ) %>%
       arrange(desc(count)) %>%
-      slice_head(n = 1)
-  })
+      slice_head(n = 5)
+  }
+)
+
+most_frequent_row
 
 ###################
 # three-step approach to predict class membership
@@ -161,14 +173,4 @@ ggplot(data_complete, aes(x = Age, fill = as.factor(predclass))) +
   ) +
   theme_minimal()
 
-# # optimal number of classes
-#
-# models <- list()
-# BICs <- c()
-# for (k in 2:5) {
-#   m <- poLCA(f, data = survey_data, nclass = k, maxiter = 1000, verbose = FALSE)
-#   models[[k]] <- m
-#   BICs[k] <- m$bic
-# }
-# plot(2:5, BICs[2:5], type="b", xlab="Number of Classes", ylab="BIC")
 
