@@ -40,6 +40,7 @@ library(kableExtra)
 vaccine_survey <- read_csv("~/Ysabella/Vaccination data analysis/Vaccine Survey.csv")
 
 data <- vaccine_survey |>
+  # answers to questions
   mutate(vacc_last_yr = as.factor(`Received flu vaccine last winter`),    # NLV_Q2
          vacc_next_yr = as.factor(`Flu vaccine likelihood in next year`), # NLV_Q3
          mmr_doses = as.factor(`Oldest child received MMR doses`),        # NLV_Q5
@@ -50,29 +51,26 @@ data <- vaccine_survey |>
 
   # combine working status to single column
   mutate(across(c("Working full time", "Working part time", "Full time student", "Retired", "Unemployed", "Not working/ Other"),
-                # ~ if_else(.x == "y", cur_column(), NA_character_))) %>%
-                ~ if_else(.x == "selected", cur_column(), NA_character_))) %>%
+                ~ if_else(.x %in% c("y", "selected"), cur_column(), NA_character_))) %>%
   mutate(working_status = coalesce(`Working full time`, `Working part time`, `Full time student`, `Retired`, `Unemployed`, `Not working/ Other`),
          working_status = as.factor(working_status)) |>
 
   # combine children in household to single column
   mutate(across(c("0", "1", "2", "3+", "Refused"),
-                # ~ if_else(.x == "y", cur_column(), NA_character_))) %>%
-                ~ if_else(.x == "selected", cur_column(), NA_character_))) %>%
+                ~ if_else(.x %in% c("y", "selected"), cur_column(), NA_character_))) %>%
   mutate(children_in_household = coalesce(`0`, `1`, `2`, `3+`, `Refused`),
          children_in_household = as.factor(children_in_household)) |>
 
   # combine parent or guardian to single column
   mutate(across(c("Not parent/ guardian", "4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years", "18 years and under", "Over 18 years"),
-                # ~ if_else(.x == "y", cur_column(), NA_character_))) %>%
-                ~ if_else(.x == "selected", cur_column(), NA_character_))) %>%
+                ~ if_else(.x %in% c("y", "selected"), cur_column(), NA_character_))) %>%
   mutate(parent_guardian = coalesce(`Not parent/ guardian`, `4 years and under`, `5 to 11 years`, `12 to 16 years`, `17 to 18 years`, `18 years and under`, `Over 18 years`),
          parent_guardian = as.factor(parent_guardian)) |>
 
   # add a house tenure blank label
   mutate(house_tenure = ifelse(is.na(`House Tenure`), "blank", `House Tenure`),
          house_tenure = iconv(house_tenure, from = "", to = "UTF-8", sub = ""),
-         house_tenure = gsub(x = house_tenure, pattern = "[^[:print:]]", replacement = ""),  # remove nonprintable chars
+         house_tenure = gsub(x = house_tenure, pattern = "[^[:print:]]", replacement = ""),  # remove non-printable chars
          house_tenure = gsub(x = house_tenure, pattern = "\\?\\? ", replacement = ""),
          house_tenure = as.factor(house_tenure)) |>
   mutate(Age = factor(Age, levels = c("18-24", "25-34", "35-44", "45-54", "55+")),  #, ordered = TRUE

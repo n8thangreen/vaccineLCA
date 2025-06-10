@@ -19,8 +19,9 @@ load("~/Ysabella/Vaccination data analysis/data_clean.RData")
 # no covariates
 form0 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ 1
 
-data_complete <- na.omit(data[, c("vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff",
-                                  "concerned", "Age", "Gender", "social_grade")])
+data_complete <- na.omit(data[, c("vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned",
+                                  "Age", "Gender", "social_grade", "marital_status", "house_tenure",
+                                  "working_status", "parent_guardian", "children_in_household")])
 data0 <- data_complete
 
 # fit different number of classes
@@ -75,6 +76,7 @@ model0_3$probs
 data0$posterior <- model0_3$posterior
 data0$predclass <- model0_3$predclass
 
+save(data0, file = "output_data/lca_no_covariates.RData")
 
 ## want to understand what type of person is in each class
 
@@ -96,21 +98,6 @@ exemplar_3 <- data0[strongly_in_class3_indices, ]
 # single most frequent profile without probabilities
 data_by_class <- split(x = data0, f = data0$predclass)
 
-most_frequent_row <- lapply(
-  data_by_class, FUN = function(x) {x %>%
-      group_by(across(everything())) %>%
-      summarise(count = n(), .groups = 'drop') %>%
-      arrange(desc(count)) %>%
-      slice_head(n = 1)
-  })
-
-save(data0, file = "output_data/lca_no_covariates.RData")
-
-#####################
-# include covariates
-
-data_cov <- data0
-
 lapply(data_by_class, nrow)
 
 most_frequent_row <- lapply(
@@ -130,6 +117,12 @@ most_frequent_row <- lapply(
 )
 
 most_frequent_row
+
+#####################
+# include covariates
+#####################
+
+data_cov <- data0
 
 ###################
 # three-step approach to predict class membership
@@ -180,7 +173,9 @@ save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
 
 data_full <- data_complete
 
-form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade
+# form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade
+form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
+  Age + Gender + social_grade + marital_status + house_tenure + working_status + parent_guardian + children_in_household
 
 model1_3 <- poLCA(form1, data = data_full, nclass = 3, maxiter = 10000, graphs = TRUE)
 summary(model1_3)
@@ -242,7 +237,7 @@ preds_full <-
 gg6 <-
   ggplot(preds_full, aes(x = Age, y = predicted, color = social_grade, group = social_grade)) +
   facet_grid(~ predclass) +
-  geom_line(size = 1.6) +
+  geom_line(linewidth = 1.6) +
   geom_point(size = 3) +
   ylim(0,1) +
   labs(
