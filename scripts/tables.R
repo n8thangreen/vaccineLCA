@@ -373,3 +373,66 @@ writeLines(as.character(latex_code2), "tables/regression_table2.tex")
 
 ##TODO: clean predictor text
 
+################
+
+# load("output_data/lca_with_covariates.RData")
+
+probs <- model1_3$probs
+probs_se <- model1_3$probs.se
+
+tidy_probs <- lapply(names(probs), function(var) {
+  response_labels <- levels(data_complete[[var]])
+
+  prob_df <- as.data.frame(probs[[var]])
+  se_df <- as.data.frame(probs_se[[var]])
+  colnames(se_df) <- gsub(pattern = "V", "", colnames(se_df))
+  # colnames(prob_df) <- paste0("Pr(", colnames(prob_df), ")")
+  colnames(se_df) <- paste0("SE(", colnames(se_df), ")")
+
+  tidy_df <- bind_cols(Class = 1:nrow(prob_df), prob_df, se_df) %>%
+    mutate(Variable = var) %>%
+    select(Variable, Class, everything())
+
+  # Combine probabilities and SEs into a single column
+  tidy_df %>%
+    pivot_longer(cols = -c(Variable, Class),
+                 names_to = c(".value", "Response"),
+                 names_pattern = "(.*)\\((.*)\\)") |>
+    mutate(Response = response_labels[as.numeric(Response)])
+}) %>%
+  bind_rows() %>%
+  mutate(Value = paste0(sprintf("%.3f", `Pr`), " (", sprintf("%.3f", `SE`), ")")) %>%
+  select(Variable, Response, Class, Value) %>%
+  pivot_wider(names_from = Class, values_from = Value, names_prefix = "Class ")
+
+# Extract and format class sizes
+class_sizes <- data.frame(
+  Variable = "Class Size",
+  Response = "",
+  "Class 1" = paste0(sprintf("%.3f", model1_3$P[1]), " (", sprintf("%.3f", model1_3$P.se[1]), ")"),
+  "Class 2" = paste0(sprintf("%.3f", model1_3$P[2]), " (", sprintf("%.3f", model1_3$P.se[2]), ")"),
+  "Class 3" = paste0(sprintf("%.3f", model1_3$P[3]), " (", sprintf("%.3f", model1_3$P.se[3]), ")"),
+  check.names = FALSE
+)
+
+final_table_df <- bind_rows(tidy_probs, class_sizes)
+
+library(gt)
+
+gt_table3 <- gt(final_table_df) %>%
+  cols_label(
+    Variable = "Manifest Variable",
+    Response = "Response Category"
+  ) %>%
+  tab_spanner(
+    label = "Latent Classes",
+    columns = starts_with("Class")
+  )
+
+gt_table3
+
+latex_code3 <- gt_table3 %>%
+  gt::as_latex()
+
+writeLines(as.character(latex_code3), "tables/manifest_table.tex")
+
