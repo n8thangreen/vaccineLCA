@@ -3,6 +3,8 @@
 
 library(gtsummary)
 library(dplyr)
+library(stringr)
+
 
 set_gtsummary_theme(theme_gtsummary_compact())
 
@@ -67,16 +69,27 @@ for (i in 1:length(list_of_tables)) {
 ################
 # demographics - classes
 
+load("output_data/lca_with_covariates.RData")
+
 column_vars <- "predclass"
 row_vars <- c("Age", "Gender", "social_grade", "marital_status", "house_tenure",
               "working_status", "parent_guardian", "children_in_household")
 
-data_complete <- na.omit(data[, c(column_vars, row_vars)])
+data_complete <- na.omit(data_full[, c(column_vars, row_vars)]) |>
+  mutate(house_tenure =
+           case_match(
+             house_tenure,
+             "Neither I live rent-free with my parents, family or friends" ~ "Rent-free",
+             "Neither I live with my parents, family or friends but pay some rent to them" ~ "Family/ friends but pay rent",
+             "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)" ~
+             "Shared ownership scheme",
+             .default = house_tenure)) |>
+  rename_with(~ str_to_sentence(str_replace_all(., "_", " ")))
 
 table1 <- data_complete %>%
   mutate(across(everything(), as.factor)) %>%
   tbl_summary(
-    by = predclass,  # stratify by cluster
+    by = Predclass,  # stratify by cluster
     statistic = list(all_categorical() ~ "{n} ({p}%)"),
     digits = all_continuous() ~ 1,
     missing = "no"
@@ -86,12 +99,8 @@ table1 <- data_complete %>%
 
 table1
 
-latex_code <- as_kable(table1, format = "latex")
+latex_code <- as_gt(table1) %>%
+  gt::as_latex()
 
-writeLines(latex_code, "tables/results_table.tex")
-
-
-
-
-
+writeLines(as.character(latex_code), "tables/results_table.tex")
 
