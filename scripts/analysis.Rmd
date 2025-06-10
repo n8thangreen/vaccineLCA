@@ -88,21 +88,10 @@ data <- vaccine_survey |>
 save(data, file = "~/Ysabella/Vaccination data analysis/data_clean.RData")
 ```
 
-## Summary statistics
-
-```{r}
-column_vars <- c("vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned")
-row_vars <- c("Age", "Gender", "social_grade", "marital_status", "house_tenure",
-              "working_status", "parent_guardian", "children_in_household")
-
-data_complete <- na.omit(data[, c(column_vars, row_vars)])
-```
-
-
 
 ## Vaccinated last year
 
-```{r fig.height=10}
+```{r vacc_last_yr, fig.height=10}
 dat_last_yr <- data |>
   filter(vacc_last_yr != "Don't know/ can't recall") %>%
   mutate(vacc_last_yr = fct_drop(vacc_last_yr),
@@ -158,8 +147,7 @@ fit %>%
 
 ## Vaccinated next year
 
-```{r fig.height=10}
-
+```{r vacc_next_yr, fig.height=10}
 dat_next_yr <- data |>
   filter(vacc_next_yr != "Don't know/ unsure") %>%
   mutate(vacc_next_yr = case_when(
@@ -214,7 +202,7 @@ fit %>%
 
 ## MMR doses
 
-```{r fig.height=10}
+```{r mmr_doses, fig.height=10}
 dat_mmr <- data |>
   filter(!mmr_doses %in% c("Don't know/ unsure",
                               "Not applicable - My oldest child is still not old enough to get the MMR vaccine")) |>
@@ -268,7 +256,7 @@ fit %>%
 
 ## Vaccine effective
 
-```{r fig.height=10}
+```{r vacc_eff, fig.height=10}
 dat_vacc_eff <- data |>
   filter(vacc_eff != "Neither agree nor disagree") |>
   mutate(vacc_eff = case_when(
@@ -323,7 +311,7 @@ fit %>%
 
 ## Concerned about negative side effects
 
-```{r fig.height=10}
+```{r vacc_important, fig.height=10}
 dat_vacc_imp <- data |>
   filter(vacc_important != "Neither agree nor disagree") |>
   mutate(vacc_important = case_when(
@@ -378,12 +366,12 @@ fit %>%
 
 ## Heard (positive) about campaign
 
-```{r fig.height=10}
+```{r campaign_hear, fig.height=10}
 # remove heard negative and then did they hear anything?
 dat_heard <- data |>
-  dplyr::filter(negative_hear != "selected") |>
-  mutate(campaign_hear = ifelse(`Not applicable - I've not heard anything about any of these campaigns` == "selected", 0, 1))
-  # mutate(campaign_hear = ifelse(is.na(`Not applicable - I've not heard anything about any of these campaigns`), 1, 0))
+  dplyr::filter(!negative_hear %in% c("y", "selected")) |>
+  # mutate(campaign_hear = ifelse(`Not applicable - I've not heard anything about any of these campaigns` == "selected", 0, 1))
+  mutate(campaign_hear = ifelse(is.na(`Not applicable - I've not heard anything about any of these campaigns`), 1, 0))
 
 fit <- glm(campaign_hear ~ Age + Gender + social_grade, data = dat_heard)
 
