@@ -91,7 +91,11 @@ save(data, file = "~/Ysabella/Vaccination data analysis/data_clean.RData")
 ## Summary statistics
 
 ```{r}
+column_vars <- c("vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned")
+row_vars <- c("Age", "Gender", "social_grade", "marital_status", "house_tenure",
+              "working_status", "parent_guardian", "children_in_household")
 
+data_complete <- na.omit(data[, c(column_vars, row_vars)])
 ```
 
 

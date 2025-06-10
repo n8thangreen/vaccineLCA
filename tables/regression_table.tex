@@ -1,0 +1,91 @@
+\begin{table}[t]
+\caption*{
+{\large \textbf{Table 1: Multinomial Logistic Regression}}
+} 
+\fontsize{12.0pt}{14.4pt}\selectfont
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr}
+\toprule
+ & \multicolumn{3}{c}{Model Estimates} \\ 
+\cmidrule(lr){2-4}
+Predictor & OR & 95\% CI & p-value \\ 
+\midrule\addlinespace[2.5pt]
+\multicolumn{4}{l}{class2} \\[2.5pt] 
+\midrule\addlinespace[2.5pt]
+(Intercept) & 4.24e+05 & 2.43e+02 - 7.41e+08 & 6.69e-04*** \\ 
+Age25-34 & 1.41e+01 & 1.49e+00 - 1.33e+02 & 2.10e-02* \\ 
+Age35-44 & 3.20e+01 & 3.22e+00 - 3.18e+02 & 3.10e-03** \\ 
+Age45-54 & 1.25e+02 & 9.86e+00 - 1.59e+03 & 1.96e-04*** \\ 
+Age55+ & 1.85e+02 & 8.42e+00 - 4.05e+03 & 9.24e-04*** \\ 
+GenderMale & 1.17e+00 & 6.06e-01 - 2.25e+00 & 6.45e-01 \\ 
+social\_gradelow & 2.37e+00 & 1.14e+00 - 4.91e+00 & 2.04e-02* \\ 
+marital\_statusMarried/ Civil Partnership & 4.26e-07 & 8.52e-08 - 2.13e-06 & 2.34e-71*** \\ 
+marital\_statusNever Married & 4.03e-07 & 7.22e-08 - 2.25e-06 & 3.01e-63*** \\ 
+marital\_statusSeparated/ Divorced & 3.36e-07 & 5.20e-08 - 2.17e-06 & 2.42e-55*** \\ 
+marital\_statusWidowed & 1.55e-01 & 9.39e-02 - 2.56e-01 & 3.48e-13*** \\ 
+house\_tenureNeither I live rent-free with my parents, family or friends & 1.56e+01 & 7.53e-02 - 3.22e+03 & 3.13e-01 \\ 
+house\_tenureNeither I live with my parents, family or friends but pay some rent to them & 2.70e+06 & 7.61e+05 - 9.60e+06 & 4.61e-116*** \\ 
+house\_tenureOther & 8.07e+07 & 3.11e+07 - 2.10e+08 & 6.61e-306*** \\ 
+house\_tenureOwn (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent) & 6.33e-01 & 2.10e-02 - 1.91e+01 & 7.93e-01 \\ 
+house\_tenureOwn outright & 3.92e+00 & 1.14e+00 - 1.35e+01 & 3.01e-02* \\ 
+house\_tenureOwn with a mortgage & 2.92e+00 & 8.41e-01 - 1.01e+01 & 9.16e-02 \\ 
+house\_tenureRent from a housing association & 3.13e+00 & 5.88e-01 - 1.67e+01 & 1.81e-01 \\ 
+house\_tenureRent from a private landlord & 1.27e+00 & 3.73e-01 - 4.31e+00 & 7.03e-01 \\ 
+house\_tenureRent from my local authority & 5.24e-01 & 1.07e-01 - 2.56e+00 & 4.24e-01 \\ 
+working\_statusNot working/ Other & 2.46e-01 & 5.56e-05 - 1.09e+03 & 7.43e-01 \\ 
+working\_statusRetired & 8.89e+04 & 2.05e+03 - 3.86e+06 & 3.15e-09*** \\ 
+working\_statusUnemployed & 1.34e+00 & 2.89e-04 - 6.17e+03 & 9.46e-01 \\ 
+working\_statusWorking full time & 2.92e-01 & 7.17e-05 - 1.19e+03 & 7.72e-01 \\ 
+working\_statusWorking part time & 5.72e-01 & 1.36e-04 - 2.41e+03 & 8.96e-01 \\ 
+parent\_guardian17 to 18 years & 1.80e+00 & 9.29e-02 - 3.48e+01 & 6.98e-01 \\ 
+parent\_guardian4 years and under & 8.53e-01 & 3.07e-01 - 2.37e+00 & 7.60e-01 \\ 
+parent\_guardian5 to 11 years & 1.23e+00 & 4.84e-01 - 3.13e+00 & 6.62e-01 \\ 
+parent\_guardianNot parent/ guardian & 1.00e+00 & NaN - NaN & NaN \\ 
+parent\_guardianOver 18 years & 3.84e-01 & 4.78e-02 - 3.08e+00 & 3.67e-01 \\ 
+children\_in\_household1 & 2.43e-01 & 5.12e-02 - 1.15e+00 & 7.44e-02 \\ 
+children\_in\_household2 & 2.89e-01 & 6.02e-02 - 1.38e+00 & 1.20e-01 \\ 
+children\_in\_household3+ & 2.03e-01 & 3.89e-02 - 1.06e+00 & 5.84e-02 \\ 
+children\_in\_householdRefused & 4.80e-02 & 7.90e-03 - 2.92e-01 & 9.70e-04*** \\ 
+\midrule\addlinespace[2.5pt]
+\multicolumn{4}{l}{class3} \\[2.5pt] 
+\midrule\addlinespace[2.5pt]
+(Intercept) & 1.10e+00 & 2.54e-02 - 4.79e+01 & 9.59e-01 \\ 
+Age25-34 & 3.66e+01 & 3.69e-01 - 3.62e+03 & 1.25e-01 \\ 
+Age35-44 & 2.04e+02 & 1.97e+00 - 2.11e+04 & 2.47e-02* \\ 
+Age45-54 & 8.23e+02 & 6.68e+00 - 1.02e+05 & 6.27e-03** \\ 
+Age55+ & 2.19e+03 & 1.25e+01 - 3.85e+05 & 3.54e-03** \\ 
+GenderMale & 1.26e+00 & 5.88e-01 - 2.69e+00 & 5.55e-01 \\ 
+social\_gradelow & 1.06e+00 & 4.60e-01 - 2.45e+00 & 8.87e-01 \\ 
+marital\_statusMarried/ Civil Partnership & 3.99e-07 & 7.77e-08 - 2.04e-06 & 7.72e-70*** \\ 
+marital\_statusNever Married & 1.73e-07 & 2.84e-08 - 1.05e-06 & 4.16e-64*** \\ 
+marital\_statusSeparated/ Divorced & 3.39e-07 & 4.88e-08 - 2.35e-06 & 2.67e-51*** \\ 
+marital\_statusWidowed & 1.94e-01 & 1.18e-01 - 3.21e-01 & 1.61e-10*** \\ 
+house\_tenureNeither I live rent-free with my parents, family or friends & 2.29e+02 & 5.69e-01 - 9.19e+04 & 7.58e-02 \\ 
+house\_tenureNeither I live with my parents, family or friends but pay some rent to them & 2.98e+06 & 8.38e+05 - 1.06e+07 & 1.51e-117*** \\ 
+house\_tenureOther & 8.26e+07 & 3.18e+07 - 2.15e+08 & 1.11e-306*** \\ 
+house\_tenureOwn (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent) & 1.25e+00 & 2.64e-02 - 5.91e+01 & 9.10e-01 \\ 
+house\_tenureOwn outright & 8.53e+00 & 1.26e+00 - 5.76e+01 & 2.79e-02* \\ 
+house\_tenureOwn with a mortgage & 4.72e+00 & 7.40e-01 - 3.01e+01 & 1.01e-01 \\ 
+house\_tenureRent from a housing association & 4.28e+00 & 4.49e-01 - 4.08e+01 & 2.06e-01 \\ 
+house\_tenureRent from a private landlord & 1.19e+00 & 1.75e-01 - 8.09e+00 & 8.58e-01 \\ 
+house\_tenureRent from my local authority & 8.78e-01 & 9.93e-02 - 7.76e+00 & 9.07e-01 \\ 
+working\_statusNot working/ Other & 8.16e+03 & 1.43e+03 - 4.64e+04 & 3.14e-24*** \\ 
+working\_statusRetired & 8.84e+09 & 2.04e+08 - 3.84e+11 & 1.11e-32*** \\ 
+working\_statusUnemployed & 1.89e+04 & 2.40e+03 - 1.49e+05 & 9.19e-21*** \\ 
+working\_statusWorking full time & 7.93e+03 & 1.94e+03 - 3.25e+04 & 9.45e-36*** \\ 
+working\_statusWorking part time & 1.64e+04 & 3.78e+03 - 7.09e+04 & 1.63e-38*** \\ 
+parent\_guardian17 to 18 years & 1.23e+00 & 4.94e-02 - 3.05e+01 & 9.01e-01 \\ 
+parent\_guardian4 years and under & 1.47e+00 & 3.91e-01 - 5.49e+00 & 5.71e-01 \\ 
+parent\_guardian5 to 11 years & 8.34e-01 & 2.45e-01 - 2.84e+00 & 7.72e-01 \\ 
+parent\_guardianNot parent/ guardian & 1.00e+00 & 1.00e+00 - 1.00e+00 & 0.00e+00*** \\ 
+parent\_guardianOver 18 years & 4.70e-01 & 4.75e-02 - 4.64e+00 & 5.18e-01 \\ 
+children\_in\_household1 & 3.19e-01 & 5.16e-02 - 1.97e+00 & 2.19e-01 \\ 
+children\_in\_household2 & 2.29e-01 & 3.45e-02 - 1.51e+00 & 1.26e-01 \\ 
+children\_in\_household3+ & 2.17e-01 & 2.78e-02 - 1.69e+00 & 1.44e-01 \\ 
+children\_in\_householdRefused & 4.18e-03 & 2.01e-04 - 8.72e-02 & 4.09e-04*** \\ 
+\bottomrule
+\end{tabular*}
+\begin{minipage}{\linewidth}
+OR = Odds Ratio; CI = Confidence Interval. Significance levels: \emph{p} ≤ 0.05; \textbf{p} ≤ 0.01; \emph{\textbf{p}} ≤ 0.001.\\
+\end{minipage}
+\end{table}
+

@@ -183,6 +183,10 @@ summary(model1_3)
 data_full$predclass <- model1_3$predclass
 data_full$posterior <- model1_3$posterior
 
+# regression coefficients
+model1_3$coeff
+
+
 save(data_full, file = "output_data/lca_with_covariates.RData")
 
 # stacked bar chart proportions

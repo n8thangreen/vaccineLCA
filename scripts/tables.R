@@ -104,3 +104,272 @@ latex_code <- as_gt(table1) %>%
 
 writeLines(as.character(latex_code), "tables/results_table.tex")
 
+## regression results
+
+# create the tidy data frame
+
+lca_model <- model1_3
+
+# Extract and calculate statistics
+coeffs <- lca_model$coeff
+ses <- lca_model$coeff.se
+p_values <- 2 * pnorm(abs(coeffs / ses), lower.tail = FALSE)
+odds_ratios <- exp(coeffs)
+ci_lower <- exp(coeffs - 1.96 * ses)
+ci_upper <- exp(coeffs + 1.96 * ses)
+covariate_names <- rownames(coeffs)
+class_comparisons <- c("class2", "class3")
+
+# Create the organized data frame
+table_list <- list()
+
+for (i in 1:ncol(coeffs)) {
+  comparison_df <- data.frame(
+    Variable = covariate_names,
+    OR = odds_ratios[, i],
+    CI_Lower = ci_lower[, i],
+    CI_Upper = ci_upper[, i],
+    p.value = p_values[, i]
+  )
+  table_list[[class_comparisons[i]]] <- comparison_df
+}
+
+final_table_df <-
+  bind_rows(table_list, .id = "Comparison") %>%
+  mutate(Comparison = gsub("Pr\\(class ", "Class ", Comparison)) %>%
+  mutate(Comparison = gsub("\\)", "", Comparison)) %>%
+  mutate(Comparison = gsub("\\| Pr\\(class 1\\)", "vs. Class 1 (Reference)", Comparison)) |>
+  mutate(house_tenure =
+           case_match(
+             Variable,
+             "Neither I live rent-free with my parents, family or friends" ~ "Rent-free",
+             "Neither I live with my parents, family or friends but pay some rent to them" ~ "Family/ friends but pay rent",
+             "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)" ~
+               "Shared ownership scheme",
+             .default = Variable))
+
+# A custom function to format p-values to TWO decimal places for a gt table
+format_p_value_2dp <- function(p_value) {
+  # The logic for adding stars remains the same
+  stars <- dplyr::case_when(
+    p_value < 0.001 ~ "***",
+    p_value < 0.01  ~ "**",
+    p_value < 0.05  ~ "*",
+    TRUE            ~ ""
+  )
+
+  # Format the number, showing <.01 for p-values less than 0.01
+  p_formatted <- dplyr::if_else(
+    p_value < 0.01, # The new threshold
+    "<.01",         # The new "less than" string
+    # Change accuracy to 0.01 for 2 decimal places
+    scales::pvalue(p_value, accuracy = 0.01, add_p = FALSE)
+  )
+
+  # Combine the formatted p-value and the stars
+  paste0(p_formatted, stars)
+}
+
+gt_table <- final_table_df %>%
+  gt(groupname_col = "Comparison") %>%
+
+  fmt_number(
+    columns = c(OR, CI_Lower, CI_Upper),
+    decimals = 2
+  ) %>%
+
+  fmt(
+    columns = OR,
+    fns = ~ sprintf("%.2e", .)
+  ) %>%
+
+  fmt(
+    columns = c(CI_Lower, CI_Upper),
+    fns = ~ sprintf("%.2e", .)
+  ) %>%
+
+  cols_merge(
+    columns = c(CI_Lower, CI_Upper),
+    pattern = "{1} - {2}"
+  ) %>%
+
+  # Apply scientific notation formatting for the p-value column
+  fmt(
+    columns = p.value,
+    fns = function(p_value) {
+      # Format the number in scientific notation with 2 decimal places
+      p_formatted <- sprintf("%.2e", p_value)
+
+      # Get significance stars (this logic is unchanged)
+      stars <- case_when(
+        p_value < 0.001 ~ "***",
+        p_value < 0.01  ~ "**",
+        p_value < 0.05  ~ "*",
+        TRUE            ~ ""
+      )
+
+      # Combine the formatted number and the stars
+      paste0(p_formatted, stars)
+    }
+  ) %>%
+
+  cols_label(
+    Variable = "Predictor",
+    OR = "OR",
+    CI_Lower = "95% CI",
+    p.value = "p-value"
+  ) %>%
+
+  tab_spanner(
+    label = "Model Estimates",
+    columns = c(OR, CI_Lower, p.value)
+  ) %>%
+  tab_source_note(
+    source_note = md("OR = Odds Ratio; CI = Confidence Interval. Significance levels: *p* &le; 0.05; **p** &le; 0.01; ***p*** &le; 0.001.")
+  )
+
+gt_table
+
+latex_code <- gt_table %>%
+  gt::as_latex()
+
+writeLines(as.character(latex_code), "tables/regression_table.tex")
+
+## separate tables by cluster
+
+# cluster 1
+
+gt_table1 <- table_list[[1]] %>%
+  gt(groupname_col = "Comparison") %>%
+
+  fmt_number(
+    columns = c(OR, CI_Lower, CI_Upper),
+    decimals = 2
+  ) %>%
+
+  fmt(
+    columns = OR,
+    fns = ~ sprintf("%.2e", .)
+  ) %>%
+
+  fmt(
+    columns = c(CI_Lower, CI_Upper),
+    fns = ~ sprintf("%.2e", .)
+  ) %>%
+
+  cols_merge(
+    columns = c(CI_Lower, CI_Upper),
+    pattern = "{1} - {2}"
+  ) %>%
+
+  # Apply scientific notation formatting for the p-value column
+  fmt(
+    columns = p.value,
+    fns = function(p_value) {
+      # Format the number in scientific notation with 2 decimal places
+      p_formatted <- sprintf("%.2e", p_value)
+
+      # Get significance stars (this logic is unchanged)
+      stars <- case_when(
+        p_value < 0.001 ~ "***",
+        p_value < 0.01  ~ "**",
+        p_value < 0.05  ~ "*",
+        TRUE            ~ ""
+      )
+
+      # Combine the formatted number and the stars
+      paste0(p_formatted, stars)
+    }
+  ) %>%
+
+  cols_label(
+    Variable = "Predictor",
+    OR = "OR",
+    CI_Lower = "95% CI",
+    p.value = "p-value"
+  ) %>%
+
+  tab_spanner(
+    label = "Model Estimates",
+    columns = c(OR, CI_Lower, p.value)
+  ) %>%
+  tab_source_note(
+    source_note = md("OR = Odds Ratio; CI = Confidence Interval. Significance levels: *p* &le; 0.05; **p** &le; 0.01; ***p*** &le; 0.001.")
+  )
+
+gt_table1
+
+latex_code1 <- gt_table1 %>%
+  gt::as_latex()
+
+writeLines(as.character(latex_code1), "tables/regression_table1.tex")
+
+# cluster 2
+
+gt_table2 <- table_list[[2]] %>%
+  gt(groupname_col = "Comparison") %>%
+
+  fmt_number(
+    columns = c(OR, CI_Lower, CI_Upper),
+    decimals = 2
+  ) %>%
+
+  fmt(
+    columns = OR,
+    fns = ~ sprintf("%.2e", .)
+  ) %>%
+
+  fmt(
+    columns = c(CI_Lower, CI_Upper),
+    fns = ~ sprintf("%.2e", .)
+  ) %>%
+
+  cols_merge(
+    columns = c(CI_Lower, CI_Upper),
+    pattern = "{1} - {2}"
+  ) %>%
+
+  # Apply scientific notation formatting for the p-value column
+  fmt(
+    columns = p.value,
+    fns = function(p_value) {
+      # Format the number in scientific notation with 2 decimal places
+      p_formatted <- sprintf("%.2e", p_value)
+
+      # Get significance stars (this logic is unchanged)
+      stars <- case_when(
+        p_value < 0.001 ~ "***",
+        p_value < 0.01  ~ "**",
+        p_value < 0.05  ~ "*",
+        TRUE            ~ ""
+      )
+
+      # Combine the formatted number and the stars
+      paste0(p_formatted, stars)
+    }
+  ) %>%
+
+  cols_label(
+    Variable = "Predictor",
+    OR = "OR",
+    CI_Lower = "95% CI",
+    p.value = "p-value"
+  ) %>%
+
+  tab_spanner(
+    label = "Model Estimates",
+    columns = c(OR, CI_Lower, p.value)
+  ) %>%
+  tab_source_note(
+    source_note = md("OR = Odds Ratio; CI = Confidence Interval. Significance levels: *p* &le; 0.05; **p** &le; 0.01; ***p*** &le; 0.001.")
+  )
+
+gt_table2
+
+latex_code2 <- gt_table2 %>%
+  gt::as_latex()
+
+writeLines(as.character(latex_code2), "tables/regression_table2.tex")
+
+##TODO: clean predictor text
+
