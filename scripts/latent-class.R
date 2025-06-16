@@ -282,3 +282,22 @@ gg5
 
 ggsave(plot = gg5, path = "figures", filename = "pred_effect_single_plot.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+
+# ternary plot
+
+library(ggtern)
+
+ggdata <- as_tibble(data_full$posterior, .name_repair = "unique")
+
+tern_plot <-
+  ggtern(data=ggdata, aes(...1, ...2, ...3)) +
+  geom_mask() +
+  geom_point(fill="blue", shape=21, size=8, alpha = 0.05) +
+  theme_bw() +
+  theme_showarrows() +
+  theme_clockwise()
+
+ggsave(plot = tern_plot, path = "figures", filename = "tern_plot.png",
+       width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+
+
