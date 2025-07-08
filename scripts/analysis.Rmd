@@ -5,19 +5,29 @@ output:
 editor_options: 
   chunk_output_type: console
 ---
-  <!-- ioslides_presentation: default -->
-  
+
+<!-- ioslides_presentation: default -->
 
 # Vaccine survey regression analysis
 
-This document investigates the effect of covariates on the responses given in the Camden vaccine survey using generalised linear regression. This aims to answer questions such as is a person more likely to have positive views about vaccinations if their demographics are X and Y, where as those with A and B demographics are more likely to have negative views about vaccinations. Ultimately, we want to be able to see if the data helps us understand the differences in responses for different types of people which might help develop approaches to reach those people differently or focus particular messaging (e.g. white middle aged men don’t typically see campaigns, but get their information mostly from radio) and how we need to shape that messaging (e.g. Bangladeshi young women are worried about $X$ and $Y$, but not $A$) A lot of vaccination data is done by region (e.g. south east London) / borough or IMD and ethnicity so we can use those as the base categories that the data is split by.
+This document investigates the effect of covariates on the responses given in the Camden vaccine survey using generalised linear regression. This aims to answer questions such as
+
+> is a person more likely to have positive views about vaccinations if their demographics are X and Y, where as those with A and B demographics are more likely to have negative views about vaccinations?
+
+Ultimately, we want to be able to see if the data helps us
+
+-   understand the differences in responses for different types of people which might help develop approaches to reach those people differently or focus particular messaging
+    -   e.g. white middle aged men don’t typically see campaigns, but get their information mostly from radio
+-   and how we need to shape that messaging
+    -   e.g. Bangladeshi young women are worried about $X$ and $Y$, but not $A$
+
+A lot of vaccination data is done by region (e.g. south east London) / borough or IMD and ethnicity so we can use those as the base categories that the data is split by.
 
 We have taken binary valued outcomes from the survey and used with logistic regression.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE)
 ```
-
 
 ```{r message=FALSE, warning=FALSE}
 library(readr)
@@ -86,37 +96,48 @@ data <- vaccine_survey |>
 # "Gross household income", "Gross personal income"
 ```
 
-
-```{r add-ethnicity}
+```{r add-ethnicity, message=FALSE, warning=FALSE}
 # I think the two data sets are in the same order!
 # otherwise its tricky to match because theres no patient ID in the vaccine slice data set
 
-data_ethnicity <- readxl::read_xlsx("../../SAV for LBON (Vaccine survey) 31 4.7.2025 - LABEL.xlsx", sheet = "single-header")
+data_ethnicity <- readxl::read_xlsx(here::here("../SAV for LBON (Vaccine survey) 31 4.7.2025 - LABEL.xlsx"), sheet = "single-header")
 
-vaccine_survey$ethnicity <- data_ethnicity$Ethnicity
+data$ethnicity <- data_ethnicity$Ethnicity
 
-#  [1] "English / Welsh / Scottish / Northern Irish / British" "African"                                               "Any other White background"                           
-#  [4] "Any other ethnic group"                                "Irish"                                                 "Arab"                                                 
-#  [7] "Any other Mixed / Multiple ethnic background"          "White and Black African"                               "Any other Asian background"                           
-# [10] "Bangladeshi"                                           "Indian"                                                "White and Black Caribbean"                            
-# [13] "Pakistani"                                             "Caribbean"                                             "White and Asian"                                      
-# [16] "Chinese"                                               "Any other Black / African / Caribbean background"      "Prefer not to say"                                    
-# [19] "Gypsy or Irish Traveller" 
-
-##TODO: combine to fewer groups?
-
-# other
-# british_irish
-# white_other
-# indian_bangla_pakis
-
+# standard top-level categories used by the UK's Office for National Statistics (ONS) for England and Wales
+# "5+1" classification system (the "+1" referring to the "Prefer not to say" or non-response category)
+data <- data |> 
+  mutate(ethnicity_grp = case_when(
+    ethnicity %in% c("English / Welsh / Scottish / Northern Irish / British", "Irish",
+                     "Gypsy or Irish Traveller", "Any other White background") ~ "White",
+    ethnicity %in% c("Indian", "Pakistani", "Bangladeshi", "Chinese",
+                     "Any other Asian background") ~ "Asian",
+    ethnicity %in% c("African", "Caribbean",
+                     "Any other Black / African / Caribbean background") ~ "Black",
+    ethnicity %in% c("White and Black Caribbean", "White and Black African", "White and Asian",
+                     "Any other Mixed / Multiple ethnic background") ~ "Mixed",
+    ethnicity %in% c("Arab", "Any other ethnic group") ~ "Other",
+    ethnicity == "Prefer not to say" ~ "Prefer not to say",
+    TRUE ~ "Unknown"),
+    ethnicity_grp = as.factor(ethnicity_grp),
+    ethnicity_grp = relevel(ref = "White", ethnicity_grp))
 ```
-
 
 ```{r save-clean-data}
 save(data, file = "~/Ysabella/Vaccination data analysis/data_clean.RData")
 ```
 
+Covariate are
+
+-   Age
+-   Gender
+-   Social grade
+-   Ethnicity grouped
+-   Marital status
+-   Working status
+-   Number of children in household
+-   Parent or guardian
+-   House tenure
 
 ## Vaccinated last year
 
@@ -126,7 +147,7 @@ dat_last_yr <- data |>
   mutate(vacc_last_yr = fct_drop(vacc_last_yr),
          vacc_last_yr = as.numeric(vacc_last_yr) - 1)
 
-fit <- glm(vacc_last_yr ~ Age + Gender + social_grade, data = dat_last_yr)
+fit <- glm(vacc_last_yr ~ Age + Gender + social_grade + ethnicity_grp, data = dat_last_yr)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -184,7 +205,7 @@ dat_next_yr <- data |>
     vacc_next_yr %in% c("Not at all likely", "Not very likely") ~ 0
   ))
 
-fit <- glm(vacc_next_yr ~ Age + Gender + social_grade, data = dat_next_yr)
+fit <- glm(vacc_next_yr ~ Age + Gender + social_grade + ethnicity_grp, data = dat_next_yr)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -238,7 +259,7 @@ dat_mmr <- data |>
   mutate(mmr_doses = fct_drop(mmr_doses),
          mmr_doses = as.numeric(mmr_doses) - 1)
 
-fit <- glm(mmr_doses ~ Age + Gender + social_grade, data = dat_mmr)
+fit <- glm(mmr_doses ~ Age + Gender + social_grade + ethnicity_grp, data = dat_mmr)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -293,7 +314,7 @@ dat_vacc_eff <- data |>
     vacc_eff %in% c("Strongly disagree", "Tend to disagree") ~ 0
   ))
 
-fit <- glm(vacc_eff ~ Age + Gender + social_grade, data = dat_vacc_eff)
+fit <- glm(vacc_eff ~ Age + Gender + social_grade + ethnicity_grp, data = dat_vacc_eff)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -348,7 +369,7 @@ dat_vacc_imp <- data |>
     vacc_important %in% c("Strongly disagree", "Tend to disagree") ~ 0
   ))
 
-fit <- glm(vacc_important ~ Age + Gender + social_grade, data = dat_vacc_imp)
+fit <- glm(vacc_important ~ Age + Gender + social_grade + ethnicity_grp, data = dat_vacc_imp)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -402,7 +423,7 @@ dat_heard <- data |>
   # mutate(campaign_hear = ifelse(`Not applicable - I've not heard anything about any of these campaigns` == "selected", 0, 1))
   mutate(campaign_hear = ifelse(is.na(`Not applicable - I've not heard anything about any of these campaigns`), 1, 0))
 
-fit <- glm(campaign_hear ~ Age + Gender + social_grade, data = dat_heard)
+fit <- glm(campaign_hear ~ Age + Gender + social_grade + ethnicity_grp, data = dat_heard)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
