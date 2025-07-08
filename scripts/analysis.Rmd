@@ -84,7 +84,36 @@ data <- vaccine_survey |>
 # other demographic variables are:
 # "Facebook", "X", "LinkedIn", "Pinterest", "Instagram", "Snapchat", "TikTok", "Facebook Messenger", "WhatsApp", "Skype"
 # "Gross household income", "Gross personal income"
+```
 
+
+```{r add-ethnicity}
+# I think the two data sets are in the same order!
+# otherwise its tricky to match because theres no patient ID in the vaccine slice data set
+
+data_ethnicity <- readxl::read_xlsx("../../SAV for LBON (Vaccine survey) 31 4.7.2025 - LABEL.xlsx", sheet = "single-header")
+
+vaccine_survey$ethnicity <- data_ethnicity$Ethnicity
+
+#  [1] "English / Welsh / Scottish / Northern Irish / British" "African"                                               "Any other White background"                           
+#  [4] "Any other ethnic group"                                "Irish"                                                 "Arab"                                                 
+#  [7] "Any other Mixed / Multiple ethnic background"          "White and Black African"                               "Any other Asian background"                           
+# [10] "Bangladeshi"                                           "Indian"                                                "White and Black Caribbean"                            
+# [13] "Pakistani"                                             "Caribbean"                                             "White and Asian"                                      
+# [16] "Chinese"                                               "Any other Black / African / Caribbean background"      "Prefer not to say"                                    
+# [19] "Gypsy or Irish Traveller" 
+
+##TODO: combine to fewer groups?
+
+# other
+# british_irish
+# white_other
+# indian_bangla_pakis
+
+```
+
+
+```{r save-clean-data}
 save(data, file = "~/Ysabella/Vaccination data analysis/data_clean.RData")
 ```
 
