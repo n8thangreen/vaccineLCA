@@ -20,7 +20,7 @@ load("~/Ysabella/Vaccination data analysis/data_clean.RData")
 form0 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ 1
 
 data_complete <- na.omit(data[, c("vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned",
-                                  "Age", "Gender", "social_grade", "marital_status", "house_tenure",
+                                  "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status", "house_tenure",
                                   "working_status", "parent_guardian", "children_in_household")])
 data0 <- data_complete
 
@@ -100,6 +100,7 @@ data_by_class <- split(x = data0, f = data0$predclass)
 
 lapply(data_by_class, nrow)
 
+#
 most_frequent_row <- lapply(
   data_by_class, FUN = function(x) {
     total_rows_in_x <- nrow(x)
@@ -129,17 +130,19 @@ data_cov <- data0
 # point estimate with no uncertainty
 data_cov$predclass <- factor(data_cov$predclass)
 
-res_2step <- multinom(predclass ~ Age + Gender + social_grade, data = data_cov)
+res_2step <- multinom(predclass ~ Age + Gender + social_grade + ethnicity_grp, data = data_cov)
 summary(res_2step)
 
 # effect plots (averaged over non-focal covariates)
 plot(Effect(focal.predictors = "social_grade", mod = res_2step))
 plot(Effect(focal.predictors = "Gender", mod = res_2step))
 plot(Effect(focal.predictors = "Age", mod = res_2step))
+plot(Effect(focal.predictors = "ethnicity_grp", mod = res_2step))
 
 # predicted probabilities across age, social grades
 preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "social_grade"))
 # preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "Gender"))
+# preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "ethnicity_grp"))
 
 # # ggeffects version
 # plot(preds_cov) +
@@ -173,9 +176,9 @@ save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
 
 data_full <- data_complete
 
-# form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade
+# form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade + ethnicity_grp
 form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
-  Age + Gender + social_grade + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household
 
 model1_3 <- poLCA(form1, data = data_full, nclass = 3, maxiter = 10000, graphs = TRUE)
 summary(model1_3)
@@ -282,6 +285,10 @@ gg5
 
 ggsave(plot = gg5, path = "figures", filename = "pred_effect_single_plot.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+
+
+##TODO: ethnicity plots
+
 
 # ternary plot
 
