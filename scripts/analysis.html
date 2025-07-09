@@ -576,27 +576,50 @@ display: none;
 </div>
 
 
-<p><!-- ioslides_presentation: default --></p>
+<!-- ioslides_presentation: default -->
 <div id="vaccine-survey-regression-analysis" class="section level1">
 <h1>Vaccine survey regression analysis</h1>
 <p>This document investigates the effect of covariates on the responses
 given in the Camden vaccine survey using generalised linear regression.
-This aims to answer questions such as is a person more likely to have
-positive views about vaccinations if their demographics are X and Y,
-where as those with A and B demographics are more likely to have
-negative views about vaccinations. Ultimately, we want to be able to see
-if the data helps us understand the differences in responses for
-different types of people which might help develop approaches to reach
-those people differently or focus particular messaging (e.g. white
-middle aged men don’t typically see campaigns, but get their information
-mostly from radio) and how we need to shape that messaging
-(e.g. Bangladeshi young women are worried about <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span>, but not <span class="math inline">\(A\)</span>) A lot of vaccination data is done by
-region (e.g. south east London) / borough or IMD and ethnicity so we can
-use those as the base categories that the data is split by.</p>
+This aims to answer questions such as</p>
+<blockquote>
+<p>is a person more likely to have positive views about vaccinations if
+their demographics are X and Y, where as those with A and B demographics
+are more likely to have negative views about vaccinations?</p>
+</blockquote>
+<p>Ultimately, we want to be able to see if the data helps us</p>
+<ul>
+<li>understand the differences in responses for different types of
+people which might help develop approaches to reach those people
+differently or focus particular messaging
+<ul>
+<li>e.g. white middle aged men don’t typically see campaigns, but get
+their information mostly from radio</li>
+</ul></li>
+<li>and how we need to shape that messaging
+<ul>
+<li>e.g. Bangladeshi young women are worried about <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span>, but not <span class="math inline">\(A\)</span></li>
+</ul></li>
+</ul>
+<p>A lot of vaccination data is done by region (e.g. south east London)
+/ borough or IMD and ethnicity so we can use those as the base
+categories that the data is split by.</p>
 <p>We have taken binary valued outcomes from the survey and used with
 logistic regression.</p>
 <div id="data-cleaning" class="section level2">
 <h2>Data cleaning</h2>
+<p>Covariate are</p>
+<ul>
+<li>Age</li>
+<li>Gender</li>
+<li>Social grade</li>
+<li>Ethnicity grouped</li>
+<li>Marital status</li>
+<li>Working status</li>
+<li>Number of children in household</li>
+<li>Parent or guardian</li>
+<li>House tenure</li>
+</ul>
 </div>
 <div id="vaccinated-last-year" class="section level2">
 <h2>Vaccinated last year</h2>
@@ -635,22 +658,22 @@ conf.high
 (Intercept)
 </td>
 <td style="text-align:right;">
-0.413
+0.435
 </td>
 <td style="text-align:right;">
-0.036
+0.038
 </td>
 <td style="text-align:right;">
-11.540
+11.541
 </td>
 <td style="text-align:right;">
 0.000
 </td>
 <td style="text-align:right;">
-0.343
+0.361
 </td>
 <td style="text-align:right;">
-0.483
+0.509
 </td>
 </tr>
 <tr>
@@ -658,22 +681,22 @@ conf.high
 Age25-34
 </td>
 <td style="text-align:right;">
--0.076
+-0.079
 </td>
 <td style="text-align:right;">
 0.039
 </td>
 <td style="text-align:right;">
--1.958
+-2.037
 </td>
 <td style="text-align:right;">
-0.050
+0.042
 </td>
 <td style="text-align:right;">
--0.152
+-0.155
 </td>
 <td style="text-align:right;">
-0.000
+-0.003
 </td>
 </tr>
 <tr>
@@ -681,22 +704,22 @@ Age25-34
 Age35-44
 </td>
 <td style="text-align:right;">
-0.007
+0.015
 </td>
 <td style="text-align:right;">
-0.042
+0.043
 </td>
 <td style="text-align:right;">
-0.170
+0.356
 </td>
 <td style="text-align:right;">
-0.865
+0.722
 </td>
 <td style="text-align:right;">
--0.076
+-0.069
 </td>
 <td style="text-align:right;">
-0.090
+0.099
 </td>
 </tr>
 <tr>
@@ -704,22 +727,22 @@ Age35-44
 Age45-54
 </td>
 <td style="text-align:right;">
--0.047
+-0.041
 </td>
 <td style="text-align:right;">
 0.045
 </td>
 <td style="text-align:right;">
--1.044
+-0.913
 </td>
 <td style="text-align:right;">
-0.297
+0.361
 </td>
 <td style="text-align:right;">
--0.134
+-0.129
 </td>
 <td style="text-align:right;">
-0.041
+0.047
 </td>
 </tr>
 <tr>
@@ -727,22 +750,22 @@ Age45-54
 Age55+
 </td>
 <td style="text-align:right;">
-0.265
+0.253
 </td>
 <td style="text-align:right;">
-0.038
+0.039
 </td>
 <td style="text-align:right;">
-6.989
+6.461
 </td>
 <td style="text-align:right;">
 0.000
 </td>
 <td style="text-align:right;">
-0.191
+0.176
 </td>
 <td style="text-align:right;">
-0.340
+0.329
 </td>
 </tr>
 <tr>
@@ -750,22 +773,22 @@ Age55+
 GenderMale
 </td>
 <td style="text-align:right;">
-0.044
+0.039
 </td>
 <td style="text-align:right;">
 0.022
 </td>
 <td style="text-align:right;">
-2.017
+1.775
 </td>
 <td style="text-align:right;">
-0.044
+0.076
 </td>
 <td style="text-align:right;">
-0.001
+-0.004
 </td>
 <td style="text-align:right;">
-0.086
+0.081
 </td>
 </tr>
 <tr>
@@ -773,22 +796,137 @@ GenderMale
 social_gradelow
 </td>
 <td style="text-align:right;">
--0.021
-</td>
-<td style="text-align:right;">
-0.022
-</td>
-<td style="text-align:right;">
--0.925
-</td>
-<td style="text-align:right;">
-0.355
-</td>
-<td style="text-align:right;">
--0.064
+-0.007
 </td>
 <td style="text-align:right;">
 0.023
+</td>
+<td style="text-align:right;">
+-0.305
+</td>
+<td style="text-align:right;">
+0.760
+</td>
+<td style="text-align:right;">
+-0.051
+</td>
+<td style="text-align:right;">
+0.037
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpAsian
+</td>
+<td style="text-align:right;">
+-0.092
+</td>
+<td style="text-align:right;">
+0.036
+</td>
+<td style="text-align:right;">
+-2.578
+</td>
+<td style="text-align:right;">
+0.010
+</td>
+<td style="text-align:right;">
+-0.162
+</td>
+<td style="text-align:right;">
+-0.022
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpBlack
+</td>
+<td style="text-align:right;">
+-0.107
+</td>
+<td style="text-align:right;">
+0.038
+</td>
+<td style="text-align:right;">
+-2.831
+</td>
+<td style="text-align:right;">
+0.005
+</td>
+<td style="text-align:right;">
+-0.182
+</td>
+<td style="text-align:right;">
+-0.033
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpMixed
+</td>
+<td style="text-align:right;">
+0.010
+</td>
+<td style="text-align:right;">
+0.039
+</td>
+<td style="text-align:right;">
+0.266
+</td>
+<td style="text-align:right;">
+0.791
+</td>
+<td style="text-align:right;">
+-0.066
+</td>
+<td style="text-align:right;">
+0.087
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpOther
+</td>
+<td style="text-align:right;">
+-0.078
+</td>
+<td style="text-align:right;">
+0.101
+</td>
+<td style="text-align:right;">
+-0.775
+</td>
+<td style="text-align:right;">
+0.438
+</td>
+<td style="text-align:right;">
+-0.277
+</td>
+<td style="text-align:right;">
+0.120
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpPrefer not to say
+</td>
+<td style="text-align:right;">
+-0.103
+</td>
+<td style="text-align:right;">
+0.092
+</td>
+<td style="text-align:right;">
+-1.119
+</td>
+<td style="text-align:right;">
+0.263
+</td>
+<td style="text-align:right;">
+-0.282
+</td>
+<td style="text-align:right;">
+0.077
 </td>
 </tr>
 </tbody>
@@ -1510,22 +1648,22 @@ conf.high
 (Intercept)
 </td>
 <td style="text-align:right;">
-0.611
+0.608
 </td>
 <td style="text-align:right;">
-0.036
+0.038
 </td>
 <td style="text-align:right;">
-17.085
+16.008
 </td>
 <td style="text-align:right;">
 0.000
 </td>
 <td style="text-align:right;">
-0.541
+0.534
 </td>
 <td style="text-align:right;">
-0.681
+0.683
 </td>
 </tr>
 <tr>
@@ -1539,10 +1677,10 @@ Age25-34
 0.039
 </td>
 <td style="text-align:right;">
--1.811
+-1.800
 </td>
 <td style="text-align:right;">
-0.070
+0.072
 </td>
 <td style="text-align:right;">
 -0.147
@@ -1556,22 +1694,22 @@ Age25-34
 Age35-44
 </td>
 <td style="text-align:right;">
--0.099
+-0.085
 </td>
 <td style="text-align:right;">
 0.043
 </td>
 <td style="text-align:right;">
--2.331
+-1.989
 </td>
 <td style="text-align:right;">
-0.020
+0.047
 </td>
 <td style="text-align:right;">
--0.182
+-0.169
 </td>
 <td style="text-align:right;">
--0.016
+-0.001
 </td>
 </tr>
 <tr>
@@ -1579,22 +1717,22 @@ Age35-44
 Age45-54
 </td>
 <td style="text-align:right;">
--0.142
+-0.126
 </td>
 <td style="text-align:right;">
-0.045
+0.046
 </td>
 <td style="text-align:right;">
--3.162
+-2.773
 </td>
 <td style="text-align:right;">
-0.002
+0.006
 </td>
 <td style="text-align:right;">
--0.230
+-0.216
 </td>
 <td style="text-align:right;">
--0.054
+-0.037
 </td>
 </tr>
 <tr>
@@ -1602,22 +1740,22 @@ Age45-54
 Age55+
 </td>
 <td style="text-align:right;">
-0.129
+0.136
 </td>
 <td style="text-align:right;">
-0.038
+0.039
 </td>
 <td style="text-align:right;">
-3.377
+3.442
 </td>
 <td style="text-align:right;">
 0.001
 </td>
 <td style="text-align:right;">
-0.054
+0.058
 </td>
 <td style="text-align:right;">
-0.203
+0.213
 </td>
 </tr>
 <tr>
@@ -1625,22 +1763,22 @@ Age55+
 GenderMale
 </td>
 <td style="text-align:right;">
-0.066
+0.064
 </td>
 <td style="text-align:right;">
 0.022
 </td>
 <td style="text-align:right;">
-3.008
+2.883
 </td>
 <td style="text-align:right;">
-0.003
+0.004
 </td>
 <td style="text-align:right;">
-0.023
+0.020
 </td>
 <td style="text-align:right;">
-0.109
+0.107
 </td>
 </tr>
 <tr>
@@ -1648,22 +1786,137 @@ GenderMale
 social_gradelow
 </td>
 <td style="text-align:right;">
--0.065
+-0.060
 </td>
 <td style="text-align:right;">
 0.023
 </td>
 <td style="text-align:right;">
--2.871
+-2.596
 </td>
 <td style="text-align:right;">
-0.004
+0.010
 </td>
 <td style="text-align:right;">
--0.109
+-0.104
 </td>
 <td style="text-align:right;">
--0.021
+-0.015
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpAsian
+</td>
+<td style="text-align:right;">
+-0.063
+</td>
+<td style="text-align:right;">
+0.037
+</td>
+<td style="text-align:right;">
+-1.710
+</td>
+<td style="text-align:right;">
+0.087
+</td>
+<td style="text-align:right;">
+-0.135
+</td>
+<td style="text-align:right;">
+0.009
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpBlack
+</td>
+<td style="text-align:right;">
+-0.031
+</td>
+<td style="text-align:right;">
+0.038
+</td>
+<td style="text-align:right;">
+-0.824
+</td>
+<td style="text-align:right;">
+0.410
+</td>
+<td style="text-align:right;">
+-0.105
+</td>
+<td style="text-align:right;">
+0.043
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpMixed
+</td>
+<td style="text-align:right;">
+0.085
+</td>
+<td style="text-align:right;">
+0.039
+</td>
+<td style="text-align:right;">
+2.179
+</td>
+<td style="text-align:right;">
+0.029
+</td>
+<td style="text-align:right;">
+0.009
+</td>
+<td style="text-align:right;">
+0.162
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpOther
+</td>
+<td style="text-align:right;">
+-0.089
+</td>
+<td style="text-align:right;">
+0.105
+</td>
+<td style="text-align:right;">
+-0.851
+</td>
+<td style="text-align:right;">
+0.395
+</td>
+<td style="text-align:right;">
+-0.295
+</td>
+<td style="text-align:right;">
+0.117
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpPrefer not to say
+</td>
+<td style="text-align:right;">
+-0.108
+</td>
+<td style="text-align:right;">
+0.092
+</td>
+<td style="text-align:right;">
+-1.185
+</td>
+<td style="text-align:right;">
+0.236
+</td>
+<td style="text-align:right;">
+-0.288
+</td>
+<td style="text-align:right;">
+0.071
 </td>
 </tr>
 </tbody>
@@ -2385,22 +2638,22 @@ conf.high
 (Intercept)
 </td>
 <td style="text-align:right;">
-0.790
+0.813
 </td>
 <td style="text-align:right;">
-0.055
+0.058
 </td>
 <td style="text-align:right;">
-14.426
+13.954
 </td>
 <td style="text-align:right;">
 0.000
 </td>
 <td style="text-align:right;">
-0.683
+0.699
 </td>
 <td style="text-align:right;">
-0.898
+0.927
 </td>
 </tr>
 <tr>
@@ -2408,22 +2661,22 @@ conf.high
 Age25-34
 </td>
 <td style="text-align:right;">
-0.079
+0.066
 </td>
 <td style="text-align:right;">
-0.057
+0.058
 </td>
 <td style="text-align:right;">
-1.388
+1.135
 </td>
 <td style="text-align:right;">
-0.165
+0.257
 </td>
 <td style="text-align:right;">
--0.033
+-0.048
 </td>
 <td style="text-align:right;">
-0.191
+0.181
 </td>
 </tr>
 <tr>
@@ -2431,22 +2684,22 @@ Age25-34
 Age35-44
 </td>
 <td style="text-align:right;">
-0.117
+0.099
 </td>
 <td style="text-align:right;">
-0.058
+0.060
 </td>
 <td style="text-align:right;">
-2.027
+1.663
 </td>
 <td style="text-align:right;">
-0.043
+0.097
 </td>
 <td style="text-align:right;">
-0.004
+-0.018
 </td>
 <td style="text-align:right;">
-0.231
+0.216
 </td>
 </tr>
 <tr>
@@ -2454,22 +2707,22 @@ Age35-44
 Age45-54
 </td>
 <td style="text-align:right;">
-0.127
+0.103
 </td>
 <td style="text-align:right;">
-0.058
+0.060
 </td>
 <td style="text-align:right;">
-2.176
+1.697
 </td>
 <td style="text-align:right;">
-0.030
+0.090
 </td>
 <td style="text-align:right;">
-0.013
+-0.016
 </td>
 <td style="text-align:right;">
-0.241
+0.221
 </td>
 </tr>
 <tr>
@@ -2477,22 +2730,22 @@ Age45-54
 Age55+
 </td>
 <td style="text-align:right;">
-0.127
+0.105
 </td>
 <td style="text-align:right;">
-0.054
+0.057
 </td>
 <td style="text-align:right;">
-2.345
+1.854
 </td>
 <td style="text-align:right;">
-0.019
+0.064
 </td>
 <td style="text-align:right;">
-0.021
+-0.006
 </td>
 <td style="text-align:right;">
-0.233
+0.217
 </td>
 </tr>
 <tr>
@@ -2506,16 +2759,16 @@ GenderMale
 0.023
 </td>
 <td style="text-align:right;">
--0.473
+-0.476
 </td>
 <td style="text-align:right;">
-0.636
+0.634
 </td>
 <td style="text-align:right;">
 -0.055
 </td>
 <td style="text-align:right;">
-0.033
+0.034
 </td>
 </tr>
 <tr>
@@ -2523,22 +2776,137 @@ GenderMale
 social_gradelow
 </td>
 <td style="text-align:right;">
--0.026
+-0.025
 </td>
 <td style="text-align:right;">
 0.024
 </td>
 <td style="text-align:right;">
--1.083
+-1.021
 </td>
 <td style="text-align:right;">
-0.279
+0.308
 </td>
 <td style="text-align:right;">
 -0.072
 </td>
 <td style="text-align:right;">
-0.021
+0.023
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpAsian
+</td>
+<td style="text-align:right;">
+0.036
+</td>
+<td style="text-align:right;">
+0.038
+</td>
+<td style="text-align:right;">
+0.946
+</td>
+<td style="text-align:right;">
+0.344
+</td>
+<td style="text-align:right;">
+-0.039
+</td>
+<td style="text-align:right;">
+0.111
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpBlack
+</td>
+<td style="text-align:right;">
+-0.066
+</td>
+<td style="text-align:right;">
+0.038
+</td>
+<td style="text-align:right;">
+-1.719
+</td>
+<td style="text-align:right;">
+0.086
+</td>
+<td style="text-align:right;">
+-0.142
+</td>
+<td style="text-align:right;">
+0.009
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpMixed
+</td>
+<td style="text-align:right;">
+-0.048
+</td>
+<td style="text-align:right;">
+0.048
+</td>
+<td style="text-align:right;">
+-1.003
+</td>
+<td style="text-align:right;">
+0.316
+</td>
+<td style="text-align:right;">
+-0.142
+</td>
+<td style="text-align:right;">
+0.046
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpOther
+</td>
+<td style="text-align:right;">
+0.126
+</td>
+<td style="text-align:right;">
+0.122
+</td>
+<td style="text-align:right;">
+1.036
+</td>
+<td style="text-align:right;">
+0.301
+</td>
+<td style="text-align:right;">
+-0.112
+</td>
+<td style="text-align:right;">
+0.364
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpPrefer not to say
+</td>
+<td style="text-align:right;">
+0.003
+</td>
+<td style="text-align:right;">
+0.114
+</td>
+<td style="text-align:right;">
+0.028
+</td>
+<td style="text-align:right;">
+0.978
+</td>
+<td style="text-align:right;">
+-0.221
+</td>
+<td style="text-align:right;">
+0.227
 </td>
 </tr>
 </tbody>
@@ -3240,19 +3608,19 @@ conf.high
 0.964
 </td>
 <td style="text-align:right;">
-0.013
+0.014
 </td>
 <td style="text-align:right;">
-74.618
+70.115
 </td>
 <td style="text-align:right;">
 0.000
 </td>
 <td style="text-align:right;">
-0.939
+0.937
 </td>
 <td style="text-align:right;">
-0.989
+0.991
 </td>
 </tr>
 <tr>
@@ -3266,16 +3634,16 @@ Age25-34
 0.014
 </td>
 <td style="text-align:right;">
-1.025
+1.052
 </td>
 <td style="text-align:right;">
-0.305
+0.293
 </td>
 <td style="text-align:right;">
 -0.013
 </td>
 <td style="text-align:right;">
-0.042
+0.043
 </td>
 </tr>
 <tr>
@@ -3289,10 +3657,10 @@ Age35-44
 0.016
 </td>
 <td style="text-align:right;">
--0.580
+-0.587
 </td>
 <td style="text-align:right;">
-0.562
+0.558
 </td>
 <td style="text-align:right;">
 -0.040
@@ -3312,16 +3680,16 @@ Age45-54
 0.017
 </td>
 <td style="text-align:right;">
--0.270
+-0.252
 </td>
 <td style="text-align:right;">
-0.787
+0.801
 </td>
 <td style="text-align:right;">
 -0.037
 </td>
 <td style="text-align:right;">
-0.028
+0.029
 </td>
 </tr>
 <tr>
@@ -3329,22 +3697,22 @@ Age45-54
 Age55+
 </td>
 <td style="text-align:right;">
--0.001
+-0.002
 </td>
 <td style="text-align:right;">
 0.014
 </td>
 <td style="text-align:right;">
--0.104
+-0.110
 </td>
 <td style="text-align:right;">
-0.917
+0.913
 </td>
 <td style="text-align:right;">
--0.029
+-0.030
 </td>
 <td style="text-align:right;">
-0.026
+0.027
 </td>
 </tr>
 <tr>
@@ -3358,10 +3726,10 @@ GenderMale
 0.008
 </td>
 <td style="text-align:right;">
-2.465
+2.489
 </td>
 <td style="text-align:right;">
-0.014
+0.013
 </td>
 <td style="text-align:right;">
 0.004
@@ -3378,19 +3746,134 @@ social_gradelow
 -0.019
 </td>
 <td style="text-align:right;">
-0.008
+0.009
 </td>
 <td style="text-align:right;">
--2.247
+-2.183
 </td>
 <td style="text-align:right;">
-0.025
+0.029
 </td>
 <td style="text-align:right;">
 -0.036
 </td>
 <td style="text-align:right;">
 -0.002
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpAsian
+</td>
+<td style="text-align:right;">
+0.005
+</td>
+<td style="text-align:right;">
+0.014
+</td>
+<td style="text-align:right;">
+0.329
+</td>
+<td style="text-align:right;">
+0.742
+</td>
+<td style="text-align:right;">
+-0.023
+</td>
+<td style="text-align:right;">
+0.032
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpBlack
+</td>
+<td style="text-align:right;">
+-0.010
+</td>
+<td style="text-align:right;">
+0.015
+</td>
+<td style="text-align:right;">
+-0.696
+</td>
+<td style="text-align:right;">
+0.487
+</td>
+<td style="text-align:right;">
+-0.039
+</td>
+<td style="text-align:right;">
+0.018
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpMixed
+</td>
+<td style="text-align:right;">
+-0.004
+</td>
+<td style="text-align:right;">
+0.014
+</td>
+<td style="text-align:right;">
+-0.255
+</td>
+<td style="text-align:right;">
+0.798
+</td>
+<td style="text-align:right;">
+-0.032
+</td>
+<td style="text-align:right;">
+0.025
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpOther
+</td>
+<td style="text-align:right;">
+-0.028
+</td>
+<td style="text-align:right;">
+0.044
+</td>
+<td style="text-align:right;">
+-0.630
+</td>
+<td style="text-align:right;">
+0.529
+</td>
+<td style="text-align:right;">
+-0.114
+</td>
+<td style="text-align:right;">
+0.058
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpPrefer not to say
+</td>
+<td style="text-align:right;">
+0.034
+</td>
+<td style="text-align:right;">
+0.035
+</td>
+<td style="text-align:right;">
+0.986
+</td>
+<td style="text-align:right;">
+0.324
+</td>
+<td style="text-align:right;">
+-0.034
+</td>
+<td style="text-align:right;">
+0.102
 </td>
 </tr>
 </tbody>
@@ -4112,22 +4595,22 @@ conf.high
 (Intercept)
 </td>
 <td style="text-align:right;">
-0.961
+0.963
 </td>
 <td style="text-align:right;">
 0.010
 </td>
 <td style="text-align:right;">
-98.063
+92.363
 </td>
 <td style="text-align:right;">
 0.000
 </td>
 <td style="text-align:right;">
-0.941
+0.943
 </td>
 <td style="text-align:right;">
-0.980
+0.984
 </td>
 </tr>
 <tr>
@@ -4135,22 +4618,22 @@ conf.high
 Age25-34
 </td>
 <td style="text-align:right;">
-0.034
+0.033
 </td>
 <td style="text-align:right;">
 0.011
 </td>
 <td style="text-align:right;">
-3.148
+3.064
 </td>
 <td style="text-align:right;">
 0.002
 </td>
 <td style="text-align:right;">
-0.013
+0.012
 </td>
 <td style="text-align:right;">
-0.055
+0.054
 </td>
 </tr>
 <tr>
@@ -4158,22 +4641,22 @@ Age25-34
 Age35-44
 </td>
 <td style="text-align:right;">
-0.023
+0.022
 </td>
 <td style="text-align:right;">
 0.012
 </td>
 <td style="text-align:right;">
-1.948
+1.832
 </td>
 <td style="text-align:right;">
-0.052
+0.067
 </td>
 <td style="text-align:right;">
-0.000
+-0.002
 </td>
 <td style="text-align:right;">
-0.046
+0.045
 </td>
 </tr>
 <tr>
@@ -4187,13 +4670,13 @@ Age45-54
 0.013
 </td>
 <td style="text-align:right;">
-1.065
+0.988
 </td>
 <td style="text-align:right;">
-0.287
+0.323
 </td>
 <td style="text-align:right;">
--0.011
+-0.012
 </td>
 <td style="text-align:right;">
 0.038
@@ -4204,22 +4687,22 @@ Age45-54
 Age55+
 </td>
 <td style="text-align:right;">
-0.021
+0.018
 </td>
 <td style="text-align:right;">
 0.011
 </td>
 <td style="text-align:right;">
-1.978
+1.698
 </td>
 <td style="text-align:right;">
-0.048
+0.090
 </td>
 <td style="text-align:right;">
-0.000
+-0.003
 </td>
 <td style="text-align:right;">
-0.041
+0.040
 </td>
 </tr>
 <tr>
@@ -4233,16 +4716,16 @@ GenderMale
 0.006
 </td>
 <td style="text-align:right;">
-1.677
+1.580
 </td>
 <td style="text-align:right;">
-0.094
+0.114
 </td>
 <td style="text-align:right;">
 -0.002
 </td>
 <td style="text-align:right;">
-0.023
+0.022
 </td>
 </tr>
 <tr>
@@ -4253,19 +4736,134 @@ social_gradelow
 -0.015
 </td>
 <td style="text-align:right;">
-0.006
+0.007
 </td>
 <td style="text-align:right;">
--2.369
+-2.225
 </td>
 <td style="text-align:right;">
-0.018
+0.026
 </td>
 <td style="text-align:right;">
--0.028
+-0.027
 </td>
 <td style="text-align:right;">
--0.003
+-0.002
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpAsian
+</td>
+<td style="text-align:right;">
+-0.004
+</td>
+<td style="text-align:right;">
+0.011
+</td>
+<td style="text-align:right;">
+-0.399
+</td>
+<td style="text-align:right;">
+0.690
+</td>
+<td style="text-align:right;">
+-0.025
+</td>
+<td style="text-align:right;">
+0.016
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpBlack
+</td>
+<td style="text-align:right;">
+0.002
+</td>
+<td style="text-align:right;">
+0.011
+</td>
+<td style="text-align:right;">
+0.226
+</td>
+<td style="text-align:right;">
+0.821
+</td>
+<td style="text-align:right;">
+-0.019
+</td>
+<td style="text-align:right;">
+0.024
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpMixed
+</td>
+<td style="text-align:right;">
+-0.009
+</td>
+<td style="text-align:right;">
+0.011
+</td>
+<td style="text-align:right;">
+-0.812
+</td>
+<td style="text-align:right;">
+0.417
+</td>
+<td style="text-align:right;">
+-0.030
+</td>
+<td style="text-align:right;">
+0.013
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpOther
+</td>
+<td style="text-align:right;">
+-0.034
+</td>
+<td style="text-align:right;">
+0.032
+</td>
+<td style="text-align:right;">
+-1.056
+</td>
+<td style="text-align:right;">
+0.291
+</td>
+<td style="text-align:right;">
+-0.097
+</td>
+<td style="text-align:right;">
+0.029
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpPrefer not to say
+</td>
+<td style="text-align:right;">
+-0.014
+</td>
+<td style="text-align:right;">
+0.026
+</td>
+<td style="text-align:right;">
+-0.527
+</td>
+<td style="text-align:right;">
+0.598
+</td>
+<td style="text-align:right;">
+-0.066
+</td>
+<td style="text-align:right;">
+0.038
 </td>
 </tr>
 </tbody>
@@ -4987,22 +5585,22 @@ conf.high
 (Intercept)
 </td>
 <td style="text-align:right;">
-0.729
+0.726
 </td>
 <td style="text-align:right;">
-0.030
+0.031
 </td>
 <td style="text-align:right;">
-24.597
+23.067
 </td>
 <td style="text-align:right;">
 0.000
 </td>
 <td style="text-align:right;">
-0.671
+0.664
 </td>
 <td style="text-align:right;">
-0.787
+0.788
 </td>
 </tr>
 <tr>
@@ -5010,22 +5608,22 @@ conf.high
 Age25-34
 </td>
 <td style="text-align:right;">
--0.002
+0.000
 </td>
 <td style="text-align:right;">
 0.032
 </td>
 <td style="text-align:right;">
--0.058
+0.005
 </td>
 <td style="text-align:right;">
-0.954
+0.996
 </td>
 <td style="text-align:right;">
--0.065
+-0.063
 </td>
 <td style="text-align:right;">
-0.061
+0.063
 </td>
 </tr>
 <tr>
@@ -5033,22 +5631,22 @@ Age25-34
 Age35-44
 </td>
 <td style="text-align:right;">
-0.000
+0.010
 </td>
 <td style="text-align:right;">
 0.036
 </td>
 <td style="text-align:right;">
-0.008
+0.266
 </td>
 <td style="text-align:right;">
-0.994
+0.791
 </td>
 <td style="text-align:right;">
--0.069
+-0.061
 </td>
 <td style="text-align:right;">
-0.070
+0.080
 </td>
 </tr>
 <tr>
@@ -5056,22 +5654,22 @@ Age35-44
 Age45-54
 </td>
 <td style="text-align:right;">
-0.035
+0.048
 </td>
 <td style="text-align:right;">
 0.038
 </td>
 <td style="text-align:right;">
-0.937
+1.252
 </td>
 <td style="text-align:right;">
-0.349
+0.211
 </td>
 <td style="text-align:right;">
--0.038
+-0.027
 </td>
 <td style="text-align:right;">
-0.109
+0.122
 </td>
 </tr>
 <tr>
@@ -5079,22 +5677,22 @@ Age45-54
 Age55+
 </td>
 <td style="text-align:right;">
-0.015
+0.021
 </td>
 <td style="text-align:right;">
-0.032
+0.033
 </td>
 <td style="text-align:right;">
-0.482
+0.626
 </td>
 <td style="text-align:right;">
-0.630
+0.531
 </td>
 <td style="text-align:right;">
--0.047
+-0.044
 </td>
 <td style="text-align:right;">
-0.078
+0.085
 </td>
 </tr>
 <tr>
@@ -5102,22 +5700,22 @@ Age55+
 GenderMale
 </td>
 <td style="text-align:right;">
-0.090
+0.088
 </td>
 <td style="text-align:right;">
 0.019
 </td>
 <td style="text-align:right;">
-4.872
+4.746
 </td>
 <td style="text-align:right;">
 0.000
 </td>
 <td style="text-align:right;">
-0.054
+0.052
 </td>
 <td style="text-align:right;">
-0.126
+0.125
 </td>
 </tr>
 <tr>
@@ -5125,22 +5723,137 @@ GenderMale
 social_gradelow
 </td>
 <td style="text-align:right;">
--0.008
+-0.004
 </td>
 <td style="text-align:right;">
 0.019
 </td>
 <td style="text-align:right;">
--0.397
+-0.221
 </td>
 <td style="text-align:right;">
-0.691
+0.825
 </td>
 <td style="text-align:right;">
--0.045
+-0.042
 </td>
 <td style="text-align:right;">
-0.030
+0.034
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpAsian
+</td>
+<td style="text-align:right;">
+-0.058
+</td>
+<td style="text-align:right;">
+0.031
+</td>
+<td style="text-align:right;">
+-1.862
+</td>
+<td style="text-align:right;">
+0.063
+</td>
+<td style="text-align:right;">
+-0.118
+</td>
+<td style="text-align:right;">
+0.003
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpBlack
+</td>
+<td style="text-align:right;">
+0.010
+</td>
+<td style="text-align:right;">
+0.032
+</td>
+<td style="text-align:right;">
+0.303
+</td>
+<td style="text-align:right;">
+0.762
+</td>
+<td style="text-align:right;">
+-0.053
+</td>
+<td style="text-align:right;">
+0.072
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpMixed
+</td>
+<td style="text-align:right;">
+0.034
+</td>
+<td style="text-align:right;">
+0.033
+</td>
+<td style="text-align:right;">
+1.049
+</td>
+<td style="text-align:right;">
+0.294
+</td>
+<td style="text-align:right;">
+-0.030
+</td>
+<td style="text-align:right;">
+0.099
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpOther
+</td>
+<td style="text-align:right;">
+-0.078
+</td>
+<td style="text-align:right;">
+0.091
+</td>
+<td style="text-align:right;">
+-0.859
+</td>
+<td style="text-align:right;">
+0.390
+</td>
+<td style="text-align:right;">
+-0.257
+</td>
+<td style="text-align:right;">
+0.100
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ethnicity_grpPrefer not to say
+</td>
+<td style="text-align:right;">
+0.028
+</td>
+<td style="text-align:right;">
+0.077
+</td>
+<td style="text-align:right;">
+0.363
+</td>
+<td style="text-align:right;">
+0.716
+</td>
+<td style="text-align:right;">
+-0.122
+</td>
+<td style="text-align:right;">
+0.178
 </td>
 </tr>
 </tbody>
