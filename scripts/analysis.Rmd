@@ -127,7 +127,7 @@ data <- data |>
 save(data, file = "~/Ysabella/Vaccination data analysis/data_clean.RData")
 ```
 
-Covariate are
+Covariates are
 
 -   Age
 -   Gender
@@ -138,6 +138,7 @@ Covariate are
 -   Number of children in household
 -   Parent or guardian
 -   House tenure
+
 
 ## Vaccinated last year
 

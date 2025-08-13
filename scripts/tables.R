@@ -56,6 +56,11 @@ for (i in 1:length(list_of_tables)) {
   writeLines(as.character(latex_code), glue::glue("tables/summary_table_{column_vars[i]}.tex"))
 }
 
+latex_code <- as_gt(tbl_overall) %>%
+  gt::as_latex()
+
+writeLines(as.character(latex_code), "tables/summary_table_overall.tex")
+
 # # kable version alternative
 # latex_code <- as_kable(final_table, format = "latex")
 # writeLines(latex_code, "tables/summary_table.tex")

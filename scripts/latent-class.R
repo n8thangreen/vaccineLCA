@@ -78,7 +78,8 @@ data0$predclass <- model0_3$predclass
 
 save(data0, file = "output_data/lca_no_covariates.RData")
 
-## understand what type of person in each class
+#################################################
+# understand what type of person in each class
 
 # Individuals with the highest chance of being in a class
 #
@@ -101,6 +102,7 @@ exemplar_3
 # single most frequent profile without probabilities
 data_by_class <- split(x = data0, f = data0$predclass)
 
+# size of each class
 lapply(data_by_class, nrow)
 
 most_frequent_row <- lapply(
@@ -137,7 +139,7 @@ summary(res_2step)
 
 # latex table
 gtsummary::tbl_regression(res_2step, exponentiate = TRUE) |>
-  as_gt() %>%
+  gtsummary::as_gt() %>%
   gt::as_latex()
 
 # effect plots (averaged over non-focal covariates)
@@ -178,13 +180,14 @@ save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
 
 
 ###################
-## include covariates directly in latent class model
+## include covariates _directly_ in latent class model
 
 data_full <- data_complete
 
 # form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade
 form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
-  Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  Age + Gender + social_grade + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  # Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household
 
 model1_3 <- poLCA(form1, data = data_full, nclass = 3, maxiter = 10000, graphs = TRUE)
 summary(model1_3)
