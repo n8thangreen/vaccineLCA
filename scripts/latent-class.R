@@ -135,7 +135,14 @@ data_cov <- data0
 # point estimate with no uncertainty
 data_cov$predclass <- factor(data_cov$predclass)
 
-res_2step <- multinom(predclass ~ Age + Gender + social_grade + ethnicity_grp, data = data_cov)
+res_2step <- multinom(predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status +
+                        # house_tenure +
+                        working_status +
+                        parent_guardian,
+                        # children_in_household,
+                      data = data_cov)
+# res_2step <- multinom(predclass ~ Age + Gender + social_grade + ethnicity_grp, data = data_cov)
+
 summary(res_2step)
 
 # latex table
@@ -148,6 +155,8 @@ plot(Effect(focal.predictors = "social_grade", mod = res_2step))
 plot(Effect(focal.predictors = "Gender", mod = res_2step))
 plot(Effect(focal.predictors = "Age", mod = res_2step))
 plot(Effect(focal.predictors = "ethnicity_grp", mod = res_2step))
+
+plot(allEffects(mod = res_2step))
 
 # predicted probabilities across age, social grades
 preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "social_grade"))
@@ -179,6 +188,90 @@ ggsave(plot = gg2, path = "figures", filename = "pred_effect_2step_plot.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
 save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
+
+
+## marginal effect forest plot
+##TODO:
+
+library(purrr)
+
+# eff_list <- allEffects(mod = res_2step)
+#
+
+eff_df <- map_dfr(eff_list, ~{
+
+  # Extract the predictor's levels (e.g., "18-24", "25-34" for Age)
+  predictor_levels <- .x$x[[1]]
+
+  # Extract the predicted probabilities and CIs for all response levels
+  # They are stored in matrices, so we convert them to data frames
+  probs <- as.data.frame(.x$prob)
+  lowers <- as.data.frame(.x$lower.prob)
+  uppers <- as.data.frame(.x$upper.prob)
+
+  # Combine them into one tidy data frame for this single predictor
+  # The final data frame will have columns for predictor level, response level,
+  # fit, lower, and upper.
+  data.frame(
+    predictor_level = rep(predictor_levels, ncol(probs)),
+    response_level = rep(colnames(probs), each = nrow(probs)),
+    fit = unlist(probs),
+    lower = unlist(lowers),
+    upper = unlist(uppers)
+  )
+
+}, .id = "predictor_name") # .id creates a column from the list names
+
+
+
+# 3. Create Comparison Categories
+# We'll compare against the mean of each RESPONSE level separately
+eff_df <- eff_df |>
+  group_by(response_level) |>
+  mutate(
+    mean_predicted_prob = mean(fit, na.rm = TRUE),
+    significance = case_when(
+      lower > mean_predicted_prob ~ "Significantly Above",
+      upper < mean_predicted_prob ~ "Significantly Below",
+      TRUE                        ~ "Overlaps Mean"
+    )
+  ) |>
+  ungroup() # Ungroup for plotting
+
+# 4. Build the Forest Plot
+# This plot will now have another layer of faceting for the response variable
+ggplot(eff_df, aes(x = predictor_level, y = fit, color = significance)) +
+  geom_hline(aes(yintercept = mean_predicted_prob), linetype = "dashed", color = "grey20") +
+  geom_point(size = 2.5) +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2, linewidth = 0.8) +
+  coord_flip() +
+
+  # Facet by both predictor AND response level for clarity
+  facet_grid(
+    predictor_name ~ response_level,
+    scales = "free_y",
+    space = "free_y",
+    labeller = "label_both" # Shows names of both faceting variables
+  ) +
+
+  scale_color_manual(values = c("Significantly Above" = "#0072B2",
+                                "Significantly Below" = "#D55E00",
+                                "Overlaps Mean" = "grey50")) +
+  labs(
+    title = "Predicted Probabilities by Predictor and Response Level",
+    subtitle = "Compared to the mean probability for each response level",
+    y = "Predicted Probability (and 95% CI)",
+    x = NULL,
+    color = "Comparison to Mean"
+  ) +
+  theme_bw() +
+  theme(
+    strip.text.y = element_text(angle = 0),
+    legend.position = "bottom"
+  )
+
+
+
 
 
 ###################
@@ -213,12 +306,13 @@ data_recoded <- data_full |>
     house_tenure = case_when(
       house_tenure %in% c("Own outright", "Own with a mortgage", "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)") ~ "Owns",
       house_tenure %in% c("Rent from a private landlord", "Rent from my local authority", "Rent from a housing association") ~ "Rents",
-      TRUE ~ as.character(house_tenure) # Keep all other levels as they are
+      TRUE ~ as.character(house_tenure) # keep all other levels as they are
     ),
 
-    Age =  case_when(
+    Age = case_when(
       Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
       Age %in% c("45-54", "55+") ~ "45+",
+      TRUE ~ as.character(Age)
     ),
 
     working_status = case_when(
@@ -348,16 +442,6 @@ m_effects <- effects::allEffects(mod = model1_3_recoded)
 summary(m_effects)
 
 plot(m_effects)
-
-
-
-
-
-
-
-
-
-
 
 
 
