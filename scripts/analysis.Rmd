@@ -12,9 +12,9 @@ editor_options:
 
 This document investigates the effect of covariates on the responses given in the Camden vaccine survey using generalised linear regression. This aims to answer questions such as
 
-> is a person more likely to have positive views about vaccinations if their demographics are X and Y, where as those with A and B demographics are more likely to have negative views about vaccinations?
+> is a person more likely to have positive views about vaccinations if their demographics are $X$ and $Y$, where as those with $A$ and $B$ demographics are more likely to have negative views about vaccinations?
 
-Ultimately, we want to be able to see if the data helps us
+Ultimately, we want to be able to see if the data helps us do the following:
 
 -   understand the differences in responses for different types of people which might help develop approaches to reach those people differently or focus particular messaging
 -   e.g. white middle aged men don’t typically see campaigns, but get their information mostly from radio

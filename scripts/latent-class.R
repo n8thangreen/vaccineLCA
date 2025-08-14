@@ -188,8 +188,9 @@ data_full <- data_complete
 
 # form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade + ethnicity_grp
 form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
-  Age + Gender + social_grade + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  # Age + Gender + social_grade + marital_status + house_tenure + working_status + parent_guardian + children_in_household
   # Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  Age + Gender + social_grade + marital_status + parent_guardian + children_in_household
 
 model1_3 <- poLCA(form1, data = data_full, nclass = 3, maxiter = 10000, graphs = TRUE)
 summary(model1_3)
@@ -200,8 +201,43 @@ data_full$posterior <- model1_3$posterior
 # regression coefficients
 model1_3$coeff
 
-
 save(data_full, file = "output_data/lca_with_covariates.RData")
+
+
+## simplify merge data groups
+
+# otherwise strong separation
+
+data_recoded <- data_full |>
+  mutate(
+    house_tenure = case_when(
+      house_tenure %in% c("Own outright", "Own with a mortgage", "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)") ~ "Owns",
+      house_tenure %in% c("Rent from a private landlord", "Rent from my local authority", "Rent from a housing association") ~ "Rents",
+      TRUE ~ as.character(house_tenure) # Keep all other levels as they are
+    ),
+
+    Age =  case_when(
+      Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
+      Age %in% c("45-54", "55+") ~ "45+",
+    ),
+
+    working_status = case_when(
+      working_status %in% c("Working full time", "Working part time") ~ "Working",
+      TRUE ~ as.character(working_status)
+    ),
+
+    parent_guardian = case_when(
+      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "Parent/Guardian of Child",
+      TRUE ~ as.character(parent_guardian)
+    )
+  )
+
+model1_3_recoded <- poLCA(form1, data = data_recoded, nclass = 3, maxiter = 10000, graphs = TRUE)
+model1_3_recoded
+
+########
+# plots
+########
 
 # stacked bar chart proportions
 gg3 <-
@@ -296,6 +332,33 @@ gg5
 
 ggsave(plot = gg5, path = "figures", filename = "pred_effect_single_plot.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+
+
+#######################
+# effect margins plots
+
+library(effects)
+library(margins)
+
+##TODO:
+
+# m_effects <- margins::margins(model = model1_3_recoded)
+m_effects <- effects::allEffects(mod = model1_3_recoded)
+
+summary(m_effects)
+
+plot(m_effects)
+
+
+
+
+
+
+
+
+
+
+
 
 
 ##TODO: ethnicity plots

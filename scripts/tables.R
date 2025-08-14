@@ -429,7 +429,34 @@ latex_code2 <- gt_table2 %>%
 
 writeLines(as.character(latex_code2), "tables/regression_table2.tex")
 
-################
+##TODO: forest plots
+
+# mean_predicted_prob <- mean(eff_df$fit, na.rm = TRUE)
+#
+# eff_df <- eff_df |>
+#   mutate(signif = case_when(
+#     upper < mean_predicted_prob ~ "Below",
+#     fit < mean_predicted_prob ~ "below_overlap",
+#     lower > mean_predicted_prob ~ "Above",
+#     TRUE                        ~ "Overlapping"
+#   ))
+#
+# ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
+#   geom_hline(aes(yintercept = mean_predicted_prob), linetype = "dashed", color = "blue", linewidth = 1) +
+#   geom_point() +
+#   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
+#   # Manually set the colors (this part is still needed to color the points)
+#   scale_color_manual(values = c("Above" = "green", "Below" = "red", "Overlapping" = "grey50", below_overlap = "orange")) +
+#   theme_minimal() +
+#   theme(legend.position = "none",
+#         axis.text.x = element_text(angle = 45, hjust = 1)) +
+#   facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
+#   ylab("Probability vaccinated next year")
+
+
+
+#################
+# manifest table
 
 # load("output_data/lca_with_covariates.RData")
 
