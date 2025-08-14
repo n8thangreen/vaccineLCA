@@ -78,7 +78,8 @@ data0$predclass <- model0_3$predclass
 
 save(data0, file = "output_data/lca_no_covariates.RData")
 
-## want to understand what type of person is in each class
+#################################################
+# understand what type of person in each class
 
 # Individuals with the highest chance of being in a class
 #
@@ -87,17 +88,21 @@ save(data0, file = "output_data/lca_no_covariates.RData")
 
 strongly_in_class1_indices <- which(data0$posterior[, 1] > 0.9999)
 exemplar_1 <- data0[strongly_in_class1_indices, ]
+exemplar_1
 
 strongly_in_class2_indices <- which(data0$posterior[, 2] > 0.9999)
 exemplar_2 <- data0[strongly_in_class2_indices, ]
+exemplar_2
 
 strongly_in_class3_indices <- which(data0$posterior[, 3] > 0.9999)
 exemplar_3 <- data0[strongly_in_class3_indices, ]
+exemplar_3
 
 # alternatively
 # single most frequent profile without probabilities
 data_by_class <- split(x = data0, f = data0$predclass)
 
+# size of each class
 lapply(data_by_class, nrow)
 
 #
@@ -132,6 +137,11 @@ data_cov$predclass <- factor(data_cov$predclass)
 
 res_2step <- multinom(predclass ~ Age + Gender + social_grade + ethnicity_grp, data = data_cov)
 summary(res_2step)
+
+# latex table
+gtsummary::tbl_regression(res_2step, exponentiate = TRUE) |>
+  gtsummary::as_gt() %>%
+  gt::as_latex()
 
 # effect plots (averaged over non-focal covariates)
 plot(Effect(focal.predictors = "social_grade", mod = res_2step))
@@ -172,13 +182,14 @@ save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
 
 
 ###################
-## include covariates directly in latent class model
+## include covariates _directly_ in latent class model
 
 data_full <- data_complete
 
 # form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade + ethnicity_grp
 form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
-  Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  Age + Gender + social_grade + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  # Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household
 
 model1_3 <- poLCA(form1, data = data_full, nclass = 3, maxiter = 10000, graphs = TRUE)
 summary(model1_3)
@@ -271,7 +282,7 @@ preds_full <-
 gg5 <-
   ggplot(preds_full, aes(x = Age, y = predicted, color = social_grade, group = social_grade)) +
   facet_grid(~ variable) +
-  geom_line(size = 1.6) +
+  geom_line(linewidth = 1.6) +
   geom_point(size = 3) +
   ylim(0,1) +
   labs(
