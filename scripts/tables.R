@@ -2,6 +2,7 @@
 
 
 library(gtsummary)
+library(gt)
 library(dplyr)
 library(stringr)
 
@@ -71,8 +72,8 @@ writeLines(as.character(latex_code), "tables/summary_table_overall.tex")
 #   writeLines(latex_code, glue::glue("tables/summary_table_{column_vars[i]}.tex"))
 # }
 
-################
-# demographics - classes
+#########################
+# demographics - by classes
 
 load("output_data/lca_with_covariates.RData")
 
@@ -109,7 +110,12 @@ latex_code <- as_gt(table1) %>%
 
 writeLines(as.character(latex_code), "tables/results_table.tex")
 
-## regression results
+#########################
+# LCA regression results
+#
+# logistic model and class indicator as outcome
+# class 1 baseline
+
 
 # create the tidy data frame
 
@@ -125,12 +131,35 @@ ci_upper <- exp(coeffs + 1.96 * ses)
 covariate_names <- rownames(coeffs)
 class_comparisons <- c("class2", "class3")
 
+df_split <- tibble(label = covariate_names) %>%
+  mutate(
+    # Create the 'variable' column by detecting the stem at the start of the label
+    variable = case_when(
+      label == "(Intercept)"                   ~ "(Intercept)",
+      str_starts(label, "marital_status")      ~ "marital_status",
+      str_starts(label, "house_tenure")        ~ "house_tenure",
+      str_starts(label, "working_status")      ~ "working_status",
+      str_starts(label, "parent_guardian")     ~ "parent_guardian",
+      str_starts(label, "children_in_household") ~ "children_in_household",
+      str_starts(label, "social_grade")        ~ "social_grade",
+      str_starts(label, "Age")                 ~ "Age",
+      str_starts(label, "Gender")              ~ "Gender"
+    ),
+    # Create the 'level' column by removing the variable stem from the original label
+    level = if_else(
+      variable == "(Intercept)",
+      NA_character_, # Assign NA to the Intercept's level
+      str_remove(label, fixed(variable))
+    )
+  )
+
 # Create the organized data frame
 table_list <- list()
 
 for (i in 1:ncol(coeffs)) {
   comparison_df <- data.frame(
-    Variable = covariate_names,
+    Variable = df_split$variable,
+    Level = df_split$level,
     OR = odds_ratios[, i],
     CI_Lower = ci_lower[, i],
     CI_Upper = ci_upper[, i],
@@ -144,16 +173,16 @@ final_table_df <-
   mutate(Comparison = gsub("Pr\\(class ", "Class ", Comparison)) %>%
   mutate(Comparison = gsub("\\)", "", Comparison)) %>%
   mutate(Comparison = gsub("\\| Pr\\(class 1\\)", "vs. Class 1 (Reference)", Comparison)) |>
-  mutate(house_tenure =
+  mutate(Level =
            case_match(
-             Variable,
+             Level,
              "Neither I live rent-free with my parents, family or friends" ~ "Rent-free",
              "Neither I live with my parents, family or friends but pay some rent to them" ~ "Family/ friends but pay rent",
              "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)" ~
                "Shared ownership scheme",
-             .default = Variable))
+             .default = Level))
 
-# A custom function to format p-values to TWO decimal places for a gt table
+# custom function to format p-values to TWO decimal places for a gt table
 format_p_value_2dp <- function(p_value) {
   # The logic for adding stars remains the same
   stars <- dplyr::case_when(
@@ -218,18 +247,18 @@ gt_table <- final_table_df %>%
     }
   ) %>%
 
-  cols_label(
+  gt::cols_label(
     Variable = "Predictor",
     OR = "OR",
     CI_Lower = "95% CI",
     p.value = "p-value"
   ) %>%
 
-  tab_spanner(
+  gt::tab_spanner(
     label = "Model Estimates",
     columns = c(OR, CI_Lower, p.value)
   ) %>%
-  tab_source_note(
+  gt::tab_source_note(
     source_note = md("OR = Odds Ratio; CI = Confidence Interval. Significance levels: *p* &le; 0.05; **p** &le; 0.01; ***p*** &le; 0.001.")
   )
 
@@ -242,9 +271,21 @@ writeLines(as.character(latex_code), "tables/regression_table.tex")
 
 ## separate tables by cluster
 
-# cluster 1
+# cluster 1 vs 2
 
 gt_table1 <- table_list[[1]] %>%
+
+  # clean text
+  mutate(Level =
+           case_match(
+             Level,
+             "Neither I live rent-free with my parents, family or friends" ~ "Rent-free",
+             "Neither I live with my parents, family or friends but pay some rent to them" ~ "Family/ friends but pay rent",
+             "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)" ~
+               "Shared ownership scheme",
+             .default = Level),
+         Variable = gsub(pattern = "_", replacement = " ", Variable)) |>
+
   gt(groupname_col = "Comparison") %>%
 
   fmt_number(
@@ -309,9 +350,21 @@ latex_code1 <- gt_table1 %>%
 
 writeLines(as.character(latex_code1), "tables/regression_table1.tex")
 
-# cluster 2
+# cluster 1 vs 3
 
 gt_table2 <- table_list[[2]] %>%
+
+  # clean text
+  mutate(Level =
+           case_match(
+             Level,
+             "Neither I live rent-free with my parents, family or friends" ~ "Rent-free",
+             "Neither I live with my parents, family or friends but pay some rent to them" ~ "Family/ friends but pay rent",
+             "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)" ~
+               "Shared ownership scheme",
+             .default = Level),
+         Variable = gsub(pattern = "_", replacement = " ", Variable)) |>
+
   gt(groupname_col = "Comparison") %>%
 
   fmt_number(
@@ -375,8 +428,6 @@ latex_code2 <- gt_table2 %>%
   gt::as_latex()
 
 writeLines(as.character(latex_code2), "tables/regression_table2.tex")
-
-##TODO: clean predictor text
 
 ################
 
