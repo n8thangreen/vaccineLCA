@@ -135,13 +135,41 @@ data_cov <- data0
 # point estimate with no uncertainty
 data_cov$predclass <- factor(data_cov$predclass)
 
-res_2step <- multinom(predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status +
-                        # house_tenure +
-                        working_status +
-                        parent_guardian,
-                        # children_in_household,
-                      data = data_cov)
-# res_2step <- multinom(predclass ~ Age + Gender + social_grade + ethnicity_grp, data = data_cov)
+# form_2step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status"
+form_2step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+
+## simplify merge data groups
+
+# otherwise strong separation
+
+data_recoded <- data_cov |>
+  mutate(
+    house_tenure = case_when(
+      house_tenure %in% c("Own outright", "Own with a mortgage", "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)") ~ "Owns",
+      house_tenure %in% c("Rent from a private landlord", "Rent from my local authority", "Rent from a housing association") ~ "Rents",
+      house_tenure %in% c("Neither I live with my parents, family or friends but pay some rent to them", "Neither I live rent-free with my parents, family or friends") ~ "Friends / family",
+      TRUE ~ as.character(house_tenure) # keep all other levels as they are
+    ),
+
+    Age = case_when(
+      Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
+      Age %in% c("45-54", "55+") ~ "45+",
+      TRUE ~ as.character(Age)
+    ),
+
+    working_status = case_when(
+      working_status %in% c("Working full time", "Working part time") ~ "Working",
+      TRUE ~ as.character(working_status)
+    ),
+
+    parent_guardian = case_when(
+      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "Parent/Guardian of Child",
+      TRUE ~ as.character(parent_guardian)
+    )
+  )
+
+# res_2step <- multinom(form_2step, data = data_cov)
+res_2step <- multinom(form_2step, data = data_recoded)
 
 summary(res_2step)
 
@@ -191,7 +219,6 @@ save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
 
 
 ## marginal effect forest plot
-##TODO:
 
 library(purrr)
 
@@ -220,7 +247,6 @@ eff_df <- map_dfr(eff_list, ~{
   )
 
 }, .id = "predictor_name")
-
 
 
 # Create Comparison Categories
@@ -274,9 +300,10 @@ gg_eff_grid <-
     legend.position = "none"
   )
 
+gg_eff_grid
+
 ggsave(plot = gg_eff_grid, path = "figures", filename = "pred_effect_grid_plot.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
-
 
 
 ###################
