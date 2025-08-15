@@ -195,8 +195,7 @@ save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
 
 library(purrr)
 
-# eff_list <- allEffects(mod = res_2step)
-#
+eff_list <- allEffects(mod = res_2step)
 
 eff_df <- map_dfr(eff_list, ~{
 
@@ -211,7 +210,7 @@ eff_df <- map_dfr(eff_list, ~{
 
   # Combine them into one tidy data frame for this single predictor
   # The final data frame will have columns for predictor level, response level,
-  # fit, lower, and upper.
+  # fit, lower, and upper
   data.frame(
     predictor_level = rep(predictor_levels, ncol(probs)),
     response_level = rep(colnames(probs), each = nrow(probs)),
@@ -220,12 +219,12 @@ eff_df <- map_dfr(eff_list, ~{
     upper = unlist(uppers)
   )
 
-}, .id = "predictor_name") # .id creates a column from the list names
+}, .id = "predictor_name")
 
 
 
-# 3. Create Comparison Categories
-# We'll compare against the mean of each RESPONSE level separately
+# Create Comparison Categories
+# compare against the mean of each RESPONSE level separately
 eff_df <- eff_df |>
   group_by(response_level) |>
   mutate(
@@ -236,11 +235,15 @@ eff_df <- eff_df |>
       TRUE                        ~ "Overlaps Mean"
     )
   ) |>
-  ungroup() # Ungroup for plotting
+  ungroup() |>
+  mutate(response_level = case_when(
+    response_level == "prob.X1" ~ "Class 1",
+    response_level == "prob.X2" ~ "Class 2",
+    response_level == "prob.X3" ~ "Class 3",
+  ))
 
-# 4. Build the Forest Plot
-# This plot will now have another layer of faceting for the response variable
-ggplot(eff_df, aes(x = predictor_level, y = fit, color = significance)) +
+gg_eff_grid <-
+  ggplot(eff_df, aes(x = predictor_level, y = fit, color = significance)) +
   geom_hline(aes(yintercept = mean_predicted_prob), linetype = "dashed", color = "grey20") +
   geom_point(size = 2.5) +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2, linewidth = 0.8) +
@@ -250,27 +253,29 @@ ggplot(eff_df, aes(x = predictor_level, y = fit, color = significance)) +
   facet_grid(
     predictor_name ~ response_level,
     scales = "free_y",
-    space = "free_y",
-    labeller = "label_both" # Shows names of both faceting variables
+    space = "free_y"
+    # labeller = "label_both"
   ) +
 
   scale_color_manual(values = c("Significantly Above" = "#0072B2",
                                 "Significantly Below" = "#D55E00",
                                 "Overlaps Mean" = "grey50")) +
-  labs(
-    title = "Predicted Probabilities by Predictor and Response Level",
-    subtitle = "Compared to the mean probability for each response level",
-    y = "Predicted Probability (and 95% CI)",
-    x = NULL,
-    color = "Comparison to Mean"
-  ) +
+  # labs(
+  #   title = "Predicted Probabilities by Predictor and Response Level",
+  #   subtitle = "Compared to the mean probability for each response level",
+  #   y = "Predicted Probability (and 95% CI)",
+  #   x = NULL,
+  #   color = "Comparison to Mean"
+  # ) +
   theme_bw() +
+  ylab("") +
   theme(
     strip.text.y = element_text(angle = 0),
-    legend.position = "bottom"
+    legend.position = "none"
   )
 
-
+ggsave(plot = gg_eff_grid, path = "figures", filename = "pred_effect_grid_plot.png",
+       width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
 
 
