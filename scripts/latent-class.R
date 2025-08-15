@@ -263,9 +263,9 @@ eff_df <- eff_df |>
   ) |>
   ungroup() |>
   mutate(response_level = case_when(
-    response_level == "prob.X1" ~ "Class 1",
-    response_level == "prob.X2" ~ "Class 2",
-    response_level == "prob.X3" ~ "Class 3",
+    response_level == "prob.X1" ~ "Skeptic",
+    response_level == "prob.X2" ~ "Unsure",
+    response_level == "prob.X3" ~ "Adherer",
   ))
 
 gg_eff_grid <-
