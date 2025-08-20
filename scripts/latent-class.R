@@ -133,6 +133,7 @@ data_cov <- data0
 ###################
 # three-step approach to predict class membership
 # point estimate with no uncertainty
+
 data_cov$predclass <- factor(data_cov$predclass)
 
 # form_2step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status"

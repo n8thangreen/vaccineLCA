@@ -41,6 +41,7 @@ library(dotwhisker)
 library(broom)
 library(knitr)
 library(kableExtra)
+library(tidyr)
 ```
 
 ## Data cleaning
@@ -80,8 +81,19 @@ data <- vaccine_survey |>
   mutate(house_tenure = ifelse(is.na(`House Tenure`), "blank", `House Tenure`),
          house_tenure = iconv(house_tenure, from = "", to = "UTF-8", sub = ""),
          house_tenure = gsub(x = house_tenure, pattern = "[^[:print:]]", replacement = ""),  # remove non-printable chars
-         house_tenure = gsub(x = house_tenure, pattern = "\\?\\? ", replacement = ""),
+         house_tenure = gsub(x = house_tenure, pattern = "\\?\\? ", replacement = "")) |> 
+  
+  # clean house tenure to shorter categories
+  mutate(house_tenure =
+           case_match(
+             house_tenure,
+             "Neither I live rent-free with my parents, family or friends" ~ "Rent-free",
+             "Neither I live with my parents, family or friends but pay some rent to them" ~ "Family/ friends but pay rent",
+             "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)" ~
+               "Shared ownership scheme",
+             .default = house_tenure),
          house_tenure = as.factor(house_tenure)) |>
+  
   mutate(Age = factor(Age, levels = c("18-24", "25-34", "35-44", "45-54", "55+")),  #, ordered = TRUE
          Gender = as.factor(Gender)) |> 
   
@@ -127,6 +139,261 @@ data <- data |>
 save(data, file = "~/Ysabella/Vaccination data analysis/data_clean.RData")
 ```
 
+
+# Empirial analysis
+
+This is equivalent to the data slice Excel workbook.
+
+## Vaccinated last year
+
+```{r , message=FALSE, warning=FALSE, fig.height=10}
+dat_last_yr <- data |>
+  select(vacc_last_yr, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+         'children_in_household', 'parent_guardian', 'house_tenure') |> 
+  filter(vacc_last_yr != "Don't know/ can't recall") |> 
+  mutate(vacc_last_yr = fct_drop(vacc_last_yr),
+         vacc_last_yr = as.numeric(vacc_last_yr) - 1)
+
+dat_long <- dat_last_yr |> 
+  pivot_longer(cols = -vacc_last_yr,  # select all columns except the outcome
+               names_to = "predictor_variable",
+               values_to = "category")
+
+plot_data <- dat_long |> 
+  group_by(predictor_variable, category) |> 
+  summarise(
+    vaccination_rate = mean(vacc_last_yr, na.rm = TRUE),
+    count = n()
+  ) |> 
+  ungroup()
+
+ggplot(plot_data, aes(x = category, y = vaccination_rate, fill = category)) +
+  geom_col() +  # for pre-summarised data
+  geom_text(aes(label = paste0(round(vaccination_rate * 100), "%")), vjust = -0.5) +
+  facet_wrap(~ predictor_variable, scales = "free_x") +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```  
+
+## Vaccinated next year
+
+```{r , message=FALSE, warning=FALSE, fig.height=10}
+dat_next_yr <- data |>
+    select(vacc_next_yr, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+         'children_in_household', 'parent_guardian', 'house_tenure') |> 
+  filter(vacc_next_yr != "Don't know/ unsure") %>%
+  mutate(vacc_next_yr = case_when(
+    vacc_next_yr %in% c("Fairly likely", "Very likely") ~ 1,
+    vacc_next_yr %in% c("Not at all likely", "Not very likely") ~ 0
+  ))
+
+dat_long <- dat_next_yr |> 
+  pivot_longer(cols = -vacc_next_yr,  # select all columns except the outcome
+               names_to = "predictor_variable",
+               values_to = "category")
+
+plot_data <- dat_long |> 
+  group_by(predictor_variable, category) |> 
+  summarise(
+    vaccination_rate = mean(vacc_next_yr, na.rm = TRUE),
+    count = n()
+  ) |> 
+  ungroup()
+
+ggplot(plot_data, aes(x = category, y = vaccination_rate, fill = category)) +
+  geom_col() +  # for pre-summarised data
+  geom_text(aes(label = paste0(round(vaccination_rate * 100), "%")), vjust = -0.5) +
+  facet_wrap(~ predictor_variable, scales = "free_x") +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+
+## MMR doses
+
+```{r , message=FALSE, warning=FALSE, fig.height=10}
+dat_mmr <- data |>
+  select(mmr_doses, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+         'children_in_household', 'parent_guardian', 'house_tenure') |> 
+  filter(!mmr_doses %in% c("Don't know/ unsure",
+                           "Not applicable - My oldest child is still not old enough to get the MMR vaccine")) |>
+  mutate(mmr_doses = fct_drop(mmr_doses),
+         mmr_doses = as.numeric(mmr_doses) - 1)
+
+dat_long <- dat_mmr |> 
+  pivot_longer(cols = -mmr_doses,  # select all columns except the outcome
+               names_to = "predictor_variable",
+               values_to = "category")
+
+plot_data <- dat_long |> 
+  group_by(predictor_variable, category) |> 
+  summarise(
+    p_mmr_doses = mean(mmr_doses, na.rm = TRUE),
+    count = n()
+  ) |> 
+  ungroup()
+
+ggplot(plot_data, aes(x = category, y = p_mmr_doses, fill = category)) +
+  geom_col() +  # for pre-summarised data
+  geom_text(aes(label = paste0(round(p_mmr_doses * 100), "%")), vjust = -0.5) +
+  facet_wrap(~ predictor_variable, scales = "free_x") +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+
+## Vaccine effective
+
+```{r , message=FALSE, warning=FALSE, fig.height=10}
+dat_vacc_eff <- data |>
+  select(vacc_eff, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+         'children_in_household', 'parent_guardian', 'house_tenure') |> 
+  filter(vacc_eff != "Neither agree nor disagree") |>
+  mutate(vacc_eff = case_when(
+    vacc_eff %in% c("Strongly agree", "Tend to agree") ~ 1,
+    vacc_eff %in% c("Strongly disagree", "Tend to disagree") ~ 0
+  ))
+
+dat_long <- dat_vacc_eff |> 
+  pivot_longer(cols = -vacc_eff,  # select all columns except the outcome
+               names_to = "predictor_variable",
+               values_to = "category")
+
+plot_data <- dat_long |> 
+  group_by(predictor_variable, category) |> 
+  summarise(
+    p_vacc_eff = mean(vacc_eff, na.rm = TRUE),
+    count = n()
+  ) |> 
+  ungroup()
+
+ggplot(plot_data, aes(x = category, y = p_vacc_eff, fill = category)) +
+  geom_col() +  # for pre-summarised data
+  geom_text(aes(label = paste0(round(p_vacc_eff * 100), "%")), vjust = -0.5) +
+  facet_wrap(~ predictor_variable, scales = "free_x") +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+
+## Concerned about negative side effects
+
+```{r , message=FALSE, warning=FALSE, fig.height=10}
+dat_concerned <- data |>
+  select(concerned, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+         'children_in_household', 'parent_guardian', 'house_tenure') |> 
+  filter(concerned != "Neither agree nor disagree") |>
+  mutate(concerned = case_when(
+    concerned %in% c("Strongly agree", "Tend to agree") ~ 1,
+    concerned %in% c("Strongly disagree", "Tend to disagree") ~ 0
+  ))
+
+dat_long <- dat_concerned |> 
+  pivot_longer(cols = -concerned,  # select all columns except the outcome
+               names_to = "predictor_variable",
+               values_to = "category")
+
+plot_data <- dat_long |> 
+  group_by(predictor_variable, category) |> 
+  summarise(
+    p_concerned = mean(concerned, na.rm = TRUE),
+    count = n()
+  ) |> 
+  ungroup()
+
+ggplot(plot_data, aes(x = category, y = p_concerned, fill = category)) +
+  geom_col() +  # for pre-summarised data
+  geom_text(aes(label = paste0(round(p_concerned * 100), "%")), vjust = -0.5) +
+  facet_wrap(~ predictor_variable, scales = "free_x") +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+
+# Vaccines important
+
+```{r , message=FALSE, warning=FALSE, fig.height=10}
+dat_vacc_imp <- data |>
+  select(vacc_important, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+         'children_in_household', 'parent_guardian', 'house_tenure') |> 
+  filter(vacc_important != "Neither agree nor disagree") |>
+  mutate(vacc_important = case_when(
+    vacc_important %in% c("Strongly agree", "Tend to agree") ~ 1,
+    vacc_important %in% c("Strongly disagree", "Tend to disagree") ~ 0
+  ))
+
+dat_long <- dat_vacc_imp |> 
+  pivot_longer(cols = -vacc_important,  # select all columns except the outcome
+               names_to = "predictor_variable",
+               values_to = "category")
+
+plot_data <- dat_long |> 
+  group_by(predictor_variable, category) |> 
+  summarise(
+    p_vacc_important = mean(vacc_important, na.rm = TRUE),
+    count = n()
+  ) |> 
+  ungroup()
+
+ggplot(plot_data, aes(x = category, y = p_vacc_important, fill = category)) +
+  geom_col() +  # for pre-summarised data
+  geom_text(aes(label = paste0(round(p_vacc_important * 100), "%")), vjust = -0.5) +
+  facet_wrap(~ predictor_variable, scales = "free_x") +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+
+## Heard (positive) about campaign
+
+```{r , message=FALSE, warning=FALSE, fig.height=10}
+# remove heard negative and then did they hear anything?
+dat_hear <- data |>
+  mutate(campaign_hear = ifelse(is.na(`Not applicable - I've not heard anything about any of these campaigns`), 1, 0)) |> 
+  dplyr::filter(!negative_hear %in% c("y", "selected")) |> 
+  select(campaign_hear, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+         'children_in_household', 'parent_guardian', 'house_tenure')
+
+dat_long <- dat_hear |> 
+  pivot_longer(cols = -campaign_hear,  # select all columns except the outcome
+               names_to = "predictor_variable",
+               values_to = "category")
+
+plot_data <- dat_long |> 
+  group_by(predictor_variable, category) |> 
+  summarise(
+    p_campaign_hear = mean(campaign_hear, na.rm = TRUE),
+    count = n()
+  ) |> 
+  ungroup()
+
+ggplot(plot_data, aes(x = category, y = p_campaign_hear, fill = category)) +
+  geom_col() +  # for pre-summarised data
+  geom_text(aes(label = paste0(round(p_campaign_hear * 100), "%")), vjust = -0.5) +
+  facet_wrap(~ predictor_variable, scales = "free_x") +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+
+
+# Regression analysis
+
 Covariates are
 
 -   Age
@@ -143,25 +410,24 @@ Covariates are
 ## Vaccinated last year
 
 ```{r vacc_last_yr-fit-regn, fig.height=10}
-dat_last_yr <- data |>
-  filter(vacc_last_yr != "Don't know/ can't recall") %>%
-  mutate(vacc_last_yr = fct_drop(vacc_last_yr),
-         vacc_last_yr = as.numeric(vacc_last_yr) - 1)
-
-fit <- glm(vacc_last_yr ~ Age + Gender + social_grade + ethnicity_grp, data = dat_last_yr)
+#
+fit <- glm(vacc_last_yr ~ Age + Gender + social_grade + ethnicity_grp,
+           data = dat_last_yr,
+           family = binomial(link = "logit"))
 
 broom::tidy(fit, conf.int = TRUE) |> 
-  kable(digits = 3, caption = "Logistic Regression Results") %>%
+  kable(digits = 3, caption = "Logistic Regression Results") |> 
   kable_styling(full_width = FALSE)
 
+#
 fit <- glm(vacc_last_yr ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure,
-           data = dat_last_yr, family = binomial(link = "logit"))
+           data = dat_last_yr,
+           family = binomial(link = "logit"))
 
 broom::tidy(fit, conf.int = TRUE) |> 
-  kable(digits = 3, caption = "Logistic Regression Results") %>%
+  kable(digits = 3, caption = "Logistic Regression Results") |> 
   kable_styling(full_width = FALSE)
 ```
-
 
 ```{r vacc_last_yr-plot-effect, fig.height=10}
 # plot(allEffects(fit))
@@ -217,13 +483,6 @@ fit %>%
 ## Vaccinated next year
 
 ```{r vacc_next_yr-fits, fig.height=10}
-dat_next_yr <- data |>
-  filter(vacc_next_yr != "Don't know/ unsure") %>%
-  mutate(vacc_next_yr = case_when(
-    vacc_next_yr %in% c("Fairly likely", "Very likely") ~ 1,
-    vacc_next_yr %in% c("Not at all likely", "Not very likely") ~ 0
-  ))
-
 fit <- glm(vacc_next_yr ~ Age + Gender + social_grade + ethnicity_grp, data = dat_next_yr)
 
 broom::tidy(fit, conf.int = TRUE) |> 
@@ -289,12 +548,6 @@ fit %>%
 ## MMR doses
 
 ```{r mmr_doses-fits, fig.height=10}
-dat_mmr <- data |>
-  filter(!mmr_doses %in% c("Don't know/ unsure",
-                           "Not applicable - My oldest child is still not old enough to get the MMR vaccine")) |>
-  mutate(mmr_doses = fct_drop(mmr_doses),
-         mmr_doses = as.numeric(mmr_doses) - 1)
-
 fit <- glm(mmr_doses ~ Age + Gender + social_grade + ethnicity_grp, data = dat_mmr)
 
 broom::tidy(fit, conf.int = TRUE) |> 
@@ -360,13 +613,6 @@ fit %>%
 ## Vaccine effective
 
 ```{r vacc_eff-fits, fig.height=10}
-dat_vacc_eff <- data |>
-  filter(vacc_eff != "Neither agree nor disagree") |>
-  mutate(vacc_eff = case_when(
-    vacc_eff %in% c("Strongly agree", "Tend to agree") ~ 1,
-    vacc_eff %in% c("Strongly disagree", "Tend to disagree") ~ 0
-  ))
-
 fit <- glm(vacc_eff ~ Age + Gender + social_grade + ethnicity_grp, data = dat_vacc_eff)
 
 broom::tidy(fit, conf.int = TRUE) |> 
@@ -432,13 +678,6 @@ fit %>%
 ## Concerned about negative side effects
 
 ```{r vacc_important-fits, fig.height=10}
-dat_vacc_imp <- data |>
-  filter(vacc_important != "Neither agree nor disagree") |>
-  mutate(vacc_important = case_when(
-    vacc_important %in% c("Strongly agree", "Tend to agree") ~ 1,
-    vacc_important %in% c("Strongly disagree", "Tend to disagree") ~ 0
-  ))
-
 fit <- glm(vacc_important ~ Age + Gender + social_grade + ethnicity_grp, data = dat_vacc_imp)
 
 broom::tidy(fit, conf.int = TRUE) |> 
@@ -503,19 +742,13 @@ fit %>%
 ## Heard (positive) about campaign
 
 ```{r campaign_hear-fits, fig.height=10}
-# remove heard negative and then did they hear anything?
-dat_heard <- data |>
-  dplyr::filter(!negative_hear %in% c("y", "selected")) |>
-  # mutate(campaign_hear = ifelse(`Not applicable - I've not heard anything about any of these campaigns` == "selected", 0, 1))
-  mutate(campaign_hear = ifelse(is.na(`Not applicable - I've not heard anything about any of these campaigns`), 1, 0))
-
-fit <- glm(campaign_hear ~ Age + Gender + social_grade + ethnicity_grp, data = dat_heard)
+fit <- glm(campaign_hear ~ Age + Gender + social_grade + ethnicity_grp, data = dat_hear)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 
-fit <- glm(campaign_hear ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure, data = dat_heard)
+fit <- glm(campaign_hear ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure, data = dat_hear)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -556,7 +789,7 @@ ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
   facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
-  ylab("Probability heard (positive) about campaignr")
+  ylab("Probability heard (positive) about campaign")
 
 fit %>%
   tidy(conf.int = TRUE) %>%
