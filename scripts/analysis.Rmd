@@ -154,23 +154,21 @@ dat_last_yr <- data |>
   mutate(vacc_last_yr = fct_drop(vacc_last_yr),
          vacc_last_yr = as.numeric(vacc_last_yr) - 1)
 
-dat_long <- dat_last_yr |> 
+last_yr_aggregate <- dat_last_yr |> 
   pivot_longer(cols = -vacc_last_yr,  # select all columns except the outcome
-               names_to = "predictor_variable",
-               values_to = "category")
-
-plot_data <- dat_long |> 
-  group_by(predictor_variable, category) |> 
+               names_to = "predictor",
+               values_to = "predictor_level") |> 
+  group_by(predictor, predictor_level) |> 
   summarise(
     vaccination_rate = mean(vacc_last_yr, na.rm = TRUE),
     count = n()
   ) |> 
   ungroup()
 
-ggplot(plot_data, aes(x = category, y = vaccination_rate, fill = category)) +
+ggplot(last_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
   geom_text(aes(label = paste0(round(vaccination_rate * 100), "%")), vjust = -0.5) +
-  facet_wrap(~ predictor_variable, scales = "free_x") +
+  facet_wrap(~ predictor, scales = "free_x") +
   theme_minimal(base_size = 14) +
   theme(
     legend.position = "none",
@@ -190,23 +188,21 @@ dat_next_yr <- data |>
     vacc_next_yr %in% c("Not at all likely", "Not very likely") ~ 0
   ))
 
-dat_long <- dat_next_yr |> 
+next_yr_aggregate <- dat_next_yr |> 
   pivot_longer(cols = -vacc_next_yr,  # select all columns except the outcome
-               names_to = "predictor_variable",
-               values_to = "category")
-
-plot_data <- dat_long |> 
-  group_by(predictor_variable, category) |> 
+               names_to = "predictor",
+               values_to = "predictor_level") |> 
+  group_by(predictor, predictor_level) |> 
   summarise(
     vaccination_rate = mean(vacc_next_yr, na.rm = TRUE),
     count = n()
   ) |> 
   ungroup()
 
-ggplot(plot_data, aes(x = category, y = vaccination_rate, fill = category)) +
+ggplot(next_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
   geom_text(aes(label = paste0(round(vaccination_rate * 100), "%")), vjust = -0.5) +
-  facet_wrap(~ predictor_variable, scales = "free_x") +
+  facet_wrap(~ predictor, scales = "free_x") +
   theme_minimal(base_size = 14) +
   theme(
     legend.position = "none",
@@ -225,23 +221,21 @@ dat_mmr <- data |>
   mutate(mmr_doses = fct_drop(mmr_doses),
          mmr_doses = as.numeric(mmr_doses) - 1)
 
-dat_long <- dat_mmr |> 
+mmr_aggregate <- dat_mmr |> 
   pivot_longer(cols = -mmr_doses,  # select all columns except the outcome
-               names_to = "predictor_variable",
-               values_to = "category")
-
-plot_data <- dat_long |> 
-  group_by(predictor_variable, category) |> 
+               names_to = "predictor",
+               values_to = "predictor_level") |> 
+  group_by(predictor, predictor_level) |> 
   summarise(
     p_mmr_doses = mean(mmr_doses, na.rm = TRUE),
     count = n()
   ) |> 
   ungroup()
 
-ggplot(plot_data, aes(x = category, y = p_mmr_doses, fill = category)) +
+ggplot(mmr_aggregate, aes(x = predictor_level, y = p_mmr_doses, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
   geom_text(aes(label = paste0(round(p_mmr_doses * 100), "%")), vjust = -0.5) +
-  facet_wrap(~ predictor_variable, scales = "free_x") +
+  facet_wrap(~ predictor, scales = "free_x") +
   theme_minimal(base_size = 14) +
   theme(
     legend.position = "none",
@@ -261,23 +255,21 @@ dat_vacc_eff <- data |>
     vacc_eff %in% c("Strongly disagree", "Tend to disagree") ~ 0
   ))
 
-dat_long <- dat_vacc_eff |> 
+vacc_eff_aggregate <- dat_vacc_eff |> 
   pivot_longer(cols = -vacc_eff,  # select all columns except the outcome
-               names_to = "predictor_variable",
-               values_to = "category")
-
-plot_data <- dat_long |> 
-  group_by(predictor_variable, category) |> 
+               names_to = "predictor",
+               values_to = "predictor_level") |> 
+  group_by(predictor, predictor_level) |> 
   summarise(
     p_vacc_eff = mean(vacc_eff, na.rm = TRUE),
     count = n()
   ) |> 
   ungroup()
 
-ggplot(plot_data, aes(x = category, y = p_vacc_eff, fill = category)) +
+ggplot(vacc_eff_aggregate, aes(x = predictor_level, y = p_vacc_eff, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
   geom_text(aes(label = paste0(round(p_vacc_eff * 100), "%")), vjust = -0.5) +
-  facet_wrap(~ predictor_variable, scales = "free_x") +
+  facet_wrap(~ predictor, scales = "free_x") +
   theme_minimal(base_size = 14) +
   theme(
     legend.position = "none",
@@ -297,23 +289,21 @@ dat_concerned <- data |>
     concerned %in% c("Strongly disagree", "Tend to disagree") ~ 0
   ))
 
-dat_long <- dat_concerned |> 
+concern_aggregate <- dat_concerned |> 
   pivot_longer(cols = -concerned,  # select all columns except the outcome
-               names_to = "predictor_variable",
-               values_to = "category")
-
-plot_data <- dat_long |> 
-  group_by(predictor_variable, category) |> 
+               names_to = "predictor",
+               values_to = "predictor_level") |> 
+  group_by(predictor, predictor_level) |> 
   summarise(
     p_concerned = mean(concerned, na.rm = TRUE),
     count = n()
   ) |> 
   ungroup()
 
-ggplot(plot_data, aes(x = category, y = p_concerned, fill = category)) +
+ggplot(concern_aggregate, aes(x = predictor_level, y = p_concerned, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
   geom_text(aes(label = paste0(round(p_concerned * 100), "%")), vjust = -0.5) +
-  facet_wrap(~ predictor_variable, scales = "free_x") +
+  facet_wrap(~ predictor, scales = "free_x") +
   theme_minimal(base_size = 14) +
   theme(
     legend.position = "none",
@@ -333,23 +323,21 @@ dat_vacc_imp <- data |>
     vacc_important %in% c("Strongly disagree", "Tend to disagree") ~ 0
   ))
 
-dat_long <- dat_vacc_imp |> 
+vacc_imp_aggregate <- dat_vacc_imp |> 
   pivot_longer(cols = -vacc_important,  # select all columns except the outcome
-               names_to = "predictor_variable",
-               values_to = "category")
-
-plot_data <- dat_long |> 
-  group_by(predictor_variable, category) |> 
+               names_to = "predictor",
+               values_to = "predictor_level") |> 
+  group_by(predictor, predictor_level) |> 
   summarise(
     p_vacc_important = mean(vacc_important, na.rm = TRUE),
     count = n()
   ) |> 
   ungroup()
 
-ggplot(plot_data, aes(x = category, y = p_vacc_important, fill = category)) +
+ggplot(vacc_imp_aggregate, aes(x = predictor_level, y = p_vacc_important, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
   geom_text(aes(label = paste0(round(p_vacc_important * 100), "%")), vjust = -0.5) +
-  facet_wrap(~ predictor_variable, scales = "free_x") +
+  facet_wrap(~ predictor, scales = "free_x") +
   theme_minimal(base_size = 14) +
   theme(
     legend.position = "none",
@@ -367,23 +355,21 @@ dat_hear <- data |>
   select(campaign_hear, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
          'children_in_household', 'parent_guardian', 'house_tenure')
 
-dat_long <- dat_hear |> 
+hear_aggregate <- dat_hear |> 
   pivot_longer(cols = -campaign_hear,  # select all columns except the outcome
-               names_to = "predictor_variable",
-               values_to = "category")
-
-plot_data <- dat_long |> 
-  group_by(predictor_variable, category) |> 
+               names_to = "predictor",
+               values_to = "predictor_level") |> 
+  group_by(predictor, predictor_level) |> 
   summarise(
     p_campaign_hear = mean(campaign_hear, na.rm = TRUE),
     count = n()
   ) |> 
   ungroup()
 
-ggplot(plot_data, aes(x = category, y = p_campaign_hear, fill = category)) +
+ggplot(hear_aggregate, aes(x = predictor_level, y = p_campaign_hear, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
   geom_text(aes(label = paste0(round(p_campaign_hear * 100), "%")), vjust = -0.5) +
-  facet_wrap(~ predictor_variable, scales = "free_x") +
+  facet_wrap(~ predictor, scales = "free_x") +
   theme_minimal(base_size = 14) +
   theme(
     legend.position = "none",
@@ -396,22 +382,24 @@ ggplot(plot_data, aes(x = category, y = p_campaign_hear, fill = category)) +
 
 Covariates are
 
--   Age
--   Gender
--   Social grade
--   Ethnicity grouped
--   Marital status
--   Working status
--   Number of children in household
--   Parent or guardian
--   House tenure
+1. Age
+2. Gender
+3. Social grade
+4. Ethnicity grouped
+5. Marital status
+6. Working status
+7. Number of children in household
+8. Parent or guardian
+9. House tenure
 
 
 ## Vaccinated last year
 
 ```{r vacc_last_yr-fit-regn, fig.height=10}
+form_full <- "vacc_last_yr ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+
 #
-fit <- glm(vacc_last_yr ~ Age + Gender + social_grade + ethnicity_grp,
+fit <- glm(form_full,
            data = dat_last_yr,
            family = binomial(link = "logit"))
 
@@ -419,28 +407,20 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable(digits = 3, caption = "Logistic Regression Results") |> 
   kable_styling(full_width = FALSE)
 
-#
-fit <- glm(vacc_last_yr ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure,
-           data = dat_last_yr,
-           family = binomial(link = "logit"))
-
-broom::tidy(fit, conf.int = TRUE) |> 
-  kable(digits = 3, caption = "Logistic Regression Results") |> 
-  kable_styling(full_width = FALSE)
 ```
 
-```{r vacc_last_yr-plot-effect, fig.height=10}
+```{r vacc_last_yr-plot-effect, fig.height=10, fig.width=10}
 # plot(allEffects(fit))
 
 # effect ie average on prob scale
 eff_list <- as.data.frame(allEffects(fit))
 
-# Convert to list of data frames with a consistent column name
+# convert to list of data frames with a consistent column name
 eff_df <-
   purrr::map(names(eff_list), function(varname) {
     df <- as.data.frame(eff_list[[varname]])
-    colnames(df)[1] <- "predictor_level"         # Rename first column
-    df$predictor <- varname                      # Add new column with variable name
+    colnames(df)[1] <- "predictor_level"
+    df$predictor <- varname
     df
   }) |> 
   bind_rows()
@@ -455,17 +435,24 @@ eff_df <- eff_df |>
     TRUE                        ~ "Overlapping"
   ))
 
+last_yr_aggregate <- 
+  last_yr_aggregate |> 
+  rename(fit = vaccination_rate)
+
+# forest plot
 ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_hline(aes(yintercept = mean_predicted_prob), linetype = "dashed", color = "blue", linewidth = 1) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
-  # Manually set the colors (this part is still needed to color the points)
+  # manually set the colors
   scale_color_manual(values = c("Above" = "green", "Below" = "red", "Overlapping" = "grey50", below_overlap = "orange")) +
   theme_minimal() +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
   facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
-  ylab("Probability vaccinated last year")
+  ylab("Probability vaccinated last year") +
+  # raw data aggregated values
+  geom_point(data = last_yr_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
 ```{r vacc_last_yr-plot-LOR, fig.height=10}
@@ -483,13 +470,9 @@ fit %>%
 ## Vaccinated next year
 
 ```{r vacc_next_yr-fits, fig.height=10}
-fit <- glm(vacc_next_yr ~ Age + Gender + social_grade + ethnicity_grp, data = dat_next_yr)
+form_full <- "vacc_next_yr ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-broom::tidy(fit, conf.int = TRUE) |> 
-  kable(digits = 3, caption = "Logistic Regression Results") %>%
-  kable_styling(full_width = FALSE)
-
-fit <- glm(vacc_next_yr ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure, data = dat_next_yr)
+fit <- glm(form_full, data = dat_next_yr)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -497,24 +480,24 @@ broom::tidy(fit, conf.int = TRUE) |>
 ```
 
 
-```{r vacc_next_yr-plots, fig.height=10}
+```{r vacc_next_yr-plots, fig.height=10, fig.width=10}
 # plot(allEffects(fit))
 
-eff_list <- as.data.frame(allEffects(fit))
+next_yr_list <- as.data.frame(allEffects(fit))
 
 # Convert to list of data frames with a consistent column name
-eff_df <-
-  purrr::map(names(eff_list), function(varname) {
-    df <- as.data.frame(eff_list[[varname]])
-    colnames(df)[1] <- "predictor_level"         # Rename first column
-    df$predictor <- varname                      # Add new column with variable name
+next_yr_df <-
+  purrr::map(names(next_yr_list), function(varname) {
+    df <- as.data.frame(next_yr_list[[varname]])
+    colnames(df)[1] <- "predictor_level"
+    df$predictor <- varname
     df
   }) |> 
   bind_rows()
 
-mean_predicted_prob <- mean(eff_df$fit, na.rm = TRUE)
+mean_predicted_prob <- mean(next_yr_df$fit, na.rm = TRUE)
 
-eff_df <- eff_df |>
+next_yr_df <- next_yr_df |>
   mutate(signif = case_when(
     upper < mean_predicted_prob ~ "Below",
     fit < mean_predicted_prob ~ "below_overlap",
@@ -522,7 +505,11 @@ eff_df <- eff_df |>
     TRUE                        ~ "Overlapping"
   ))
 
-ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
+next_yr_aggregate <- 
+  next_yr_aggregate |> 
+  rename(fit = vaccination_rate)
+
+ggplot(next_yr_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_hline(aes(yintercept = mean_predicted_prob), linetype = "dashed", color = "blue", linewidth = 1) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
@@ -532,8 +519,12 @@ ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
   facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
-  ylab("Probability vaccinated next year")
+  ylab("Probability vaccinated next year") +
+  # raw data aggregated values
+  geom_point(data = next_yr_aggregate, color = "black", pch = 1, stroke = 1.5)
+```
 
+```{r}
 fit %>%
   tidy(conf.int = TRUE) %>%
   dwplot() +
@@ -548,13 +539,9 @@ fit %>%
 ## MMR doses
 
 ```{r mmr_doses-fits, fig.height=10}
-fit <- glm(mmr_doses ~ Age + Gender + social_grade + ethnicity_grp, data = dat_mmr)
+form_full <- "mmr_doses ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-broom::tidy(fit, conf.int = TRUE) |> 
-  kable(digits = 3, caption = "Logistic Regression Results") %>%
-  kable_styling(full_width = FALSE)
-
-fit <- glm(mmr_doses ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure, data = dat_mmr)
+fit <- glm(form_full, data = dat_mmr)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -562,24 +549,24 @@ broom::tidy(fit, conf.int = TRUE) |>
 ```
 
 
-```{r mmr_doses-plots, fig.height=10}
+```{r mmr_doses-plots, fig.height=10, fig.width=10}
 # plot(allEffects(fit))
 
-eff_list <- as.data.frame(allEffects(fit))
+mmr_list <- as.data.frame(allEffects(fit))
 
 # Convert to list of data frames with a consistent column name
-eff_df <-
-  purrr::map(names(eff_list), function(varname) {
-    df <- as.data.frame(eff_list[[varname]])
-    colnames(df)[1] <- "predictor_level"         # Rename first column
-    df$predictor <- varname                      # Add new column with variable name
+mmr_df <-
+  purrr::map(names(mmr_list), function(varname) {
+    df <- as.data.frame(mmr_list[[varname]])
+    colnames(df)[1] <- "predictor_level"
+    df$predictor <- varname
     df
   }) |> 
   bind_rows()
 
-mean_predicted_prob <- mean(eff_df$fit, na.rm = TRUE)
+mean_predicted_prob <- mean(mmr_df$fit, na.rm = TRUE)
 
-eff_df <- eff_df |>
+mmr_df <- mmr_df |>
   mutate(signif = case_when(
     upper < mean_predicted_prob ~ "Below",
     fit < mean_predicted_prob ~ "below_overlap",
@@ -587,7 +574,11 @@ eff_df <- eff_df |>
     TRUE                        ~ "Overlapping"
   ))
 
-ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
+mmr_aggregate <- 
+  mmr_aggregate |> 
+  rename(fit = p_mmr_doses)
+
+ggplot(mmr_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_hline(aes(yintercept = mean_predicted_prob), linetype = "dashed", color = "blue", linewidth = 1) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
@@ -597,8 +588,12 @@ ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
   facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
-  ylab("Probability MMR doses")
+  ylab("Probability MMR doses") +
+  # raw data aggregated values
+  geom_point(data = mmr_aggregate, color = "black", pch = 1, stroke = 1.5)
+```
 
+```{r}
 fit %>%
   tidy(conf.int = TRUE) %>%
   dwplot() +
@@ -613,13 +608,9 @@ fit %>%
 ## Vaccine effective
 
 ```{r vacc_eff-fits, fig.height=10}
-fit <- glm(vacc_eff ~ Age + Gender + social_grade + ethnicity_grp, data = dat_vacc_eff)
+form_full <- "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-broom::tidy(fit, conf.int = TRUE) |> 
-  kable(digits = 3, caption = "Logistic Regression Results") %>%
-  kable_styling(full_width = FALSE)
-
-fit <- glm(vacc_eff ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure, data = dat_vacc_eff)
+fit <- glm(form_full, data = dat_vacc_eff)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -627,24 +618,24 @@ broom::tidy(fit, conf.int = TRUE) |>
 ```
 
 
-```{r vacc_eff-plots, fig.height=10}
+```{r vacc_eff-plots, fig.height=10, fig.width=10}
 # plot(allEffects(fit))
 
-eff_list <- as.data.frame(allEffects(fit))
+vacc_eff_list <- as.data.frame(allEffects(fit))
 
 # Convert to list of data frames with a consistent column name
-eff_df <-
-  purrr::map(names(eff_list), function(varname) {
-    df <- as.data.frame(eff_list[[varname]])
-    colnames(df)[1] <- "predictor_level"         # Rename first column
-    df$predictor <- varname                      # Add new column with variable name
+vacc_eff_df <-
+  purrr::map(names(vacc_eff_list), function(varname) {
+    df <- as.data.frame(vacc_eff_list[[varname]])
+    colnames(df)[1] <- "predictor_level"
+    df$predictor <- varname
     df
   }) |> 
   bind_rows()
 
-mean_predicted_prob <- mean(eff_df$fit, na.rm = TRUE)
+mean_predicted_prob <- mean(vacc_eff_df$fit, na.rm = TRUE)
 
-eff_df <- eff_df |>
+vacc_eff_df <- vacc_eff_df |>
   mutate(signif = case_when(
     upper < mean_predicted_prob ~ "Below",
     fit < mean_predicted_prob ~ "below_overlap",
@@ -652,7 +643,11 @@ eff_df <- eff_df |>
     TRUE                        ~ "Overlapping"
   ))
 
-ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
+vacc_eff_aggregate <- 
+  vacc_eff_aggregate |> 
+  rename(fit = p_vacc_eff)
+
+ggplot(vacc_eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_hline(aes(yintercept = mean_predicted_prob), linetype = "dashed", color = "blue", linewidth = 1) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
@@ -662,8 +657,12 @@ ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
   facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
-  ylab("Probability vaccine effective")
+  ylab("Probability vaccine effective") +
+  # raw data aggregated values
+  geom_point(data = vacc_eff_aggregate, color = "black", pch = 1, stroke = 1.5)
+```
 
+```{r}
 fit %>%
   tidy(conf.int = TRUE) %>%
   dwplot() +
@@ -678,37 +677,33 @@ fit %>%
 ## Concerned about negative side effects
 
 ```{r vacc_important-fits, fig.height=10}
-fit <- glm(vacc_important ~ Age + Gender + social_grade + ethnicity_grp, data = dat_vacc_imp)
+form_full <- "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-broom::tidy(fit, conf.int = TRUE) |> 
-  kable(digits = 3, caption = "Logistic Regression Results") %>%
-  kable_styling(full_width = FALSE)
-
-fit <- glm(vacc_important ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure, data = dat_vacc_imp)
+fit <- glm(form_full, data = dat_vacc_imp)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 ```
 
-```{r vacc_important-plots, fig.height=10}
+```{r vacc_important-plots, fig.height=10, fig.width=10}
 # plot(allEffects(fit))
 
-eff_list <- as.data.frame(allEffects(fit))
+vacc_imp_list <- as.data.frame(allEffects(fit))
 
 # Convert to list of data frames with a consistent column name
-eff_df <-
-  purrr::map(names(eff_list), function(varname) {
-    df <- as.data.frame(eff_list[[varname]])
-    colnames(df)[1] <- "predictor_level"         # Rename first column
-    df$predictor <- varname                      # Add new column with variable name
+vacc_imp_df <-
+  purrr::map(names(vacc_imp_list), function(varname) {
+    df <- as.data.frame(vacc_imp_list[[varname]])
+    colnames(df)[1] <- "predictor_level"
+    df$predictor <- varname
     df
   }) |> 
   bind_rows()
 
-mean_predicted_prob <- mean(eff_df$fit, na.rm = TRUE)
+mean_predicted_prob <- mean(vacc_imp_df$fit, na.rm = TRUE)
 
-eff_df <- eff_df |>
+vacc_imp_df <- vacc_imp_df |>
   mutate(signif = case_when(
     upper < mean_predicted_prob ~ "Below",
     fit < mean_predicted_prob ~ "below_overlap",
@@ -716,7 +711,11 @@ eff_df <- eff_df |>
     TRUE                        ~ "Overlapping"
   ))
 
-ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
+vacc_imp_aggregate <- 
+  vacc_imp_aggregate |> 
+  rename(fit = p_vacc_important)
+
+ggplot(vacc_imp_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_hline(aes(yintercept = mean_predicted_prob), linetype = "dashed", color = "blue", linewidth = 1) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
@@ -726,10 +725,14 @@ ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
   facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
-  ylab("Probability concerned about negative side effects")
+  ylab("Probability concerned about negative side effects") +
+  # raw data aggregated values
+  geom_point(data = vacc_imp_aggregate, color = "black", pch = 1, stroke = 1.5)
+```
 
-fit %>%
-  tidy(conf.int = TRUE) %>%
+```{r}
+fit |> 
+  tidy(conf.int = TRUE) |> 
   dwplot() +
   theme_minimal() +
   geom_vline(xintercept = 0, linetype = "dashed") +
@@ -742,13 +745,9 @@ fit %>%
 ## Heard (positive) about campaign
 
 ```{r campaign_hear-fits, fig.height=10}
-fit <- glm(campaign_hear ~ Age + Gender + social_grade + ethnicity_grp, data = dat_hear)
+form_full <- "campaign_hear ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-broom::tidy(fit, conf.int = TRUE) |> 
-  kable(digits = 3, caption = "Logistic Regression Results") %>%
-  kable_styling(full_width = FALSE)
-
-fit <- glm(campaign_hear ~ marital_status + working_status + children_in_household + parent_guardian + house_tenure, data = dat_hear)
+fit <- glm(form_full, data = dat_hear)
 
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
@@ -756,22 +755,22 @@ broom::tidy(fit, conf.int = TRUE) |>
 ```
 
 
-```{r campaign_hear-plots, fig.height=10}
-eff_list <- as.data.frame(allEffects(fit))
+```{r campaign_hear-plots, fig.height=10, fig.width=10}
+hear_list <- as.data.frame(allEffects(fit))
 
 # Convert to list of data frames with a consistent column name
-eff_df <-
-  purrr::map(names(eff_list), function(varname) {
-    df <- as.data.frame(eff_list[[varname]])
-    colnames(df)[1] <- "predictor_level"         # Rename first column
-    df$predictor <- varname                      # Add new column with variable name
+hear_df <-
+  purrr::map(names(hear_list), function(varname) {
+    df <- as.data.frame(hear_list[[varname]])
+    colnames(df)[1] <- "predictor_level"
+    df$predictor <- varname
     df
   }) |> 
   bind_rows()
 
-mean_predicted_prob <- mean(eff_df$fit, na.rm = TRUE)
+mean_predicted_prob <- mean(hear_df$fit, na.rm = TRUE)
 
-eff_df <- eff_df |>
+hear_df <- hear_df |>
   mutate(signif = case_when(
     upper < mean_predicted_prob ~ "Below",
     fit < mean_predicted_prob ~ "below_overlap",
@@ -779,7 +778,11 @@ eff_df <- eff_df |>
     TRUE                        ~ "Overlapping"
   ))
 
-ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
+hear_aggregate <- 
+  hear_aggregate |> 
+  rename(fit = p_campaign_hear)
+
+ggplot(hear_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_hline(aes(yintercept = mean_predicted_prob), linetype = "dashed", color = "blue", linewidth = 1) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
@@ -789,8 +792,12 @@ ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
   facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
-  ylab("Probability heard (positive) about campaign")
+  ylab("Probability heard (positive) about campaign") +
+  # raw data aggregated values
+  geom_point(data = hear_aggregate, color = "black", pch = 1, stroke = 1.5)
+```
 
+```{r}
 fit %>%
   tidy(conf.int = TRUE) %>%
   dwplot() +
@@ -800,4 +807,8 @@ fit %>%
   theme(legend.position = "none") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
   xlab("Log-odds ratio for heard (positive) about campaign")
+```
+
+```{r eval=FALSE, echo=FALSE}
+render("analysis.Rmd", output_format = "html_document")
 ```

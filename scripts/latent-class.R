@@ -86,15 +86,17 @@ save(data0, file = "output_data/lca_no_covariates.RData")
 # the issue with this is that there are lots of individuals in these groups
 # and its not always clear what they have in common
 
-strongly_in_class1_indices <- which(data0$posterior[, 1] > 0.9999)
+threshold <- 0.9999
+
+strongly_in_class1_indices <- which(data0$posterior[, 1] > threshold)
 exemplar_1 <- data0[strongly_in_class1_indices, ]
 exemplar_1
 
-strongly_in_class2_indices <- which(data0$posterior[, 2] > 0.9999)
+strongly_in_class2_indices <- which(data0$posterior[, 2] > threshold)
 exemplar_2 <- data0[strongly_in_class2_indices, ]
 exemplar_2
 
-strongly_in_class3_indices <- which(data0$posterior[, 3] > 0.9999)
+strongly_in_class3_indices <- which(data0$posterior[, 3] > threshold)
 exemplar_3 <- data0[strongly_in_class3_indices, ]
 exemplar_3
 
@@ -110,14 +112,14 @@ most_frequent_row <- lapply(
   data_by_class, FUN = function(x) {
     total_rows_in_x <- nrow(x)
 
-    x %>%
-      group_by(across(everything())) %>%
+    x |>
+      group_by(across(everything())) |>
       summarise(
         count = n(),
         prop = count / total_rows_in_x,
         .groups = 'drop'
-      ) %>%
-      arrange(desc(count)) %>%
+      ) |>
+      arrange(desc(count)) |>
       slice_head(n = 5)
   }
 )
