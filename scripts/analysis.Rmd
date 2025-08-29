@@ -46,7 +46,7 @@ library(tidyr)
 
 ## Data cleaning
 
-```{r message=FALSE, warning=FALSE}
+```{r data-clean, message=FALSE, warning=FALSE}
 vaccine_survey <- read_csv("~/Ysabella/Vaccination data analysis/Vaccine Survey.csv")
 
 data <- vaccine_survey |>
@@ -146,7 +146,7 @@ This is equivalent to the data slice Excel workbook.
 
 ## Vaccinated last year
 
-```{r , message=FALSE, warning=FALSE, fig.height=10}
+```{r vacc_last_yr-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_last_yr <- data |>
   select(vacc_last_yr, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
          'children_in_household', 'parent_guardian', 'house_tenure') |> 
@@ -178,7 +178,7 @@ ggplot(last_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = 
 
 ## Vaccinated next year
 
-```{r , message=FALSE, warning=FALSE, fig.height=10}
+```{r vacc_next_yr-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_next_yr <- data |>
     select(vacc_next_yr, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
          'children_in_household', 'parent_guardian', 'house_tenure') |> 
@@ -212,7 +212,7 @@ ggplot(next_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = 
 
 ## MMR doses
 
-```{r , message=FALSE, warning=FALSE, fig.height=10}
+```{r mmr_doses-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_mmr <- data |>
   select(mmr_doses, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
          'children_in_household', 'parent_guardian', 'house_tenure') |> 
@@ -245,7 +245,7 @@ ggplot(mmr_aggregate, aes(x = predictor_level, y = p_mmr_doses, fill = predictor
 
 ## Vaccine effective
 
-```{r , message=FALSE, warning=FALSE, fig.height=10}
+```{r vacc_eff-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_vacc_eff <- data |>
   select(vacc_eff, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
          'children_in_household', 'parent_guardian', 'house_tenure') |> 
@@ -279,7 +279,7 @@ ggplot(vacc_eff_aggregate, aes(x = predictor_level, y = p_vacc_eff, fill = predi
 
 ## Concerned about negative side effects
 
-```{r , message=FALSE, warning=FALSE, fig.height=10}
+```{r concerned-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_concerned <- data |>
   select(concerned, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
          'children_in_household', 'parent_guardian', 'house_tenure') |> 
@@ -313,7 +313,7 @@ ggplot(concern_aggregate, aes(x = predictor_level, y = p_concerned, fill = predi
 
 # Vaccines important
 
-```{r , message=FALSE, warning=FALSE, fig.height=10}
+```{r vacc_imp-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_vacc_imp <- data |>
   select(vacc_important, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
          'children_in_household', 'parent_guardian', 'house_tenure') |> 
@@ -347,7 +347,7 @@ ggplot(vacc_imp_aggregate, aes(x = predictor_level, y = p_vacc_important, fill =
 
 ## Heard (positive) about campaign
 
-```{r , message=FALSE, warning=FALSE, fig.height=10}
+```{r campaign_hear-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 # remove heard negative and then did they hear anything?
 dat_hear <- data |>
   mutate(campaign_hear = ifelse(is.na(`Not applicable - I've not heard anything about any of these campaigns`), 1, 0)) |> 
@@ -382,21 +382,22 @@ ggplot(hear_aggregate, aes(x = predictor_level, y = p_campaign_hear, fill = pred
 
 Covariates are
 
-1. Age
+1. Age group
 2. Gender
 3. Social grade
-4. Ethnicity grouped
+4. Ethnicity group
 5. Marital status
 6. Working status
 7. Number of children in household
-8. Parent or guardian
+8. Parent or guardian dependency age group
 9. House tenure
 
 
 ## Vaccinated last year
 
 ```{r vacc_last_yr-fit-regn, fig.height=10}
-form_full <- "vacc_last_yr ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+form_full <- 
+  "vacc_last_yr ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 #
 fit <- glm(form_full,
@@ -409,7 +410,7 @@ broom::tidy(fit, conf.int = TRUE) |>
 
 ```
 
-```{r vacc_last_yr-plot-effect, fig.height=10, fig.width=10}
+```{r vacc_last_yr-plot-effect, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 # plot(allEffects(fit))
 
 # effect ie average on prob scale
@@ -445,7 +446,10 @@ ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
   # manually set the colors
-  scale_color_manual(values = c("Above" = "green", "Below" = "red", "Overlapping" = "grey50", below_overlap = "orange")) +
+  scale_color_manual(values = c("Above" = "green", 
+                                "Below" = "red", 
+                                "Overlapping" = "grey50", 
+                                below_overlap = "orange")) +
   theme_minimal() +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
@@ -455,7 +459,7 @@ ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point(data = last_yr_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
-```{r vacc_last_yr-plot-LOR, fig.height=10}
+```{r eval=FALSE}
 fit %>%
   tidy(conf.int = TRUE) %>%
   dwplot() +
@@ -467,10 +471,58 @@ fit %>%
   xlab("Log-odds ratio for vaccinated last year")
 ```
 
+```{r vacc_last_yr-lor-forest-plot, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+coef_df <- tidy(fit, conf.int = TRUE) |>
+  filter(term != "(Intercept)") # don't plot intercept
+
+row_vars <- c("Age", "Gender", "ethnicity_grp", "social_grade", "marital_status", 
+              "house_tenure", "working_status", "parent_guardian", "children_in_household")
+
+variable_pattern <- paste(row_vars, collapse = "|")
+
+# split the 'term' column
+coef_df <- coef_df |>
+  extract(
+    col = term,
+    into = c("variable", "level"),
+    regex = paste0("(", variable_pattern, ")(.*)"),
+    remove = FALSE  # Optional: Keep the original 'term' column
+  )
+
+coef_df <- coef_df |>
+  mutate(significance = case_when(
+    conf.low > 0 ~ "Positive",
+    conf.high < 0 ~ "Negative",
+    TRUE ~ "Not Significant"
+  ))
+
+ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50", linewidth = 1) +
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = conf.low, ymax = conf.high), width = 0.2) +
+  facet_grid(~variable, scales = "free_x", space = "free_x") +
+  scale_color_manual(
+    name = "Effect Direction",
+    values = c(
+      "Positive" = "#1a9641",
+      "Negative" = "#d7191c",
+      "Not Significant" = "grey30"
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    x = "Category",
+    y = "Log-odds ratio for vaccinated last year"
+  )
+```
+
 ## Vaccinated next year
 
 ```{r vacc_next_yr-fits, fig.height=10}
-form_full <- "vacc_next_yr ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+form_full <-
+  "vacc_next_yr ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 fit <- glm(form_full, data = dat_next_yr)
 
@@ -480,7 +532,7 @@ broom::tidy(fit, conf.int = TRUE) |>
 ```
 
 
-```{r vacc_next_yr-plots, fig.height=10, fig.width=10}
+```{r vacc_next_yr-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 # plot(allEffects(fit))
 
 next_yr_list <- as.data.frame(allEffects(fit))
@@ -514,7 +566,10 @@ ggplot(next_yr_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
   # Manually set the colors (this part is still needed to color the points)
-  scale_color_manual(values = c("Above" = "green", "Below" = "red", "Overlapping" = "grey50", below_overlap = "orange")) +
+  scale_color_manual(values = c("Above" = "green", 
+                                "Below" = "red", 
+                                "Overlapping" = "grey50", 
+                                below_overlap = "orange")) +
   theme_minimal() +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
@@ -524,9 +579,9 @@ ggplot(next_yr_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point(data = next_yr_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
-```{r}
-fit %>%
-  tidy(conf.int = TRUE) %>%
+```{r eval=FALSE}
+fit |> 
+  tidy(conf.int = TRUE) |> 
   dwplot() +
   theme_minimal() +
   geom_vline(xintercept = 0, linetype = "dashed") +
@@ -536,10 +591,58 @@ fit %>%
   xlab("Log-odds ratio for vaccinated next year")
 ```
 
+```{r vacc_next_yr-lor-forest-plot, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+coef_df <- tidy(fit, conf.int = TRUE) |>
+  filter(term != "(Intercept)") # don't plot intercept
+
+row_vars <- c("Age", "Gender", "ethnicity_grp", "social_grade", "marital_status", 
+              "house_tenure", "working_status", "parent_guardian", "children_in_household")
+
+variable_pattern <- paste(row_vars, collapse = "|")
+
+# split the 'term' column
+coef_df <- coef_df |>
+  extract(
+    col = term,
+    into = c("variable", "level"),
+    regex = paste0("(", variable_pattern, ")(.*)"),
+    remove = FALSE  # Optional: Keep the original 'term' column
+  )
+
+coef_df <- coef_df |>
+  mutate(significance = case_when(
+    conf.low > 0 ~ "Positive",
+    conf.high < 0 ~ "Negative",
+    TRUE ~ "Not Significant"
+  ))
+
+ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50", linewidth = 1) +
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = conf.low, ymax = conf.high), width = 0.2) +
+  facet_grid(~variable, scales = "free_x", space = "free_x") +
+  scale_color_manual(
+    name = "Effect Direction",
+    values = c(
+      "Positive" = "#1a9641",
+      "Negative" = "#d7191c",
+      "Not Significant" = "grey30"
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    x = "Category",
+    y = "Log-odds ratio for vaccinated next year"
+  )
+```
+
 ## MMR doses
 
 ```{r mmr_doses-fits, fig.height=10}
-form_full <- "mmr_doses ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+form_full <- 
+  "mmr_doses ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 fit <- glm(form_full, data = dat_mmr)
 
@@ -549,7 +652,7 @@ broom::tidy(fit, conf.int = TRUE) |>
 ```
 
 
-```{r mmr_doses-plots, fig.height=10, fig.width=10}
+```{r mmr_doses-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 # plot(allEffects(fit))
 
 mmr_list <- as.data.frame(allEffects(fit))
@@ -583,7 +686,10 @@ ggplot(mmr_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
   # Manually set the colors (this part is still needed to color the points)
-  scale_color_manual(values = c("Above" = "green", "Below" = "red", "Overlapping" = "grey50", below_overlap = "orange")) +
+  scale_color_manual(values = c("Above" = "green", 
+                                "Below" = "red",
+                                "Overlapping" = "grey50",
+                                below_overlap = "orange")) +
   theme_minimal() +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
@@ -593,7 +699,7 @@ ggplot(mmr_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point(data = mmr_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
-```{r}
+```{r eval=FALSE}
 fit %>%
   tidy(conf.int = TRUE) %>%
   dwplot() +
@@ -605,10 +711,58 @@ fit %>%
   xlab("Log-odds ratio for MMR doses")
 ```
 
+```{r mmr_doses-lor-forest-plot, fig.height=10, fig.width=10, fig.path="figures/", dev="png"} 
+coef_df <- tidy(fit, conf.int = TRUE) |>
+  filter(term != "(Intercept)") # don't plot intercept
+
+row_vars <- c("Age", "Gender", "ethnicity_grp", "social_grade", "marital_status", 
+              "house_tenure", "working_status", "parent_guardian", "children_in_household")
+
+variable_pattern <- paste(row_vars, collapse = "|")
+
+# split the 'term' column
+coef_df <- coef_df |>
+  extract(
+    col = term,
+    into = c("variable", "level"),
+    regex = paste0("(", variable_pattern, ")(.*)"),
+    remove = FALSE  # Optional: Keep the original 'term' column
+  )
+
+coef_df <- coef_df |>
+  mutate(significance = case_when(
+    conf.low > 0 ~ "Positive",
+    conf.high < 0 ~ "Negative",
+    TRUE ~ "Not Significant"
+  ))
+
+ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50", linewidth = 1) +
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = conf.low, ymax = conf.high), width = 0.2) +
+  facet_grid(~variable, scales = "free_x", space = "free_x") +
+  scale_color_manual(
+    name = "Effect Direction",
+    values = c(
+      "Positive" = "#1a9641",
+      "Negative" = "#d7191c",
+      "Not Significant" = "grey30"
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    x = "Category",
+    y = "Log-odds ratio for MMR doses"
+  )
+```
+
 ## Vaccine effective
 
 ```{r vacc_eff-fits, fig.height=10}
-form_full <- "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+form_full <- 
+  "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 fit <- glm(form_full, data = dat_vacc_eff)
 
@@ -618,7 +772,7 @@ broom::tidy(fit, conf.int = TRUE) |>
 ```
 
 
-```{r vacc_eff-plots, fig.height=10, fig.width=10}
+```{r vacc_eff-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 # plot(allEffects(fit))
 
 vacc_eff_list <- as.data.frame(allEffects(fit))
@@ -652,7 +806,10 @@ ggplot(vacc_eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
   # Manually set the colors (this part is still needed to color the points)
-  scale_color_manual(values = c("Above" = "green", "Below" = "red", "Overlapping" = "grey50", below_overlap = "orange")) +
+  scale_color_manual(values = c("Above" = "green",
+                                "Below" = "red", 
+                                "Overlapping" = "grey50", 
+                                below_overlap = "orange")) +
   theme_minimal() +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
@@ -662,7 +819,7 @@ ggplot(vacc_eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point(data = vacc_eff_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
-```{r}
+```{r eval=FALSE}
 fit %>%
   tidy(conf.int = TRUE) %>%
   dwplot() +
@@ -674,10 +831,58 @@ fit %>%
   xlab("Log-odds ratio for vaccine effective")
 ```
 
+```{r vacc_eff-lor-forest-plot, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+coef_df <- tidy(fit, conf.int = TRUE) |>
+  filter(term != "(Intercept)") # don't plot intercept
+
+row_vars <- c("Age", "Gender", "ethnicity_grp", "social_grade", "marital_status", 
+              "house_tenure", "working_status", "parent_guardian", "children_in_household")
+
+variable_pattern <- paste(row_vars, collapse = "|")
+
+# split the 'term' column
+coef_df <- coef_df |>
+  extract(
+    col = term,
+    into = c("variable", "level"),
+    regex = paste0("(", variable_pattern, ")(.*)"),
+    remove = FALSE  # Optional: Keep the original 'term' column
+  )
+
+coef_df <- coef_df |>
+  mutate(significance = case_when(
+    conf.low > 0 ~ "Positive",
+    conf.high < 0 ~ "Negative",
+    TRUE ~ "Not Significant"
+  ))
+
+ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50", linewidth = 1) +
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = conf.low, ymax = conf.high), width = 0.2) +
+  facet_grid(~variable, scales = "free_x", space = "free_x") +
+  scale_color_manual(
+    name = "Effect Direction",
+    values = c(
+      "Positive" = "#1a9641",
+      "Negative" = "#d7191c",
+      "Not Significant" = "grey30"
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    x = "Category",
+    y = "Log-odds ratio for vaccine effective"
+  )
+```
+
 ## Concerned about negative side effects
 
 ```{r vacc_important-fits, fig.height=10}
-form_full <- "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+form_full <- 
+  "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 fit <- glm(form_full, data = dat_vacc_imp)
 
@@ -686,7 +891,7 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable_styling(full_width = FALSE)
 ```
 
-```{r vacc_important-plots, fig.height=10, fig.width=10}
+```{r vacc_important-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 # plot(allEffects(fit))
 
 vacc_imp_list <- as.data.frame(allEffects(fit))
@@ -720,7 +925,10 @@ ggplot(vacc_imp_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
   # Manually set the colors (this part is still needed to color the points)
-  scale_color_manual(values = c("Above" = "green", "Below" = "red", "Overlapping" = "grey50", below_overlap = "orange")) +
+  scale_color_manual(values = c("Above" = "green", 
+                                "Below" = "red", 
+                                "Overlapping" = "grey50", 
+                                below_overlap = "orange")) +
   theme_minimal() +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
@@ -730,7 +938,7 @@ ggplot(vacc_imp_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point(data = vacc_imp_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
-```{r}
+```{r eval=FALSE}
 fit |> 
   tidy(conf.int = TRUE) |> 
   dwplot() +
@@ -742,10 +950,58 @@ fit |>
   xlab("Log-odds ratio for concerned about negative side effects")
 ```
 
+```{r vacc_important-lor-forest-plot, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+coef_df <- tidy(fit, conf.int = TRUE) |>
+  filter(term != "(Intercept)") # don't plot intercept
+
+row_vars <- c("Age", "Gender", "ethnicity_grp", "social_grade", "marital_status", 
+              "house_tenure", "working_status", "parent_guardian", "children_in_household")
+
+variable_pattern <- paste(row_vars, collapse = "|")
+
+# split the 'term' column
+coef_df <- coef_df |>
+  extract(
+    col = term,
+    into = c("variable", "level"),
+    regex = paste0("(", variable_pattern, ")(.*)"),
+    remove = FALSE  # Optional: Keep the original 'term' column
+  )
+
+coef_df <- coef_df |>
+  mutate(significance = case_when(
+    conf.low > 0 ~ "Positive",
+    conf.high < 0 ~ "Negative",
+    TRUE ~ "Not Significant"
+  ))
+
+ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50", linewidth = 1) +
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = conf.low, ymax = conf.high), width = 0.2) +
+  facet_grid(~variable, scales = "free_x", space = "free_x") +
+  scale_color_manual(
+    name = "Effect Direction",
+    values = c(
+      "Positive" = "#1a9641",
+      "Negative" = "#d7191c",
+      "Not Significant" = "grey30"
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    x = "Category",
+    y = "Log-odds ratio for concerned about negative side effects"
+  )
+```
+
 ## Heard (positive) about campaign
 
 ```{r campaign_hear-fits, fig.height=10}
-form_full <- "campaign_hear ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+form_full <- 
+  "campaign_hear ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 fit <- glm(form_full, data = dat_hear)
 
@@ -755,7 +1011,7 @@ broom::tidy(fit, conf.int = TRUE) |>
 ```
 
 
-```{r campaign_hear-plots, fig.height=10, fig.width=10}
+```{r campaign_hear-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 hear_list <- as.data.frame(allEffects(fit))
 
 # Convert to list of data frames with a consistent column name
@@ -787,7 +1043,10 @@ ggplot(hear_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
   # Manually set the colors (this part is still needed to color the points)
-  scale_color_manual(values = c("Above" = "green", "Below" = "red", "Overlapping" = "grey50", below_overlap = "orange")) +
+  scale_color_manual(values = c("Above" = "green", 
+                                "Below" = "red", 
+                                "Overlapping" = "grey50", 
+                                below_overlap = "orange")) +
   theme_minimal() +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
@@ -797,9 +1056,9 @@ ggplot(hear_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point(data = hear_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
-```{r}
-fit %>%
-  tidy(conf.int = TRUE) %>%
+```{r eval=FALSE}
+fit |> 
+  tidy(conf.int = TRUE) |> 
   dwplot() +
   theme_minimal() +
   geom_vline(xintercept = 0, linetype = "dashed") +
@@ -809,6 +1068,55 @@ fit %>%
   xlab("Log-odds ratio for heard (positive) about campaign")
 ```
 
-```{r eval=FALSE, echo=FALSE}
+```{r campaign_hear-lor-forest-plot, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+coef_df <- tidy(fit, conf.int = TRUE) |>
+  filter(term != "(Intercept)") # don't plot intercept
+
+row_vars <- c("Age", "Gender", "ethnicity_grp", "social_grade", "marital_status", 
+              "house_tenure", "working_status", "parent_guardian", "children_in_household")
+
+variable_pattern <- paste(row_vars, collapse = "|")
+
+# split the 'term' column
+coef_df <- coef_df |>
+  extract(
+    col = term,
+    into = c("variable", "level"),
+    regex = paste0("(", variable_pattern, ")(.*)"),
+    remove = FALSE  # Optional: Keep the original 'term' column
+  )
+
+coef_df <- coef_df |>
+  mutate(significance = case_when(
+    conf.low > 0 ~ "Positive",
+    conf.high < 0 ~ "Negative",
+    TRUE ~ "Not Significant"
+  ))
+
+ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50", linewidth = 1) +
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = conf.low, ymax = conf.high), width = 0.2) +
+  facet_grid(~variable, scales = "free_x", space = "free_x") +
+  scale_color_manual(
+    name = "Effect Direction",
+    values = c(
+      "Positive" = "#1a9641",
+      "Negative" = "#d7191c",
+      "Not Significant" = "grey30"
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    x = "Category",
+    y = "Log-odds ratio for heard (positive) about campaign"
+  )
+```
+
+
+```{r gnerate-html, eval=FALSE, echo=FALSE}
+# generate html document for saving
 render("analysis.Rmd", output_format = "html_document")
 ```
