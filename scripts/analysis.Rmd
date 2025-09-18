@@ -46,9 +46,14 @@ library(tidyr)
 
 ## Data cleaning
 
-```{r data-clean, message=FALSE, warning=FALSE}
-vaccine_survey <- read_csv("~/Ysabella/Vaccination data analysis/Vaccine Survey.csv")
+The data is formatted with possible survey response as column headings and either selected or empty. We need to combine these columns in to a single covariate column.
+We also clean and shorten text and convert to factors.
 
+```{r load-data, message=FALSE, warning=FALSE}
+vaccine_survey <- read_csv("~/Ysabella/Vaccination data analysis/Vaccine Survey.csv")
+```
+
+```{r data-clean, message=FALSE, warning=FALSE}
 data <- vaccine_survey |>
   # answers to questions
   mutate(vacc_last_yr = as.factor(`Received flu vaccine last winter`),    # NLV_Q2
@@ -108,10 +113,13 @@ data <- vaccine_survey |>
 # "Gross household income", "Gross personal income"
 ```
 
-```{r add-ethnicity, message=FALSE, warning=FALSE}
-# I think the two data sets are in the same order!
-# otherwise its tricky to match because theres no patient ID in the vaccine slice data set
+Ethnicity was not included in the main data extract as so we need to add it in separately.
 
+```{r add-ethnicity, message=FALSE, warning=FALSE}
+# think the two data sets are in the same order!
+# otherwise its tricky to match because there's no patient ID in the vaccine slice data set
+
+# load data
 data_ethnicity <- readxl::read_xlsx(here::here("../SAV for LBON (Vaccine survey) 31 4.7.2025 - LABEL.xlsx"), sheet = "single-header")
 
 data$ethnicity <- data_ethnicity$Ethnicity
@@ -139,10 +147,10 @@ data <- data |>
 save(data, file = "~/Ysabella/Vaccination data analysis/data_clean.RData")
 ```
 
-
 # Empirial analysis
 
-This is equivalent to the data slice Excel workbook.
+This is equivalent to the data slice Excel workbook provided with the data.
+We create histograms of the raw data for each outcome question.
 
 ## Vaccinated last year
 
@@ -165,6 +173,8 @@ last_yr_aggregate <- dat_last_yr |>
   ) |> 
   ungroup()
 
+# plot
+
 ggplot(last_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
   geom_text(aes(label = paste0(round(vaccination_rate * 100), "%")), vjust = -0.5) +
@@ -174,13 +184,13 @@ ggplot(last_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = 
     legend.position = "none",
     axis.text.x = element_text(angle = 45, hjust = 1)
   )
-```  
+```
 
 ## Vaccinated next year
 
 ```{r vacc_next_yr-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_next_yr <- data |>
-    select(vacc_next_yr, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+  select(vacc_next_yr, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
          'children_in_household', 'parent_guardian', 'house_tenure') |> 
   filter(vacc_next_yr != "Don't know/ unsure") %>%
   mutate(vacc_next_yr = case_when(
@@ -199,6 +209,8 @@ next_yr_aggregate <- dat_next_yr |>
   ) |> 
   ungroup()
 
+# plot
+
 ggplot(next_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
   geom_text(aes(label = paste0(round(vaccination_rate * 100), "%")), vjust = -0.5) +
@@ -209,6 +221,7 @@ ggplot(next_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = 
     axis.text.x = element_text(angle = 45, hjust = 1)
   )
 ```
+
 
 ## MMR doses
 
@@ -231,6 +244,8 @@ mmr_aggregate <- dat_mmr |>
     count = n()
   ) |> 
   ungroup()
+
+# plot
 
 ggplot(mmr_aggregate, aes(x = predictor_level, y = p_mmr_doses, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
@@ -266,6 +281,8 @@ vacc_eff_aggregate <- dat_vacc_eff |>
   ) |> 
   ungroup()
 
+# plot
+
 ggplot(vacc_eff_aggregate, aes(x = predictor_level, y = p_vacc_eff, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
   geom_text(aes(label = paste0(round(p_vacc_eff * 100), "%")), vjust = -0.5) +
@@ -299,6 +316,8 @@ concern_aggregate <- dat_concerned |>
     count = n()
   ) |> 
   ungroup()
+
+# plot
 
 ggplot(concern_aggregate, aes(x = predictor_level, y = p_concerned, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
@@ -334,6 +353,8 @@ vacc_imp_aggregate <- dat_vacc_imp |>
   ) |> 
   ungroup()
 
+# plot
+
 ggplot(vacc_imp_aggregate, aes(x = predictor_level, y = p_vacc_important, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
   geom_text(aes(label = paste0(round(p_vacc_important * 100), "%")), vjust = -0.5) +
@@ -366,6 +387,8 @@ hear_aggregate <- dat_hear |>
   ) |> 
   ungroup()
 
+# plot
+
 ggplot(hear_aggregate, aes(x = predictor_level, y = p_campaign_hear, fill = predictor_level)) +
   geom_col() +  # for pre-summarised data
   geom_text(aes(label = paste0(round(p_campaign_hear * 100), "%")), vjust = -0.5) +
@@ -377,21 +400,36 @@ ggplot(hear_aggregate, aes(x = predictor_level, y = p_campaign_hear, fill = pred
   )
 ```
 
+## Pairs comparison
+
+A pairs scatter plot gives an idea of the relationship between pairs of outcomes.
+
+```{r message=FALSE, warning=FALSE}
+data.frame(last_yr_aggregate$vaccination_rate, 
+           next_yr_aggregate$vaccination_rate, 
+           concern_aggregate$p_concerned,
+           hear_aggregate$p_campaign_hear,
+           vacc_imp_aggregate$p_vacc_important,
+           mmr_aggregate$p_mmr_doses) |> 
+  GGally::ggpairs(columnLabels = c("Last year", "Next year", "Concerned", "Campaign hear", "Vacc important", "MMR doses"),
+    lower = list(continuous = GGally::wrap("smooth", method = "lm", se = FALSE))
+  )
+```
 
 # Regression analysis
 
-Covariates are
+Next we fit separate logistic regressions for each outcome question.
+The covariates used are
 
-1. Age group
-2. Gender
-3. Social grade
-4. Ethnicity group
-5. Marital status
-6. Working status
-7. Number of children in household
-8. Parent or guardian dependency age group
-9. House tenure
-
+1.  Age group
+2.  Gender
+3.  Social grade
+4.  Ethnicity group
+5.  Marital status
+6.  Working status
+7.  Number of children in household
+8.  Parent or guardian dependency age group
+9.  House tenure
 
 ## Vaccinated last year
 
@@ -403,11 +441,12 @@ form_full <-
 fit <- glm(form_full,
            data = dat_last_yr,
            family = binomial(link = "logit"))
+```
 
+```{r vacc_last_yr_table}
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") |> 
   kable_styling(full_width = FALSE)
-
 ```
 
 ```{r vacc_last_yr-plot-effect, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
@@ -525,12 +564,13 @@ form_full <-
   "vacc_next_yr ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 fit <- glm(form_full, data = dat_next_yr)
+```
 
+```{r vacc_next_yr_table}
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 ```
-
 
 ```{r vacc_next_yr-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 # plot(allEffects(fit))
@@ -645,12 +685,13 @@ form_full <-
   "mmr_doses ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 fit <- glm(form_full, data = dat_mmr)
+```
 
+```{r mmr_doses_table}
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 ```
-
 
 ```{r mmr_doses-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 # plot(allEffects(fit))
@@ -711,7 +752,7 @@ fit %>%
   xlab("Log-odds ratio for MMR doses")
 ```
 
-```{r mmr_doses-lor-forest-plot, fig.height=10, fig.width=10, fig.path="figures/", dev="png"} 
+```{r mmr_doses-lor-forest-plot, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 coef_df <- tidy(fit, conf.int = TRUE) |>
   filter(term != "(Intercept)") # don't plot intercept
 
@@ -765,12 +806,13 @@ form_full <-
   "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 fit <- glm(form_full, data = dat_vacc_eff)
+```
 
+```{r vacc_eff_table}
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 ```
-
 
 ```{r vacc_eff-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 # plot(allEffects(fit))
@@ -885,7 +927,9 @@ form_full <-
   "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 fit <- glm(form_full, data = dat_vacc_imp)
+```
 
+```{r vacc_important_table}
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
@@ -1004,12 +1048,13 @@ form_full <-
   "campaign_hear ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 fit <- glm(form_full, data = dat_hear)
+```
 
+```{r campaign_hear_table}
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 ```
-
 
 ```{r campaign_hear-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 hear_list <- as.data.frame(allEffects(fit))
@@ -1114,7 +1159,6 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
     y = "Log-odds ratio for heard (positive) about campaign"
   )
 ```
-
 
 ```{r gnerate-html, eval=FALSE, echo=FALSE}
 # generate html document for saving
