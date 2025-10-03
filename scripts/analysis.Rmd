@@ -120,7 +120,8 @@ Ethnicity was not included in the main data extract as so we need to add it in s
 # otherwise its tricky to match because there's no patient ID in the vaccine slice data set
 
 # load data
-data_ethnicity <- readxl::read_xlsx(here::here("../SAV for LBON (Vaccine survey) 31 4.7.2025 - LABEL.xlsx"), sheet = "single-header")
+data_ethnicity <- readxl::read_xlsx(
+  here::here("../SAV for LBON (Vaccine survey) 31 4.7.2025 - LABEL.xlsx"), sheet = "single-header")
 
 data$ethnicity <- data_ethnicity$Ethnicity
 
@@ -147,10 +148,9 @@ data <- data |>
 save(data, file = "~/Ysabella/Vaccination data analysis/data_clean.RData")
 ```
 
-# Empirial analysis
+# Empirical analysis
 
-This is equivalent to the data slice Excel workbook provided with the data.
-We create histograms of the raw data for each outcome question.
+This is equivalent to the data slice Excel workbook provided with the data. We create histograms of the raw data for each outcome question.
 
 ## Vaccinated last year
 
@@ -330,7 +330,7 @@ ggplot(concern_aggregate, aes(x = predictor_level, y = p_concerned, fill = predi
   )
 ```
 
-# Vaccines important
+## Vaccines important
 
 ```{r vacc_imp-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_vacc_imp <- data |>
@@ -572,7 +572,7 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable_styling(full_width = FALSE)
 ```
 
-```{r vacc_next_yr-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+```{r vacc_next_yr-plot-effects, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 # plot(allEffects(fit))
 
 next_yr_list <- as.data.frame(allEffects(fit))
@@ -693,7 +693,7 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable_styling(full_width = FALSE)
 ```
 
-```{r mmr_doses-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+```{r mmr_doses-plot-effects, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 # plot(allEffects(fit))
 
 mmr_list <- as.data.frame(allEffects(fit))
@@ -814,7 +814,7 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable_styling(full_width = FALSE)
 ```
 
-```{r vacc_eff-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+```{r vacc_eff-plot-effects, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 # plot(allEffects(fit))
 
 vacc_eff_list <- as.data.frame(allEffects(fit))
@@ -856,7 +856,7 @@ ggplot(vacc_eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 45, hjust = 1)) +
   facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
-  ylab("Probability vaccine effective") +
+  ylab("Probability think vaccine effective") +
   # raw data aggregated values
   geom_point(data = vacc_eff_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
@@ -916,43 +916,43 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
         axis.text.x = element_text(angle = 45, hjust = 1)) +
   labs(
     x = "Category",
-    y = "Log-odds ratio for vaccine effective"
+    y = "Log-odds ratio for think vaccine effective"
   )
 ```
 
 ## Concerned about negative side effects
 
-```{r vacc_important-fits, fig.height=10}
+```{r vacc_concerned-fits, fig.height=10}
 form_full <- 
-  "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+  "concerned ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-fit <- glm(form_full, data = dat_vacc_imp)
+fit <- glm(form_full, data = dat_concerned)
 ```
 
-```{r vacc_important_table}
+```{r vacc_concerned_table}
 broom::tidy(fit, conf.int = TRUE) |> 
   kable(digits = 3, caption = "Logistic Regression Results") %>%
   kable_styling(full_width = FALSE)
 ```
 
-```{r vacc_important-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+```{r vacc_concerned-plot-effects, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 # plot(allEffects(fit))
 
-vacc_imp_list <- as.data.frame(allEffects(fit))
+vacc_concerned_list <- as.data.frame(allEffects(fit))
 
 # Convert to list of data frames with a consistent column name
-vacc_imp_df <-
-  purrr::map(names(vacc_imp_list), function(varname) {
-    df <- as.data.frame(vacc_imp_list[[varname]])
+vacc_concerned_df <-
+  purrr::map(names(vacc_concerned_list), function(varname) {
+    df <- as.data.frame(vacc_concerned_list[[varname]])
     colnames(df)[1] <- "predictor_level"
     df$predictor <- varname
     df
   }) |> 
   bind_rows()
 
-mean_predicted_prob <- mean(vacc_imp_df$fit, na.rm = TRUE)
+mean_predicted_prob <- mean(vacc_concerned_df$fit, na.rm = TRUE)
 
-vacc_imp_df <- vacc_imp_df |>
+vacc_concerned_df <- vacc_concerned_df |>
   mutate(signif = case_when(
     upper < mean_predicted_prob ~ "Below",
     fit < mean_predicted_prob ~ "below_overlap",
@@ -960,11 +960,11 @@ vacc_imp_df <- vacc_imp_df |>
     TRUE                        ~ "Overlapping"
   ))
 
-vacc_imp_aggregate <- 
-  vacc_imp_aggregate |> 
-  rename(fit = p_vacc_important)
+concern_aggregate <- 
+  concern_aggregate |> 
+  rename(fit = p_concerned)
 
-ggplot(vacc_imp_df, aes(x = predictor_level, y = fit, color = signif)) +
+ggplot(vacc_concerned_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_hline(aes(yintercept = mean_predicted_prob), linetype = "dashed", color = "blue", linewidth = 1) +
   geom_point() +
   geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
@@ -979,7 +979,7 @@ ggplot(vacc_imp_df, aes(x = predictor_level, y = fit, color = signif)) +
   facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
   ylab("Probability concerned about negative side effects") +
   # raw data aggregated values
-  geom_point(data = vacc_imp_aggregate, color = "black", pch = 1, stroke = 1.5)
+  geom_point(data = concern_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
 ```{r eval=FALSE}
@@ -994,7 +994,7 @@ fit |>
   xlab("Log-odds ratio for concerned about negative side effects")
 ```
 
-```{r vacc_important-lor-forest-plot, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+```{r vacc_concerned-lor-forest-plot, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 coef_df <- tidy(fit, conf.int = TRUE) |>
   filter(term != "(Intercept)") # don't plot intercept
 
@@ -1041,6 +1041,128 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
   )
 ```
 
+
+## Childhood vaccines are important for a child's health
+
+```{r vacc_important-fits, fig.height=10}
+form_full <- 
+  "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+
+fit <- glm(form_full, data = dat_vacc_imp)
+```
+
+```{r vacc_important_table}
+broom::tidy(fit, conf.int = TRUE) |> 
+  kable(digits = 3, caption = "Logistic Regression Results") %>%
+  kable_styling(full_width = FALSE)
+```
+
+```{r vacc_important-plot-effects, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+# plot(allEffects(fit))
+
+vacc_imp_list <- as.data.frame(allEffects(fit))
+
+# Convert to list of data frames with a consistent column name
+vacc_imp_df <-
+  purrr::map(names(vacc_imp_list), function(varname) {
+    df <- as.data.frame(vacc_imp_list[[varname]])
+    colnames(df)[1] <- "predictor_level"
+    df$predictor <- varname
+    df
+  }) |> 
+  bind_rows()
+
+mean_predicted_prob <- mean(vacc_imp_df$fit, na.rm = TRUE)
+
+vacc_imp_df <- vacc_imp_df |>
+  mutate(signif = case_when(
+    upper < mean_predicted_prob ~ "Below",
+    fit < mean_predicted_prob ~ "below_overlap",
+    lower > mean_predicted_prob ~ "Above",
+    TRUE                        ~ "Overlapping"
+  ))
+
+vacc_imp_aggregate <- 
+  vacc_imp_aggregate |> 
+  rename(fit = p_vacc_important)
+
+ggplot(vacc_imp_df, aes(x = predictor_level, y = fit, color = signif)) +
+  geom_hline(aes(yintercept = mean_predicted_prob), linetype = "dashed", color = "blue", linewidth = 1) +
+  geom_point() +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
+  # Manually set the colors (this part is still needed to color the points)
+  scale_color_manual(values = c("Above" = "green", 
+                                "Below" = "red", 
+                                "Overlapping" = "grey50", 
+                                below_overlap = "orange")) +
+  theme_minimal() +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 45, hjust = 1)) +
+  facet_grid(~ predictor, scales = "free_x", drop = TRUE) +
+  ylab("Probability think childhood vaccines are important for a child's health") +
+  # raw data aggregated values
+  geom_point(data = vacc_imp_aggregate, color = "black", pch = 1, stroke = 1.5)
+```
+
+```{r eval=FALSE}
+fit |> 
+  tidy(conf.int = TRUE) |> 
+  dwplot() +
+  theme_minimal() +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  coord_flip() +
+  theme(legend.position = "none") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  xlab("Log-odds ratio for think childhood vaccines are important for a child's health")
+```
+
+```{r vacc_important-lor-forest-plot, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+coef_df <- tidy(fit, conf.int = TRUE) |>
+  filter(term != "(Intercept)") # don't plot intercept
+
+row_vars <- c("Age", "Gender", "ethnicity_grp", "social_grade", "marital_status", 
+              "house_tenure", "working_status", "parent_guardian", "children_in_household")
+
+variable_pattern <- paste(row_vars, collapse = "|")
+
+# split the 'term' column
+coef_df <- coef_df |>
+  extract(
+    col = term,
+    into = c("variable", "level"),
+    regex = paste0("(", variable_pattern, ")(.*)"),
+    remove = FALSE  # Optional: Keep the original 'term' column
+  )
+
+coef_df <- coef_df |>
+  mutate(significance = case_when(
+    conf.low > 0 ~ "Positive",
+    conf.high < 0 ~ "Negative",
+    TRUE ~ "Not Significant"
+  ))
+
+ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50", linewidth = 1) +
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = conf.low, ymax = conf.high), width = 0.2) +
+  facet_grid(~variable, scales = "free_x", space = "free_x") +
+  scale_color_manual(
+    name = "Effect Direction",
+    values = c(
+      "Positive" = "#1a9641",
+      "Negative" = "#d7191c",
+      "Not Significant" = "grey30"
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    x = "Category",
+    y = "Log-odds ratio for think childhood vaccines are important for a child's health"
+  )
+```
+
 ## Heard (positive) about campaign
 
 ```{r campaign_hear-fits, fig.height=10}
@@ -1056,7 +1178,7 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable_styling(full_width = FALSE)
 ```
 
-```{r campaign_hear-plots, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
+```{r campaign_hear-plot-effects, fig.height=10, fig.width=10, fig.path="figures/", dev="png"}
 hear_list <- as.data.frame(allEffects(fit))
 
 # Convert to list of data frames with a consistent column name
