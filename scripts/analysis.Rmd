@@ -810,5 +810,5 @@ fit %>%
 ```
 
 ```{r eval=FALSE, echo=FALSE}
-render("analysis.Rmd", output_format = "html_document")
+rmarkdown::render(here::here("scripts/analysis.Rmd"), output_format = "html_document")
 ```
