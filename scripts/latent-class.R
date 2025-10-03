@@ -33,7 +33,7 @@ model0_5 <- poLCA(form0, data = data0, nclass = 5, maxiter = 10000, graphs = TRU
 model0_6 <- poLCA(form0, data = data0, nclass = 6, maxiter = 10000, graphs = TRUE, nrep = 10)
 model0_7 <- poLCA(form0, data = data0, nclass = 7, maxiter = 10000, graphs = TRUE, nrep = 10)
 
-# how many classes?
+# decide how many classes?
 
 model_fit <- data.frame(
   Classes = c(1, 2, 3, 4, 5, 6),
@@ -44,6 +44,7 @@ model_fit <- data.frame(
     names_to = "Criterion",
     values_to = "Value")
 
+# line plot of AIC, BIC for different number of latent classes
 gg <-
   ggplot(model_fit, aes(x = Classes, y = Value, color = Criterion, group = Criterion)) +
   geom_line(linewidth = 1) +
@@ -100,7 +101,25 @@ strongly_in_class3_indices <- which(data0$posterior[, 3] > threshold)
 exemplar_3 <- data0[strongly_in_class3_indices, ]
 exemplar_3
 
-# alternatively
+## most frequent assuming independent columns
+
+# marginal proportions
+apply(exemplar_1, 2, \(x) prop.table(table(x)))
+apply(exemplar_2, 2, \(x) prop.table(table(x)))
+apply(exemplar_3, 2, \(x) prop.table(table(x)))
+
+get_mode <- function(x) {
+  x <- x[!is.na(x)]
+  names(which.max(table(x)))
+}
+
+# single best
+sapply(exemplar_1, get_mode)
+sapply(exemplar_2, get_mode)
+sapply(exemplar_3, get_mode)
+
+
+## alternatively
 # single most frequent profile without probabilities
 data_by_class <- split(x = data0, f = data0$predclass)
 
