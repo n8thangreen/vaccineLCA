@@ -400,6 +400,12 @@ ggplot(hear_aggregate, aes(x = predictor_level, y = p_campaign_hear, fill = pred
   )
 ```
 
+```{r save-sep-outcome-data, message=FALSE, warning=FALSE}
+save(dat_last_yr, dat_next_yr, dat_mmr, dat_vacc_eff, dat_concerned, dat_vacc_imp, dat_hear,
+     file = here::here("data/separate_outcome_data.RData"))
+```
+
+
 ## Pairs comparison
 
 A pairs scatter plot gives an idea of the relationship between pairs of outcomes.

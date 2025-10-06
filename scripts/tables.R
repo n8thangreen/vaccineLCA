@@ -36,7 +36,7 @@ list_of_tables <- lapply(column_vars, function(col) {
 })
 
 # overall summary table
-tbl_overall <- data_complete %>%
+tbl_overall <- data_complete |>
   tbl_summary(include = all_of(row_vars))
 
 # Merge all the tables together into one
@@ -45,19 +45,20 @@ final_table <- tbl_merge(
   tab_spanner = c(column_vars, "Overall")
 )
 
-latex_code <- as_gt(final_table) %>%
+latex_code <- as_gt(final_table) |>
   gt::as_latex()
 
 writeLines(as.character(latex_code), "tables/summary_table.tex")
 
 for (i in 1:length(list_of_tables)) {
-  latex_code <- as_gt(list_of_tables[[i]]) %>%
+  latex_code <- as_gt(list_of_tables[[i]]) |>
     gt::as_latex()
 
-  writeLines(as.character(latex_code), glue::glue("tables/summary_table_{column_vars[i]}.tex"))
+  writeLines(as.character(latex_code),
+             glue::glue("tables/summary_table_{column_vars[i]}.tex"))
 }
 
-latex_code <- as_gt(tbl_overall) %>%
+latex_code <- as_gt(tbl_overall) |>
   gt::as_latex()
 
 writeLines(as.character(latex_code), "tables/summary_table_overall.tex")
@@ -71,6 +72,292 @@ writeLines(as.character(latex_code), "tables/summary_table_overall.tex")
 #   latex_code <- as_kable(list_of_tables[[i]], format = "latex")
 #   writeLines(latex_code, glue::glue("tables/summary_table_{column_vars[i]}.tex"))
 # }
+
+
+#######################
+# separate regressions
+#######################
+
+# data frames for each outcome questions response
+load(here::here("data/separate_outcome_data.RData"))
+
+## vaccination last year
+
+form_full <-
+  "vacc_last_yr ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+
+dat_last_yr$social_grade <- as.factor(dat_last_yr$social_grade)
+dat_last_yr$marital_status <- as.factor(dat_last_yr$marital_status)
+
+fit <- glm(form_full,
+           data = dat_last_yr,
+           family = binomial(link = "logit"))
+
+# BUILD LABELS
+list_of_labels <- list(
+  Age ~ paste0("Age (ref: ", levels(dat_last_yr$Age)[1], ")"),
+  Gender ~ paste0("Gender (ref: ", levels(dat_last_yr$Gender)[1], ")"),
+  social_grade ~ paste0("Social Grade (ref: ", levels(dat_last_yr$social_grade)[1], ")"),
+  ethnicity_grp ~ paste0("Ethnicity (ref: ", levels(dat_last_yr$ethnicity_grp)[1], ")"),
+  marital_status ~ paste0("Marital Status (ref: ", levels(dat_last_yr$marital_status)[1], ")"),
+  house_tenure ~ paste0("Housing Tenure (ref: ", levels(dat_last_yr$house_tenure)[1], ")"),
+  working_status ~ paste0("Working Status (ref: ", levels(dat_last_yr$working_status)[1], ")"),
+  parent_guardian ~ paste0("Parent/Guardian of Child Aged (ref: ", levels(dat_last_yr$parent_guardian)[1], ")"),
+  children_in_household ~ paste0("Children in Household (ref: ", levels(dat_last_yr$children_in_household)[1], ")")
+)
+
+final_table <- tbl_regression(
+  fit,
+  exponentiate = TRUE,
+  label = list_of_labels
+) |>
+  # filter out reference rows
+  modify_table_body(~.x %>% dplyr::filter(reference_row == FALSE | header_row == TRUE))
+
+final_table
+
+latex_code <- as_gt(final_table) %>%
+  gt::as_latex()
+
+writeLines(as.character(latex_code), "tables/regn_table_vacc_last_yr.tex")
+
+## vaccination next year
+
+form_full <-
+  "vacc_next_yr ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+
+dat_next_yr$social_grade <- as.factor(dat_next_yr$social_grade)
+dat_next_yr$marital_status <- as.factor(dat_next_yr$marital_status)
+
+fit <- glm(form_full,
+           data = dat_next_yr,
+           family = binomial(link = "logit"))
+
+list_of_labels <- list(
+  Age ~ paste0("Age (ref: ", levels(dat_next_yr$Age)[1], ")"),
+  Gender ~ paste0("Gender (ref: ", levels(dat_next_yr$Gender)[1], ")"),
+  social_grade ~ paste0("Social Grade (ref: ", levels(dat_next_yr$social_grade)[1], ")"),
+  ethnicity_grp ~ paste0("Ethnicity (ref: ", levels(dat_next_yr$ethnicity_grp)[1], ")"),
+  marital_status ~ paste0("Marital Status (ref: ", levels(dat_next_yr$marital_status)[1], ")"),
+  house_tenure ~ paste0("Housing Tenure (ref: ", levels(dat_next_yr$house_tenure)[1], ")"),
+  working_status ~ paste0("Working Status (ref: ", levels(dat_next_yr$working_status)[1], ")"),
+  parent_guardian ~ paste0("Parent/Guardian of Child Aged (ref: ", levels(dat_next_yr$parent_guardian)[1], ")"),
+  children_in_household ~ paste0("Children in Household (ref: ", levels(dat_next_yr$children_in_household)[1], ")")
+)
+
+final_table <- tbl_regression(
+  fit,
+  exponentiate = TRUE,
+  label = list_of_labels
+) |>
+  # filter out reference rows
+  modify_table_body(~.x %>% dplyr::filter(reference_row == FALSE | header_row == TRUE))
+
+final_table
+
+latex_code <- as_gt(final_table) %>%
+  gt::as_latex()
+
+writeLines(as.character(latex_code), "tables/regn_table_vacc_next_yr.tex")
+
+## mmr_doses
+
+form_full <-
+  "mmr_doses ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+
+dat_mmr$social_grade <- as.factor(dat_mmr$social_grade)
+dat_mmr$marital_status <- as.factor(dat_mmr$marital_status)
+
+fit <- glm(form_full,
+           data = dat_mmr,
+           family = binomial(link = "logit"))
+
+list_of_labels <- list(
+  Age ~ paste0("Age (ref: ", levels(dat_mmr$Age)[1], ")"),
+  Gender ~ paste0("Gender (ref: ", levels(dat_mmr$Gender)[1], ")"),
+  social_grade ~ paste0("Social Grade (ref: ", levels(dat_mmr$social_grade)[1], ")"),
+  ethnicity_grp ~ paste0("Ethnicity (ref: ", levels(dat_mmr$ethnicity_grp)[1], ")"),
+  marital_status ~ paste0("Marital Status (ref: ", levels(dat_mmr$marital_status)[1], ")"),
+  house_tenure ~ paste0("Housing Tenure (ref: ", levels(dat_mmr$house_tenure)[1], ")"),
+  working_status ~ paste0("Working Status (ref: ", levels(dat_mmr$working_status)[1], ")"),
+  parent_guardian ~ paste0("Parent/Guardian of Child Aged (ref: ", levels(dat_mmr$parent_guardian)[1], ")"),
+  children_in_household ~ paste0("Children in Household (ref: ", levels(dat_mmr$children_in_household)[1], ")")
+)
+
+final_table <- tbl_regression(
+  fit,
+  exponentiate = TRUE,
+  label = list_of_labels
+) |>
+  # filter out reference rows
+  modify_table_body(~.x %>% dplyr::filter(reference_row == FALSE | header_row == TRUE))
+
+final_table
+
+latex_code <- as_gt(final_table) %>%
+  gt::as_latex()
+
+writeLines(as.character(latex_code), "tables/regn_table_mmr_doses.tex")
+
+## vacc_eff
+
+form_full <-
+  "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+
+dat_vacc_eff$social_grade <- as.factor(dat_vacc_eff$social_grade)
+dat_vacc_eff$marital_status <- as.factor(dat_vacc_eff$marital_status)
+
+fit <- glm(form_full,
+           data = dat_vacc_eff,
+           family = binomial(link = "logit"))
+
+list_of_labels <- list(
+  Age ~ paste0("Age (ref: ", levels(dat_vacc_eff$Age)[1], ")"),
+  Gender ~ paste0("Gender (ref: ", levels(dat_vacc_eff$Gender)[1], ")"),
+  social_grade ~ paste0("Social Grade (ref: ", levels(dat_vacc_eff$social_grade)[1], ")"),
+  ethnicity_grp ~ paste0("Ethnicity (ref: ", levels(dat_vacc_eff$ethnicity_grp)[1], ")"),
+  marital_status ~ paste0("Marital Status (ref: ", levels(dat_vacc_eff$marital_status)[1], ")"),
+  house_tenure ~ paste0("Housing Tenure (ref: ", levels(dat_vacc_eff$house_tenure)[1], ")"),
+  working_status ~ paste0("Working Status (ref: ", levels(dat_vacc_eff$working_status)[1], ")"),
+  parent_guardian ~ paste0("Parent/Guardian of Child Aged (ref: ", levels(dat_vacc_eff$parent_guardian)[1], ")"),
+  children_in_household ~ paste0("Children in Household (ref: ", levels(dat_vacc_eff$children_in_household)[1], ")")
+)
+
+final_table <- tbl_regression(
+  fit,
+  exponentiate = TRUE,
+  label = list_of_labels
+) |>
+  # filter out reference rows
+  modify_table_body(~.x %>% dplyr::filter(reference_row == FALSE | header_row == TRUE))
+
+final_table
+
+latex_code <- as_gt(final_table) %>%
+  gt::as_latex()
+
+writeLines(as.character(latex_code), "tables/regn_table_vacc_eff.tex")
+
+## vaccination concerned
+
+form_full <-
+  "concerned ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+
+dat_concerned$social_grade <- as.factor(dat_concerned$social_grade)
+dat_concerned$marital_status <- as.factor(dat_concerned$marital_status)
+
+fit <- glm(form_full,
+           data = dat_concerned,
+           family = binomial(link = "logit"))
+
+list_of_labels <- list(
+  Age ~ paste0("Age (ref: ", levels(dat_concerned$Age)[1], ")"),
+  Gender ~ paste0("Gender (ref: ", levels(dat_concerned$Gender)[1], ")"),
+  social_grade ~ paste0("Social Grade (ref: ", levels(dat_concerned$social_grade)[1], ")"),
+  ethnicity_grp ~ paste0("Ethnicity (ref: ", levels(dat_concerned$ethnicity_grp)[1], ")"),
+  marital_status ~ paste0("Marital Status (ref: ", levels(dat_concerned$marital_status)[1], ")"),
+  house_tenure ~ paste0("Housing Tenure (ref: ", levels(dat_concerned$house_tenure)[1], ")"),
+  working_status ~ paste0("Working Status (ref: ", levels(dat_concerned$working_status)[1], ")"),
+  parent_guardian ~ paste0("Parent/Guardian of Child Aged (ref: ", levels(dat_concerned$parent_guardian)[1], ")"),
+  children_in_household ~ paste0("Children in Household (ref: ", levels(dat_concerned$children_in_household)[1], ")")
+)
+
+final_table <- tbl_regression(
+  fit,
+  exponentiate = TRUE,
+  label = list_of_labels
+) |>
+  # filter out reference rows
+  modify_table_body(~.x %>% dplyr::filter(reference_row == FALSE | header_row == TRUE))
+
+final_table
+
+latex_code <- as_gt(final_table) %>%
+  gt::as_latex()
+
+writeLines(as.character(latex_code), "tables/regn_table_vacc_concerned.tex")
+
+## vaccination last year
+
+form_full <-
+  "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+
+dat_vacc_imp$social_grade <- as.factor(dat_vacc_imp$social_grade)
+dat_vacc_imp$marital_status <- as.factor(dat_vacc_imp$marital_status)
+
+fit <- glm(form_full,
+           data = dat_vacc_imp,
+           family = binomial(link = "logit"))
+
+list_of_labels <- list(
+  Age ~ paste0("Age (ref: ", levels(dat_vacc_imp$Age)[1], ")"),
+  Gender ~ paste0("Gender (ref: ", levels(dat_vacc_imp$Gender)[1], ")"),
+  social_grade ~ paste0("Social Grade (ref: ", levels(dat_vacc_imp$social_grade)[1], ")"),
+  ethnicity_grp ~ paste0("Ethnicity (ref: ", levels(dat_vacc_imp$ethnicity_grp)[1], ")"),
+  marital_status ~ paste0("Marital Status (ref: ", levels(dat_vacc_imp$marital_status)[1], ")"),
+  house_tenure ~ paste0("Housing Tenure (ref: ", levels(dat_vacc_imp$house_tenure)[1], ")"),
+  working_status ~ paste0("Working Status (ref: ", levels(dat_vacc_imp$working_status)[1], ")"),
+  parent_guardian ~ paste0("Parent/Guardian of Child Aged (ref: ", levels(dat_vacc_imp$parent_guardian)[1], ")"),
+  children_in_household ~ paste0("Children in Household (ref: ", levels(dat_vacc_imp$children_in_household)[1], ")")
+)
+
+final_table <- tbl_regression(
+  fit,
+  exponentiate = TRUE,
+  label = list_of_labels
+) |>
+  # filter out reference rows
+  modify_table_body(~.x %>% dplyr::filter(reference_row == FALSE | header_row == TRUE))
+
+final_table
+
+latex_code <- as_gt(final_table) %>%
+  gt::as_latex()
+
+writeLines(as.character(latex_code), "tables/regn_table_vacc_important.tex")
+
+## campaign_hear
+
+form_full <-
+  "campaign_hear ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+
+dat_hear$social_grade <- as.factor(dat_hear$social_grade)
+dat_hear$marital_status <- as.factor(dat_hear$marital_status)
+
+fit <- glm(form_full,
+           data = dat_hear,
+           family = binomial(link = "logit"))
+
+list_of_labels <- list(
+  Age ~ paste0("Age (ref: ", levels(dat_hear$Age)[1], ")"),
+  Gender ~ paste0("Gender (ref: ", levels(dat_hear$Gender)[1], ")"),
+  social_grade ~ paste0("Social Grade (ref: ", levels(dat_hear$social_grade)[1], ")"),
+  ethnicity_grp ~ paste0("Ethnicity (ref: ", levels(dat_hear$ethnicity_grp)[1], ")"),
+  marital_status ~ paste0("Marital Status (ref: ", levels(dat_hear$marital_status)[1], ")"),
+  house_tenure ~ paste0("Housing Tenure (ref: ", levels(dat_hear$house_tenure)[1], ")"),
+  working_status ~ paste0("Working Status (ref: ", levels(dat_hear$working_status)[1], ")"),
+  parent_guardian ~ paste0("Parent/Guardian of Child Aged (ref: ", levels(dat_hear$parent_guardian)[1], ")"),
+  children_in_household ~ paste0("Children in Household (ref: ", levels(dat_hear$children_in_household)[1], ")")
+)
+
+final_table <- tbl_regression(
+  fit,
+  exponentiate = TRUE,
+  label = list_of_labels
+) |>
+  # filter out reference rows
+  modify_table_body(~.x %>% dplyr::filter(reference_row == FALSE | header_row == TRUE))
+
+final_table
+
+latex_code <- as_gt(final_table) %>%
+  gt::as_latex()
+
+writeLines(as.character(latex_code), "tables/regn_table_campaign_hear.tex")
+
+##############
+# LCA results
+##############
 
 #########################
 # demographics - by classes
