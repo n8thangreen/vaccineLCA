@@ -569,7 +569,8 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 form_full <-
   "vacc_next_yr ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-fit <- glm(form_full, data = dat_next_yr)
+fit <- glm(form_full, data = dat_next_yr,
+           family = binomial(link = "logit"))
 ```
 
 ```{r vacc_next_yr_table}
@@ -690,7 +691,11 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 form_full <- 
   "mmr_doses ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-fit <- glm(form_full, data = dat_mmr)
+fit <- 
+  dat_mmr |> 
+  dplyr::filter(ethnicity_grp != "Other") |> 
+  glm(form_full, data = _,
+           family = binomial(link = "logit"))
 ```
 
 ```{r mmr_doses_table}
@@ -809,9 +814,13 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 
 ```{r vacc_eff-fits, fig.height=10}
 form_full <- 
-  "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+  # removed "house_tenure"
+  "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household"
 
-fit <- glm(form_full, data = dat_vacc_eff)
+fit <- 
+  dat_vacc_eff |> 
+  dplyr::filter(ethnicity_grp != "Prefer not to say") |> 
+  glm(form_full, data = _, family = binomial(link = "logit"))
 ```
 
 ```{r vacc_eff_table}
@@ -932,7 +941,8 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 form_full <- 
   "concerned ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-fit <- glm(form_full, data = dat_concerned)
+fit <- glm(form_full, data = dat_concerned, 
+           family = binomial(link = "logit"))
 ```
 
 ```{r vacc_concerned_table}
@@ -1052,9 +1062,11 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 
 ```{r vacc_important-fits, fig.height=10}
 form_full <- 
-  "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+  "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household"
+  # "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-fit <- glm(form_full, data = dat_vacc_imp)
+fit <- glm(form_full, data = dat_vacc_imp,
+           family = binomial(link = "logit"))
 ```
 
 ```{r vacc_important_table}
@@ -1175,7 +1187,8 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 form_full <- 
   "campaign_hear ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-fit <- glm(form_full, data = dat_hear)
+fit <- glm(form_full, data = dat_hear, 
+           family = binomial(link = "logit"))
 ```
 
 ```{r campaign_hear_table}

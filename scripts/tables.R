@@ -116,7 +116,7 @@ final_table <- tbl_regression(
 
 final_table
 
-latex_code <- as_gt(final_table) %>%
+latex_code <- as_gt(final_table) |>
   gt::as_latex()
 
 writeLines(as.character(latex_code), "tables/regn_table_vacc_last_yr.tex")
@@ -165,12 +165,15 @@ writeLines(as.character(latex_code), "tables/regn_table_vacc_next_yr.tex")
 form_full <-
   "mmr_doses ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-dat_mmr$social_grade <- as.factor(dat_mmr$social_grade)
-dat_mmr$marital_status <- as.factor(dat_mmr$marital_status)
+dat_mmr <- dat_mmr |>
+  mutate(social_grade = as.factor(social_grade),
+         marital_status = as.factor(marital_status))
 
-fit <- glm(form_full,
-           data = dat_mmr,
-           family = binomial(link = "logit"))
+fit <-
+  dat_mmr |>
+  dplyr::filter(ethnicity_grp != "Other") |>
+  glm(form_full, data = _,
+      family = binomial(link = "logit"))
 
 list_of_labels <- list(
   Age ~ paste0("Age (ref: ", levels(dat_mmr$Age)[1], ")"),
@@ -199,17 +202,20 @@ latex_code <- as_gt(final_table) %>%
 
 writeLines(as.character(latex_code), "tables/regn_table_mmr_doses.tex")
 
-## vacc_eff
+## vaccines effective
 
 form_full <-
-  "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+  # removed "house_tenure"
+  "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household"
 
-dat_vacc_eff$social_grade <- as.factor(dat_vacc_eff$social_grade)
-dat_vacc_eff$marital_status <- as.factor(dat_vacc_eff$marital_status)
+dat_vacc_eff <- dat_vacc_eff |>
+  mutate(social_grade = as.factor(social_grade),
+         marital_status = as.factor(marital_status))
 
-fit <- glm(form_full,
-           data = dat_vacc_eff,
-           family = binomial(link = "logit"))
+fit <-
+  dat_vacc_eff |>
+  dplyr::filter(ethnicity_grp != "Prefer not to say") |>
+  glm(form_full, data = _, family = binomial(link = "logit"))
 
 list_of_labels <- list(
   Age ~ paste0("Age (ref: ", levels(dat_vacc_eff$Age)[1], ")"),
@@ -217,7 +223,7 @@ list_of_labels <- list(
   social_grade ~ paste0("Social Grade (ref: ", levels(dat_vacc_eff$social_grade)[1], ")"),
   ethnicity_grp ~ paste0("Ethnicity (ref: ", levels(dat_vacc_eff$ethnicity_grp)[1], ")"),
   marital_status ~ paste0("Marital Status (ref: ", levels(dat_vacc_eff$marital_status)[1], ")"),
-  house_tenure ~ paste0("Housing Tenure (ref: ", levels(dat_vacc_eff$house_tenure)[1], ")"),
+  # house_tenure ~ paste0("Housing Tenure (ref: ", levels(dat_vacc_eff$house_tenure)[1], ")"),
   working_status ~ paste0("Working Status (ref: ", levels(dat_vacc_eff$working_status)[1], ")"),
   parent_guardian ~ paste0("Parent/Guardian of Child Aged (ref: ", levels(dat_vacc_eff$parent_guardian)[1], ")"),
   children_in_household ~ paste0("Children in Household (ref: ", levels(dat_vacc_eff$children_in_household)[1], ")")
@@ -277,7 +283,7 @@ latex_code <- as_gt(final_table) %>%
 
 writeLines(as.character(latex_code), "tables/regn_table_vacc_concerned.tex")
 
-## vaccination last year
+## vaccination important
 
 form_full <-
   "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
@@ -316,7 +322,7 @@ latex_code <- as_gt(final_table) %>%
 
 writeLines(as.character(latex_code), "tables/regn_table_vacc_important.tex")
 
-## campaign_hear
+## campaign hear
 
 form_full <-
   "campaign_hear ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
