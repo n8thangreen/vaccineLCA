@@ -11,6 +11,7 @@ library(ggplot2)
 library(effects)
 library(tidyr)
 library(poLCAExtra)
+library(purrr)
 
 
 load("~/Ysabella/Vaccination data analysis/data_clean.RData")
@@ -22,16 +23,16 @@ form0 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ 1
 data_complete <- na.omit(data[, c("vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned",
                                   "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status", "house_tenure",
                                   "working_status", "parent_guardian", "children_in_household")])
-data0 <- data_complete
+data_null <- data_complete
 
 # fit different number of classes
-model0_1 <- poLCA(form0, data = data0, nclass = 1, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_2 <- poLCA(form0, data = data0, nclass = 2, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_3 <- poLCA(form0, data = data0, nclass = 3, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_4 <- poLCA(form0, data = data0, nclass = 4, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_5 <- poLCA(form0, data = data0, nclass = 5, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_6 <- poLCA(form0, data = data0, nclass = 6, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_7 <- poLCA(form0, data = data0, nclass = 7, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_1 <- poLCA(form0, data = data_null, nclass = 1, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_2 <- poLCA(form0, data = data_null, nclass = 2, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_3 <- poLCA(form0, data = data_null, nclass = 3, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_4 <- poLCA(form0, data = data_null, nclass = 4, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_5 <- poLCA(form0, data = data_null, nclass = 5, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_6 <- poLCA(form0, data = data_null, nclass = 6, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_7 <- poLCA(form0, data = data_null, nclass = 7, maxiter = 10000, graphs = TRUE, nrep = 10)
 
 # decide how many classes?
 
@@ -74,10 +75,10 @@ poLCA.lrt(model0_7, model0_6)
 model0_3$probs
 
 # assign people to classes
-data0$posterior <- model0_3$posterior
-data0$predclass <- model0_3$predclass
+data_null$posterior <- model0_3$posterior
+data_null$predclass <- model0_3$predclass
 
-save(data0, file = "output_data/lca_no_covariates.RData")
+save(data_null, file = "output_data/lca_no_covariates.RData")
 
 #################################################
 # understand what type of person in each class
@@ -89,16 +90,16 @@ save(data0, file = "output_data/lca_no_covariates.RData")
 
 threshold <- 0.9999
 
-strongly_in_class1_indices <- which(data0$posterior[, 1] > threshold)
-exemplar_1 <- data0[strongly_in_class1_indices, ]
+strongly_in_class1_indices <- which(data_null$posterior[, 1] > threshold)
+exemplar_1 <- data_null[strongly_in_class1_indices, ]
 exemplar_1
 
-strongly_in_class2_indices <- which(data0$posterior[, 2] > threshold)
-exemplar_2 <- data0[strongly_in_class2_indices, ]
+strongly_in_class2_indices <- which(data_null$posterior[, 2] > threshold)
+exemplar_2 <- data_null[strongly_in_class2_indices, ]
 exemplar_2
 
-strongly_in_class3_indices <- which(data0$posterior[, 3] > threshold)
-exemplar_3 <- data0[strongly_in_class3_indices, ]
+strongly_in_class3_indices <- which(data_null$posterior[, 3] > threshold)
+exemplar_3 <- data_null[strongly_in_class3_indices, ]
 exemplar_3
 
 ## most frequent assuming independent columns
@@ -121,7 +122,7 @@ sapply(exemplar_3, get_mode)
 
 ## alternatively
 # single most frequent profile without probabilities
-data_by_class <- split(x = data0, f = data0$predclass)
+data_by_class <- split(x = data_null, f = data_null$predclass)
 
 # size of each class
 lapply(data_by_class, nrow)
@@ -149,7 +150,7 @@ most_frequent_row
 # include covariates
 #####################
 
-data_cov <- data0
+data_cov <- data_null
 
 #####################################
 # three-step approach
@@ -243,8 +244,6 @@ save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
 
 
 ## marginal effect forest plot
-
-library(purrr)
 
 eff_list <- allEffects(mod = res_2step)
 
