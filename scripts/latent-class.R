@@ -20,6 +20,13 @@ load("~/Ysabella/Vaccination data analysis/data_clean.RData")
 # no covariates
 form0 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ 1
 
+data0 <- data[, c("vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned",
+                  "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status", "house_tenure",
+                  "working_status", "parent_guardian", "children_in_household")]
+# NAs
+sapply(data0, FUN = \(x) table(is.na(x)))
+
+
 data_complete <- na.omit(data[, c("vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned",
                                   "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status", "house_tenure",
                                   "working_status", "parent_guardian", "children_in_household")])

@@ -56,13 +56,16 @@ vaccine_survey <- read_csv("~/Ysabella/Vaccination data analysis/Vaccine Survey.
 ```{r data-clean, message=FALSE, warning=FALSE}
 data <- vaccine_survey |>
   # answers to questions
-  mutate(vacc_last_yr = as.factor(`Received flu vaccine last winter`),    # NLV_Q2
-         vacc_next_yr = as.factor(`Flu vaccine likelihood in next year`), # NLV_Q3
-         mmr_doses = as.factor(`Oldest child received MMR doses`),        # NLV_Q5
-         vacc_eff = as.factor(`Vaccines are effective`),                  # NLV_Q6_1
-         concerned = as.factor(`I am concerned about serious adverse effects (i.e. negative side effects or unwanted results) of vaccines`), # NLV_Q6_2
-         vacc_important = factor(`Childhood vaccines are important for a child's health`),  # NNLV_Q6_3
-         negative_hear = `Not applicable - I've only heard negative comments about one or more of these campaigns`) |>  # NLV_Q8a
+  mutate(
+    `Oldest child received MMR doses` = ifelse(is.na(`Oldest child received MMR doses`), "Not parent", `Oldest child received MMR doses`),
+    #
+    vacc_last_yr = as.factor(`Received flu vaccine last winter`),    # NLV_Q2
+    vacc_next_yr = as.factor(`Flu vaccine likelihood in next year`), # NLV_Q3
+    mmr_doses = as.factor(`Oldest child received MMR doses`),        # NLV_Q5
+    vacc_eff = as.factor(`Vaccines are effective`),                  # NLV_Q6_1
+    concerned = as.factor(`I am concerned about serious adverse effects (i.e. negative side effects or unwanted results) of vaccines`), # NLV_Q6_2
+    vacc_important = factor(`Childhood vaccines are important for a child's health`),  # NNLV_Q6_3
+    negative_hear = `Not applicable - I've only heard negative comments about one or more of these campaigns`) |>  # NLV_Q8a
   
   # combine working status to single column
   mutate(across(c("Working full time", "Working part time", "Full time student", "Retired", "Unemployed", "Not working/ Other"),
@@ -106,11 +109,14 @@ data <- vaccine_survey |>
   # ABC1: more affluent or middle-class groups (Grades A, B, and C1)
   # C2DE: less affluent or working-class groups (Grades C2, D, and E)
   mutate(social_grade = ifelse(`Social Grade` == "ABC1", "high", "low")) |> 
-  mutate(marital_status = `Marital Status`)   ##TODO: 41 NA?
+  mutate(marital_status = `Marital Status`,
+         marital_status = ifelse(is.na(marital_status), "blank", marital_status),
+         marital_status = factor(marital_status, levels =
+           c("Living as married", "Married/ Civil Partnership", "Never Married", "Separated/ Divorced", "Widowed", "blank")))   ##TODO: why are there 41 NAs?
 
-# other demographic variables are:
-# "Facebook", "X", "LinkedIn", "Pinterest", "Instagram", "Snapchat", "TikTok", "Facebook Messenger", "WhatsApp", "Skype"
-# "Gross household income", "Gross personal income"
+# other demographic variables:
+#   "Facebook", "X", "LinkedIn", "Pinterest", "Instagram", "Snapchat", "TikTok", "Facebook Messenger", "WhatsApp", "Skype"
+#   "Gross household income", "Gross personal income"
 ```
 
 Ethnicity was not included in the main data extract as so we need to add it in separately.
@@ -229,8 +235,8 @@ ggplot(next_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = 
 dat_mmr <- data |>
   select(mmr_doses, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
          'children_in_household', 'parent_guardian', 'house_tenure') |> 
-  filter(!mmr_doses %in% c("Don't know/ unsure",
-                           "Not applicable - My oldest child is still not old enough to get the MMR vaccine")) |>
+  filter(mmr_doses %in% 
+           c("Yes, I have", "No, I haven't")) |>
   mutate(mmr_doses = fct_drop(mmr_doses),
          mmr_doses = as.numeric(mmr_doses) - 1)
 
@@ -411,15 +417,21 @@ save(dat_last_yr, dat_next_yr, dat_mmr, dat_vacc_eff, dat_concerned, dat_vacc_im
 A pairs scatter plot gives an idea of the relationship between pairs of outcomes.
 
 ```{r message=FALSE, warning=FALSE}
+mmr_aggregate_dummy <- 
+  rbind.data.frame(mmr_aggregate,
+      list("parent_guardian", "Not parent/ guardian", 0, 0))
+
 data.frame(last_yr_aggregate$vaccination_rate, 
            next_yr_aggregate$vaccination_rate, 
            concern_aggregate$p_concerned,
            hear_aggregate$p_campaign_hear,
            vacc_imp_aggregate$p_vacc_important,
-           mmr_aggregate$p_mmr_doses) |> 
+           mmr_aggregate_dummy$p_mmr_doses) |> 
   GGally::ggpairs(columnLabels = c("Last year", "Next year", "Concerned", "Campaign hear", "Vacc important", "MMR doses"),
     lower = list(continuous = GGally::wrap("smooth", method = "lm", se = FALSE))
   )
+
+ggsave(filename = "figures/pair-scatterplot.png")
 ```
 
 # Regression analysis
@@ -688,12 +700,13 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 ## MMR doses
 
 ```{r mmr_doses-fits, fig.height=10}
-form_full <- 
+form_full <-
   "mmr_doses ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 fit <- 
   dat_mmr |> 
-  dplyr::filter(ethnicity_grp != "Other") |> 
+  dplyr::filter(ethnicity_grp != "Other",              # separation
+                marital_status != "blank") |> 
   glm(form_full, data = _,
            family = binomial(link = "logit"))
 ```
