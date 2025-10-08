@@ -151,8 +151,9 @@ most_frequent_row
 
 data_cov <- data0
 
-###################
-# three-step approach to predict class membership
+#####################################
+# three-step approach
+# to predict class membership
 # point estimate with no uncertainty
 
 data_cov$predclass <- factor(data_cov$predclass)
@@ -185,7 +186,8 @@ data_recoded <- data_cov |>
     ),
 
     parent_guardian = case_when(
-      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "Parent/Guardian of Child",
+      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
+      # parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "over 18",
       TRUE ~ as.character(parent_guardian)
     )
   )
@@ -193,11 +195,11 @@ data_recoded <- data_cov |>
 # res_2step <- multinom(form_2step, data = data_cov)
 res_2step <- multinom(form_2step, data = data_recoded)
 
-summary(res_2step)
+summary(res_2step)  # coefficients
 
 # latex table
 gtsummary::tbl_regression(res_2step, exponentiate = TRUE) |>
-  gtsummary::as_gt() %>%
+  gtsummary::as_gt() |>
   gt::as_latex()
 
 # effect plots (averaged over non-focal covariates)
@@ -206,7 +208,7 @@ plot(Effect(focal.predictors = "Gender", mod = res_2step))
 plot(Effect(focal.predictors = "Age", mod = res_2step))
 plot(Effect(focal.predictors = "ethnicity_grp", mod = res_2step))
 
-plot(allEffects(mod = res_2step))
+plot(allEffects(mod = res_2step), main = "")
 
 # predicted probabilities across age, social grades
 preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "social_grade"))
@@ -328,10 +330,10 @@ ggsave(plot = gg_eff_grid, path = "figures", filename = "pred_effect_grid_plot.p
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
 
-###################
+#######################################################
 ## include covariates _directly_ in latent class model
 
-data_full <- data_complete
+data_direct_sub <- data_complete
 
 # form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade + ethnicity_grp
 form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
@@ -339,23 +341,23 @@ form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
   # Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household
   Age + Gender + social_grade + marital_status + parent_guardian + children_in_household
 
-model1_3 <- poLCA(form1, data = data_full, nclass = 3, maxiter = 10000, graphs = TRUE)
-summary(model1_3)
+model_direct_sub <- poLCA(form1, data = data_direct_sub, nclass = 3, maxiter = 10000, graphs = TRUE)
+summary(model_direct_sub)
 
-data_full$predclass <- model1_3$predclass
-data_full$posterior <- model1_3$posterior
+data_direct_sub$predclass <- model_direct_sub$predclass
+data_direct_sub$posterior <- model_direct_sub$posterior
 
 # regression coefficients
-model1_3$coeff
+model_direct_sub$coeff
 
-save(data_full, file = "output_data/lca_with_covariates.RData")
+save(data_direct_sub, model_direct_sub, file = "output_data/lca_covariates_direct_subformula.RData")
 
 
-## simplify merge data groups
+## simplify merge groups ##
 
 # otherwise strong separation
 
-data_recoded <- data_full |>
+data_direct_recoded <- data_complete |>
   mutate(
     house_tenure = case_when(
       house_tenure %in% c("Own outright", "Own with a mortgage", "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)") ~ "Owns",
@@ -364,7 +366,7 @@ data_recoded <- data_full |>
     ),
 
     Age = case_when(
-      Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
+      Age %in% c("18-24", "25-34", "35-44") ~ "under 45",  ##TODO: would this be better as 3 groups, or <55 as a group
       Age %in% c("45-54", "55+") ~ "45+",
       TRUE ~ as.character(Age)
     ),
@@ -375,13 +377,27 @@ data_recoded <- data_full |>
     ),
 
     parent_guardian = case_when(
-      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "Parent/Guardian of Child",
+      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
       TRUE ~ as.character(parent_guardian)
     )
   )
 
-model1_3_recoded <- poLCA(form1, data = data_recoded, nclass = 3, maxiter = 10000, graphs = TRUE)
-model1_3_recoded
+# form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade + ethnicity_grp
+form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
+  # Age + Gender + social_grade + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  # Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  Age + Gender + social_grade + marital_status + parent_guardian + children_in_household
+
+model_direct_recoded <- poLCA(form1, data = data_direct_recoded, nclass = 3, maxiter = 10000, graphs = TRUE)
+model_direct_recoded
+
+data_direct_recoded$predclass <- model_direct_recoded$predclass
+data_direct_recoded$posterior <- model_direct_recoded$posterior
+
+# regression coefficients
+model_direct_recoded$coeff
+
+save(data_direct_recoded, model_direct_recoded, file = "output_data/lca_covariates_direct_recoded.RData")
 
 ########
 # plots
@@ -389,7 +405,7 @@ model1_3_recoded
 
 # stacked bar chart proportions
 gg3 <-
-  ggplot(data_full, aes(x = Age, fill = as.factor(predclass))) +
+  ggplot(data_direct_sub, aes(x = Age, fill = as.factor(predclass))) +
   geom_bar(position = "fill") +
   scale_y_continuous(labels = scales::percent) +
   facet_grid(social_grade ~ Gender) +
@@ -408,7 +424,7 @@ ggsave(plot = gg3, path = "figures", filename = "pred_effect_stackedbar_plot.png
 
 # bar chart
 gg4 <-
-  ggplot(data_full, aes(x = Age, fill = as.factor(predclass))) +
+  ggplot(data_direct_sub, aes(x = Age, fill = as.factor(predclass))) +
   geom_bar(position = "dodge") +
   scale_y_continuous() +
   facet_grid(social_grade ~ Gender) +
@@ -428,7 +444,7 @@ ggsave(plot = gg4, path = "figures", filename = "pred_effect_plot.png",
 
 # on class membership point
 preds_full <-
-  data_full |>
+  data_direct_sub |>
   group_by(predclass, Age, social_grade) |>
   summarise(counts = n()) |>
   ungroup() |>
@@ -437,7 +453,8 @@ preds_full <-
          social_grade = factor(social_grade, levels = c("low", "high")))  # match colours
 
 gg6 <-
-  ggplot(preds_full, aes(x = Age, y = predicted, color = social_grade, group = social_grade)) +
+  ggplot(data_direct_sub,
+         aes(x = Age, y = predicted, color = social_grade, group = social_grade)) +
   facet_grid(~ predclass) +
   geom_line(linewidth = 1.6) +
   geom_point(size = 3) +
@@ -453,7 +470,7 @@ gg6
 
 # using posterior probabilities
 preds_full <-
-  data_full |>
+  data_direct_sub |>
   cbind(data_full$posterior) |>  # unnested column
   reshape2::melt(measure.vars = c("1","2","3")) |>
   group_by(variable, Age, social_grade) |>
@@ -464,7 +481,8 @@ preds_full <-
          social_grade = factor(social_grade, levels = c("low", "high")))  # match colours
 
 gg5 <-
-  ggplot(preds_full, aes(x = Age, y = predicted, color = social_grade, group = social_grade)) +
+  ggplot(data_direct_sub,
+         aes(x = Age, y = predicted, color = social_grade, group = social_grade)) +
   facet_grid(~ variable) +
   geom_line(linewidth = 1.6) +
   geom_point(size = 3) +
@@ -490,8 +508,8 @@ library(margins)
 
 ##TODO:
 
-# m_effects <- margins::margins(model = model1_3_recoded)
-m_effects <- effects::allEffects(mod = model1_3_recoded)
+# m_effects <- margins::margins(model = model_direct_sub)
+m_effects <- effects::allEffects(mod = model_direct_recoded)
 
 summary(m_effects)
 
@@ -506,12 +524,12 @@ plot(m_effects)
 
 library(ggtern)
 
-ggdata <- as_tibble(data_full$posterior, .name_repair = "unique")
+ggdata <- as_tibble(data_direct_sub$posterior, .name_repair = "unique")
 
 tern_plot <-
-  ggtern(data=ggdata, aes(...1, ...2, ...3)) +
+  ggtern(data = ggdata, aes(...1, ...2, ...3)) +
   geom_mask() +
-  geom_point(fill="blue", shape=21, size=8, alpha = 0.05) +
+  geom_point(fill="blue", shape = 21, size = 8, alpha = 0.05) +
   theme_bw() +
   theme_showarrows() +
   theme_clockwise()

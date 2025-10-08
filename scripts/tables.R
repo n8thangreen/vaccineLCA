@@ -722,10 +722,10 @@ latex_code2 <- gt_table2 %>%
 
 writeLines(as.character(latex_code2), "tables/regression_table2.tex")
 
-#################
-# manifest table
+##########################
+# manifest variable table
 
-# load("output_data/lca_with_covariates.RData")
+# load("output_data/lca_with_covariates.RData")  # data_full
 
 probs <- model1_3$probs
 probs_se <- model1_3$probs.se
