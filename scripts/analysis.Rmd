@@ -71,7 +71,8 @@ data <- vaccine_survey |>
   mutate(across(c("Working full time", "Working part time", "Full time student", "Retired", "Unemployed", "Not working/ Other"),
                 ~ if_else(.x %in% c("y", "selected"), cur_column(), NA_character_))) %>%
   mutate(working_status = coalesce(`Working full time`, `Working part time`, `Full time student`, `Retired`, `Unemployed`, `Not working/ Other`),
-         working_status = as.factor(working_status)) |>
+         working_status = factor(working_status, levels = 
+                              c("Working full time", "Working part time", "Full time student", "Not working/ Other", "Retired", "Unemployed"))) |>
   
   # combine children in household to single column
   mutate(across(c("0", "1", "2", "3+", "Refused"),
@@ -83,7 +84,8 @@ data <- vaccine_survey |>
   mutate(across(c("Not parent/ guardian", "4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years", "18 years and under", "Over 18 years"),
                 ~ if_else(.x %in% c("y", "selected"), cur_column(), NA_character_))) %>%
   mutate(parent_guardian = coalesce(`Not parent/ guardian`, `4 years and under`, `5 to 11 years`, `12 to 16 years`, `17 to 18 years`, `18 years and under`, `Over 18 years`),
-         parent_guardian = as.factor(parent_guardian)) |>
+         parent_guardian = factor(parent_guardian, levels = 
+                                    c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years", "Over 18 years", "Not parent/ guardian"))) |>
   
   # add a house tenure blank label
   mutate(house_tenure = ifelse(is.na(`House Tenure`), "blank", `House Tenure`),
@@ -100,19 +102,20 @@ data <- vaccine_survey |>
              "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)" ~
                "Shared ownership scheme",
              .default = house_tenure),
-         house_tenure = as.factor(house_tenure)) |>
-  
+         house_tenure = factor(house_tenure, levels = 
+                                 c("Own outright", "Own with a mortgage", "Rent-free", "Rent from a housing association", "Rent from a private landlord", "Rent from my local authority", "Family/ friends but pay rent", "Shared ownership scheme", "Other", "blank"))) |>
+                                                            
   mutate(Age = factor(Age, levels = c("18-24", "25-34", "35-44", "45-54", "55+")),  #, ordered = TRUE
          Gender = as.factor(Gender)) |> 
   
   # social grade:
   # ABC1: more affluent or middle-class groups (Grades A, B, and C1)
   # C2DE: less affluent or working-class groups (Grades C2, D, and E)
-  mutate(social_grade = ifelse(`Social Grade` == "ABC1", "high", "low")) |> 
+  mutate(social_grade = ifelse(`Social Grade` == "ABC1", "High", "Low")) |> 
   mutate(marital_status = `Marital Status`,
          marital_status = ifelse(is.na(marital_status), "blank", marital_status),
          marital_status = factor(marital_status, levels =
-           c("Living as married", "Married/ Civil Partnership", "Never Married", "Separated/ Divorced", "Widowed", "blank")))   ##TODO: why are there 41 NAs?
+           c("Married/ Civil Partnership", "Living as married", "Never Married", "Separated/ Divorced", "Widowed", "blank")))   ##TODO: why are there 41 NAs?
 
 # other demographic variables:
 #   "Facebook", "X", "LinkedIn", "Pinterest", "Instagram", "Snapchat", "TikTok", "Facebook Messenger", "WhatsApp", "Skype"
