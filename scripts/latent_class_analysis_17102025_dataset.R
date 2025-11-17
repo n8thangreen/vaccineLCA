@@ -1,0 +1,552 @@
+# latent class analysis with vaccine survey data
+# using the october data set
+
+
+library(poLCA)
+library(dplyr)
+library(nnet)
+library(ggplot2)
+library(effects)
+library(tidyr)
+library(poLCAExtra)
+library(purrr)
+
+
+load(here::here("..data/analysis/data_clean_17102025.RData"))
+
+# model formula (all variables must be factors or integers)
+# no covariates
+form0 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ 1
+
+data0 <- data[, c(
+  # "vacc_last_yr", "vacc_next_yr", "mmr_doses",
+  "vacc_eff", "concerned", "vacc_imp",
+  "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status",
+  # "house_tenure",
+  "working_status", "parent_guardian", "children_in_household")]
+
+# NAs
+sapply(data0, FUN = \(x) table(is.na(x)))
+
+
+data_complete <- na.omit(data[, c(
+  # "vacc_last_yr", "vacc_next_yr", "mmr_doses",
+  "vacc_eff", "concerned", "vacc_imp",
+  "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status",
+  # "house_tenure",
+  "working_status", "parent_guardian", "children_in_household")])
+
+data_null <- data_complete
+
+# fit different number of classes
+model0_1 <- poLCA(form0, data = data_null, nclass = 1, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_2 <- poLCA(form0, data = data_null, nclass = 2, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_3 <- poLCA(form0, data = data_null, nclass = 3, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_4 <- poLCA(form0, data = data_null, nclass = 4, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_5 <- poLCA(form0, data = data_null, nclass = 5, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_6 <- poLCA(form0, data = data_null, nclass = 6, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_7 <- poLCA(form0, data = data_null, nclass = 7, maxiter = 10000, graphs = TRUE, nrep = 10)
+
+# decide how many classes?
+
+model_fit <- data.frame(
+  Classes = c(1, 2, 3, 4, 5, 6),
+  AIC     = c(model0_1$aic, model0_2$aic, model0_3$aic, model0_4$aic, model0_5$aic, model0_6$aic),
+  BIC     = c(model0_1$aic, model0_2$bic, model0_3$bic, model0_4$bic, model0_5$bic, model0_6$bic)) |>
+  pivot_longer(
+    cols = c(AIC, BIC),
+    names_to = "Criterion",
+    values_to = "Value")
+
+# line plot of AIC, BIC for different number of latent classes
+gg <-
+  ggplot(model_fit, aes(x = Classes, y = Value, color = Criterion, group = Criterion)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  labs(
+    x = "Number of Latent Classes",
+    y = "Criterion Value") +
+  scale_x_continuous(breaks = unique(model_fit$Classes)) + # Ensure all class numbers are ticks
+  theme_minimal() +
+  theme(
+    legend.position = "bottom") +
+  scale_color_manual(values = c("AIC" = "darkblue", "BIC" = "darkred"))
+
+gg
+
+ggsave(plot = gg, path = "figures", filename = "nclass_plot.png",
+       width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+
+
+# likelihood ratio test
+poLCA.lrt(model0_3, model0_2)
+poLCA.lrt(model0_4, model0_3)
+poLCA.lrt(model0_5, model0_4)
+poLCA.lrt(model0_6, model0_5)
+poLCA.lrt(model0_7, model0_6)
+
+model0_3$probs
+
+# assign people to classes
+data_null$posterior <- model0_3$posterior
+data_null$predclass <- model0_3$predclass
+
+save(data_null, file = "output_data/lca_no_covariates.RData")
+
+#################################################
+# understand what type of person in each class
+
+# Individuals with the highest chance of being in a class
+#
+# the issue with this is that there are lots of individuals in these groups
+# and its not always clear what they have in common
+
+threshold <- 0.9999
+
+strongly_in_class1_indices <- which(data_null$posterior[, 1] > threshold)
+exemplar_1 <- data_null[strongly_in_class1_indices, ]
+exemplar_1
+
+strongly_in_class2_indices <- which(data_null$posterior[, 2] > threshold)
+exemplar_2 <- data_null[strongly_in_class2_indices, ]
+exemplar_2
+
+strongly_in_class3_indices <- which(data_null$posterior[, 3] > threshold)
+exemplar_3 <- data_null[strongly_in_class3_indices, ]
+exemplar_3
+
+## most frequent assuming independent columns
+
+# marginal proportions
+apply(exemplar_1, 2, \(x) prop.table(table(x)))
+apply(exemplar_2, 2, \(x) prop.table(table(x)))
+apply(exemplar_3, 2, \(x) prop.table(table(x)))
+
+get_mode <- function(x) {
+  x <- x[!is.na(x)]
+  names(which.max(table(x)))
+}
+
+# single best
+sapply(exemplar_1, get_mode)
+sapply(exemplar_2, get_mode)
+sapply(exemplar_3, get_mode)
+
+
+## alternatively
+# single most frequent profile without probabilities
+data_by_class <- split(x = data_null, f = data_null$predclass)
+
+# size of each class
+lapply(data_by_class, nrow)
+
+#
+most_frequent_row <- lapply(
+  data_by_class, FUN = function(x) {
+    total_rows_in_x <- nrow(x)
+
+    x |>
+      group_by(across(everything())) |>
+      summarise(
+        count = n(),
+        prop = count / total_rows_in_x,
+        .groups = 'drop'
+      ) |>
+      arrange(desc(count)) |>
+      slice_head(n = 5)
+  }
+)
+
+most_frequent_row
+
+#####################
+# include covariates
+#####################
+
+data_cov <- data_null
+
+#####################################
+# three-step approach
+# to predict class membership
+# point estimate with no uncertainty
+
+data_cov$predclass <- factor(data_cov$predclass)
+
+# form_2step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status"
+form_2step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+
+## simplify merge data groups
+
+# otherwise strong separation
+
+data_recoded <- data_cov |>
+  mutate(
+    house_tenure = case_when(
+      house_tenure %in% c("Own outright", "Own with a mortgage", "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)") ~ "Owns",
+      house_tenure %in% c("Rent from a private landlord", "Rent from my local authority", "Rent from a housing association") ~ "Rents",
+      house_tenure %in% c("Neither I live with my parents, family or friends but pay some rent to them", "Neither I live rent-free with my parents, family or friends") ~ "Friends / family",
+      TRUE ~ as.character(house_tenure) # keep all other levels as they are
+    ),
+
+    Age = case_when(
+      Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
+      Age %in% c("45-54", "55+") ~ "45+",
+      TRUE ~ as.character(Age)
+    ),
+
+    working_status = case_when(
+      working_status %in% c("Working full time", "Working part time") ~ "Working",
+      TRUE ~ as.character(working_status)
+    ),
+
+    parent_guardian = case_when(
+      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
+      # parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "over 18",
+      TRUE ~ as.character(parent_guardian)
+    )
+  )
+
+# res_2step <- multinom(form_2step, data = data_cov)
+res_2step <- multinom(form_2step, data = data_recoded)
+
+summary(res_2step)  # coefficients
+
+# latex table
+gtsummary::tbl_regression(res_2step, exponentiate = TRUE) |>
+  gtsummary::as_gt() |>
+  gt::as_latex()
+
+# effect plots (averaged over non-focal covariates)
+plot(Effect(focal.predictors = "social_grade", mod = res_2step))
+plot(Effect(focal.predictors = "Gender", mod = res_2step))
+plot(Effect(focal.predictors = "Age", mod = res_2step))
+plot(Effect(focal.predictors = "ethnicity_grp", mod = res_2step))
+
+plot(allEffects(mod = res_2step), main = "")
+
+# predicted probabilities across age, social grades
+preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "social_grade"))
+# preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "Gender"))
+# preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "ethnicity_grp"))
+
+# # ggeffects version
+# plot(preds_cov) +
+#   labs(title = "Predicted probabilities by social grade",
+#        y = "Predicted Probability", x = "Age")
+
+# within cluster line plot
+gg2 <-
+  ggplot(preds_cov, aes(x = x, y = predicted, color = group, group = group)) +
+  facet_grid(~response.level) +
+  geom_line(linewidth = 1.6) +
+  geom_point(size = 3) +
+  ylim(0,1) +
+  labs(
+    x = "Age (years)",
+    y = "Predicted Probability",
+    color = "Social grade",
+    linetype = "Social Grade") +
+  theme_minimal()
+
+gg2
+
+ggsave(plot = gg2, path = "figures", filename = "pred_effect_2step_plot.png",
+       width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+
+save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
+
+
+## marginal effect forest plot
+
+eff_list <- allEffects(mod = res_2step)
+
+eff_df <- map_dfr(eff_list, ~{
+
+  # Extract the predictor's levels (e.g., "18-24", "25-34" for Age)
+  predictor_levels <- .x$x[[1]]
+
+  # Extract the predicted probabilities and CIs for all response levels
+  # They are stored in matrices, so we convert them to data frames
+  probs <- as.data.frame(.x$prob)
+  lowers <- as.data.frame(.x$lower.prob)
+  uppers <- as.data.frame(.x$upper.prob)
+
+  # Combine them into one tidy data frame for this single predictor
+  # The final data frame will have columns for predictor level, response level,
+  # fit, lower, and upper
+  data.frame(
+    predictor_level = rep(predictor_levels, ncol(probs)),
+    response_level = rep(colnames(probs), each = nrow(probs)),
+    fit = unlist(probs),
+    lower = unlist(lowers),
+    upper = unlist(uppers)
+  )
+
+}, .id = "predictor_name")
+
+
+# Create Comparison Categories
+# compare against the mean of each RESPONSE level separately
+eff_df <- eff_df |>
+  group_by(response_level) |>
+  mutate(
+    mean_predicted_prob = mean(fit, na.rm = TRUE),
+    significance = case_when(
+      lower > mean_predicted_prob ~ "Significantly Above",
+      upper < mean_predicted_prob ~ "Significantly Below",
+      TRUE                        ~ "Overlaps Mean"
+    )
+  ) |>
+  ungroup() |>
+  mutate(response_level = case_when(
+    response_level == "prob.X1" ~ "Skeptic",
+    response_level == "prob.X2" ~ "Unsure",
+    response_level == "prob.X3" ~ "Adherer",
+  ))
+
+gg_eff_grid <-
+  ggplot(eff_df, aes(x = predictor_level, y = fit, color = significance)) +
+  geom_hline(aes(yintercept = mean_predicted_prob), linetype = "dashed", color = "grey20") +
+  geom_point(size = 2.5) +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2, linewidth = 0.8) +
+  coord_flip() +
+
+  # Facet by both predictor AND response level for clarity
+  facet_grid(
+    predictor_name ~ response_level,
+    scales = "free_y",
+    space = "free_y"
+    # labeller = "label_both"
+  ) +
+
+  scale_color_manual(values = c("Significantly Above" = "#0072B2",
+                                "Significantly Below" = "#D55E00",
+                                "Overlaps Mean" = "grey50")) +
+  # labs(
+  #   title = "Predicted Probabilities by Predictor and Response Level",
+  #   subtitle = "Compared to the mean probability for each response level",
+  #   y = "Predicted Probability (and 95% CI)",
+  #   x = NULL,
+  #   color = "Comparison to Mean"
+  # ) +
+  theme_bw() +
+  ylab("") +
+  theme(
+    strip.text.y = element_text(angle = 0),
+    legend.position = "none"
+  )
+
+gg_eff_grid
+
+ggsave(plot = gg_eff_grid, path = "figures", filename = "pred_effect_grid_plot.png",
+       width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+
+
+#######################################################
+## include covariates _directly_ in latent class model
+
+data_direct_sub <- data_complete
+
+# form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade + ethnicity_grp
+form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
+  # Age + Gender + social_grade + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  # Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  Age + Gender + social_grade + marital_status + parent_guardian + children_in_household
+
+model_direct_sub <- poLCA(form1, data = data_direct_sub, nclass = 3, maxiter = 10000, graphs = TRUE)
+summary(model_direct_sub)
+
+data_direct_sub$predclass <- model_direct_sub$predclass
+data_direct_sub$posterior <- model_direct_sub$posterior
+
+# regression coefficients
+model_direct_sub$coeff
+
+save(data_direct_sub, model_direct_sub, file = "output_data/lca_covariates_direct_subformula.RData")
+
+
+## simplify merge groups ##
+
+# otherwise strong separation
+
+data_direct_recoded <- data_complete |>
+  mutate(
+    house_tenure = case_when(
+      house_tenure %in% c("Own outright", "Own with a mortgage", "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)") ~ "Owns",
+      house_tenure %in% c("Rent from a private landlord", "Rent from my local authority", "Rent from a housing association") ~ "Rents",
+      TRUE ~ as.character(house_tenure) # keep all other levels as they are
+    ),
+
+    Age = case_when(
+      Age %in% c("18-24", "25-34", "35-44") ~ "under 45",  ##TODO: would this be better as 3 groups, or <55 as a group
+      Age %in% c("45-54", "55+") ~ "45+",
+      TRUE ~ as.character(Age)
+    ),
+
+    working_status = case_when(
+      working_status %in% c("Working full time", "Working part time") ~ "Working",
+      TRUE ~ as.character(working_status)
+    ),
+
+    parent_guardian = case_when(
+      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
+      TRUE ~ as.character(parent_guardian)
+    )
+  )
+
+# form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade + ethnicity_grp
+form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
+  # Age + Gender + social_grade + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  # Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  Age + Gender + social_grade + marital_status + parent_guardian + children_in_household
+
+model_direct_recoded <- poLCA(form1, data = data_direct_recoded, nclass = 3, maxiter = 10000, graphs = TRUE)
+model_direct_recoded
+
+data_direct_recoded$predclass <- model_direct_recoded$predclass
+data_direct_recoded$posterior <- model_direct_recoded$posterior
+
+# regression coefficients
+model_direct_recoded$coeff
+
+save(data_direct_recoded, model_direct_recoded, file = "output_data/lca_covariates_direct_recoded.RData")
+
+########
+# plots
+########
+
+# stacked bar chart proportions
+gg3 <-
+  ggplot(data_direct_sub, aes(x = Age, fill = as.factor(predclass))) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  facet_grid(social_grade ~ Gender) +
+  # facet_grid(~ social_grade + Gender) +
+  # facet_grid(~ Gender) +
+  labs(
+    x = "Gender",
+    y = "Percentage",
+    fill = "Latent Class") +
+  theme_minimal()
+
+gg3
+
+ggsave(plot = gg3, path = "figures", filename = "pred_effect_stackedbar_plot.png",
+       width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+
+# bar chart
+gg4 <-
+  ggplot(data_direct_sub, aes(x = Age, fill = as.factor(predclass))) +
+  geom_bar(position = "dodge") +
+  scale_y_continuous() +
+  facet_grid(social_grade ~ Gender) +
+  # facet_grid(~ Gender) +
+  labs(
+    x = "Gender",
+    y = "Percentage",
+    fill = "Latent Class") +
+  theme_minimal()
+
+gg4
+
+ggsave(plot = gg4, path = "figures", filename = "pred_effect_plot.png",
+       width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+
+# within cluster line plot
+
+# on class membership point
+preds_full <-
+  data_direct_sub |>
+  group_by(predclass, Age, social_grade) |>
+  summarise(counts = n()) |>
+  ungroup() |>
+  group_by(Age, social_grade) |>
+  mutate(predicted = counts/sum(counts),
+         social_grade = factor(social_grade, levels = c("low", "high")))  # match colours
+
+gg6 <-
+  ggplot(data_direct_sub,
+         aes(x = Age, y = predicted, color = social_grade, group = social_grade)) +
+  facet_grid(~ predclass) +
+  geom_line(linewidth = 1.6) +
+  geom_point(size = 3) +
+  ylim(0,1) +
+  labs(
+    x = "Age (years)",
+    y = "Predicted Probability",
+    color = "Social grade",
+    linetype = "Social Grade") +
+  theme_minimal()
+
+gg6
+
+# using posterior probabilities
+preds_full <-
+  data_direct_sub |>
+  cbind(data_full$posterior) |>  # unnested column
+  reshape2::melt(measure.vars = c("1","2","3")) |>
+  group_by(variable, Age, social_grade) |>
+  summarise(counts = sum(value)) |>
+  ungroup() |>
+  group_by(Age, social_grade) |>
+  mutate(predicted = counts/sum(counts),
+         social_grade = factor(social_grade, levels = c("low", "high")))  # match colours
+
+gg5 <-
+  ggplot(data_direct_sub,
+         aes(x = Age, y = predicted, color = social_grade, group = social_grade)) +
+  facet_grid(~ variable) +
+  geom_line(linewidth = 1.6) +
+  geom_point(size = 3) +
+  ylim(0,1) +
+  labs(
+    x = "Age (years)",
+    y = "Predicted Probability",
+    color = "Social grade",
+    linetype = "Social Grade") +
+  theme_minimal()
+
+gg5
+
+ggsave(plot = gg5, path = "figures", filename = "pred_effect_single_plot.png",
+       width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+
+
+#######################
+# effect margins plots
+
+library(effects)
+library(margins)
+
+##TODO:
+
+# m_effects <- margins::margins(model = model_direct_sub)
+m_effects <- effects::allEffects(mod = model_direct_recoded)
+
+summary(m_effects)
+
+plot(m_effects)
+
+
+
+##TODO: ethnicity plots
+
+
+# ternary plot
+
+library(ggtern)
+
+ggdata <- as_tibble(data_direct_sub$posterior, .name_repair = "unique")
+
+tern_plot <-
+  ggtern(data = ggdata, aes(...1, ...2, ...3)) +
+  geom_mask() +
+  geom_point(fill="blue", shape = 21, size = 8, alpha = 0.05) +
+  theme_bw() +
+  theme_showarrows() +
+  theme_clockwise()
+
+ggsave(plot = tern_plot, path = "figures", filename = "tern_plot.png",
+       width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+
+

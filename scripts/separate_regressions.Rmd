@@ -50,7 +50,7 @@ The data is formatted with possible survey response as column headings and eithe
 We also clean and shorten text and convert to factors.
 
 ```{r load-data, message=FALSE, warning=FALSE}
-vaccine_survey <- read_csv("~/Ysabella/Vaccination data analysis/Vaccine Survey.csv")
+vaccine_survey <- read_csv(here::here("../Vaccine Survey.csv"))
 ```
 
 ```{r data-clean, message=FALSE, warning=FALSE}
@@ -115,8 +115,36 @@ data <- vaccine_survey |>
   mutate(marital_status = `Marital Status`,
          marital_status = ifelse(is.na(marital_status), "blank", marital_status),
          marital_status = factor(marital_status, levels =
-           c("Married/ Civil Partnership", "Living as married", "Never Married", "Separated/ Divorced", "Widowed", "blank")))   ##TODO: why are there 41 NAs?
+           c("Married/ Civil Partnership", "Living as married", "Never Married", "Separated/ Divorced", "Widowed", "blank"))) |> 
+  ##TODO: why are there 41 NAs?
 
+  # group some level to deal with separation in mode- fits ---
+  
+  mutate(
+    # house_tenure = case_when(
+    #   house_tenure %in% c("Own outright", "Own with a mortgage", "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)") ~ "Owns",
+    #   house_tenure %in% c("Rent from a private landlord", "Rent from my local authority", "Rent from a housing association") ~ "Rents",
+    #   house_tenure %in% c("Neither I live with my parents, family or friends but pay some rent to them", "Neither I live rent-free with my parents, family or friends") ~ "Friends / family",
+    #   TRUE ~ as.character(house_tenure) # keep all other levels as they are
+    # ),
+
+    Age45 = case_when(
+      Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
+      Age %in% c("45-54", "55+") ~ "45+",
+      TRUE ~ as.character(Age)
+    ),
+
+    working_status2 = case_when(
+      working_status %in% c("Working full time", "Working part time") ~ "Working",
+      TRUE ~ as.character(working_status)
+    ),
+
+    parent_guardian18 = case_when(
+      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
+      # parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "over 18",
+      TRUE ~ as.character(parent_guardian)
+    )
+  )
 # other demographic variables:
 #   "Facebook", "X", "LinkedIn", "Pinterest", "Instagram", "Snapchat", "TikTok", "Facebook Messenger", "WhatsApp", "Skype"
 #   "Gross household income", "Gross personal income"
@@ -130,7 +158,7 @@ Ethnicity was not included in the main data extract as so we need to add it in s
 
 # load data
 data_ethnicity <- readxl::read_xlsx(
-  here::here("../SAV for LBON (Vaccine survey) 31 4.7.2025 - LABEL.xlsx"), sheet = "single-header")
+  here::here("../data/7-2025/SAV for LBON (Vaccine survey) 31 4.7.2025 - LABEL.xlsx"), sheet = "single-header")
 
 data$ethnicity <- data_ethnicity$Ethnicity
 
@@ -154,7 +182,7 @@ data <- data |>
 ```
 
 ```{r save-clean-data}
-save(data, file = "~/Ysabella/Vaccination data analysis/data_clean.RData")
+save(data, file = here::here("../data_clean.RData"))
 ```
 
 # Empirical analysis
@@ -344,7 +372,9 @@ ggplot(concern_aggregate, aes(x = predictor_level, y = p_concerned, fill = predi
 ```{r vacc_imp-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_vacc_imp <- data |>
   select(vacc_important, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
-         'children_in_household', 'parent_guardian', 'house_tenure') |> 
+         'children_in_household', 
+         'parent_guardian18',  # 'parent_guardian',
+         'house_tenure') |> 
   filter(vacc_important != "Neither agree nor disagree") |>
   mutate(vacc_important = case_when(
     vacc_important %in% c("Strongly agree", "Tend to agree") ~ 1,
@@ -419,7 +449,8 @@ save(dat_last_yr, dat_next_yr, dat_mmr, dat_vacc_eff, dat_concerned, dat_vacc_im
 
 A pairs scatter plot gives an idea of the relationship between pairs of outcomes.
 
-```{r message=FALSE, warning=FALSE}
+```{r message=FALSE, warning=FALSE, eval=FALSE}
+#
 mmr_aggregate_dummy <- 
   rbind.data.frame(mmr_aggregate,
       list("parent_guardian", "Not parent/ guardian", 0, 0))
@@ -1078,11 +1109,15 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 
 ```{r vacc_important-fits, fig.height=10}
 form_full <- 
-  "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household"
+  "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian18 + children_in_household"
+  # "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household"
   # "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-fit <- glm(form_full, data = dat_vacc_imp,
-           family = binomial(link = "logit"))
+fit <- 
+  dat_vacc_imp |> 
+  filter(marital_status != "blank") |> 
+  glm(form_full, data = _,
+      family = binomial(link = "logit"))
 ```
 
 ```{r vacc_important_table}
