@@ -1,4 +1,4 @@
-# analysis script
+# separate regressions analysis script
 
 # (e.g. a person is likely to have positive views about vaccinations if their demographics are X and Y,
 #   where as those with A and B demographics are more likely to have negative views about vaccinations).
