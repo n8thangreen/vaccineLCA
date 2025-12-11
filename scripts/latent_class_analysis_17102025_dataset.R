@@ -10,42 +10,53 @@ library(effects)
 library(tidyr)
 library(poLCAExtra)
 library(purrr)
+library(gt)
+library(forcats)
 
 
-load(here::here("..data/analysis/data_clean_17102025.RData"))
+load(here::here("../data_clean_17102025.RData"))
 
 # model formula (all variables must be factors or integers)
 # no covariates
-form0 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ 1
+form_null <- cbind(vacc_eff, concerned, vacc_important) ~ 1
 
 data0 <- data[, c(
-  # "vacc_last_yr", "vacc_next_yr", "mmr_doses",
-  "vacc_eff", "concerned", "vacc_imp",
+  "vacc_eff", "concerned", "vacc_important",
   "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status",
-  # "house_tenure",
   "working_status", "parent_guardian", "children_in_household")]
 
-# NAs
+new_order <- c(
+  "Strongly disagree",
+  "Tend to disagree",
+  "Don't know",
+  "Neither agree nor disagree",
+  "Tend to agree",
+  "Strongly agree")
+
+data0 <- data0 |>
+  mutate(concerned = fct_relevel(concerned, new_order),
+         vacc_important = fct_relevel(vacc_important, new_order),
+         vacc_eff = fct_relevel(vacc_eff, new_order))
+
+# check NAs
 sapply(data0, FUN = \(x) table(is.na(x)))
 
-
+#
 data_complete <- na.omit(data[, c(
-  # "vacc_last_yr", "vacc_next_yr", "mmr_doses",
-  "vacc_eff", "concerned", "vacc_imp",
+  "vacc_eff", "concerned", "vacc_important",
   "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status",
-  # "house_tenure",
   "working_status", "parent_guardian", "children_in_household")])
 
 data_null <- data_complete
 
 # fit different number of classes
-model0_1 <- poLCA(form0, data = data_null, nclass = 1, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_2 <- poLCA(form0, data = data_null, nclass = 2, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_3 <- poLCA(form0, data = data_null, nclass = 3, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_4 <- poLCA(form0, data = data_null, nclass = 4, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_5 <- poLCA(form0, data = data_null, nclass = 5, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_6 <- poLCA(form0, data = data_null, nclass = 6, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_7 <- poLCA(form0, data = data_null, nclass = 7, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_1 <- poLCA(form_null, data = data_null, nclass = 1, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_2 <- poLCA(form_null, data = data_null, nclass = 2, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_3 <- poLCA(form_null, data = data_null, nclass = 3, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_4 <- poLCA(form_null, data = data_null, nclass = 4, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_5 <- poLCA(form_null, data = data_null, nclass = 5, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_6 <- poLCA(form_null, data = data_null, nclass = 6, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_7 <- poLCA(form_null, data = data_null, nclass = 7, maxiter = 10000, graphs = TRUE, nrep = 10)
 
 # decide how many classes?
 
@@ -74,7 +85,7 @@ gg <-
 
 gg
 
-ggsave(plot = gg, path = "figures", filename = "nclass_plot.png",
+ggsave(plot = gg, path = "figures", filename = "nclass_plot_17102025.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
 
@@ -85,13 +96,52 @@ poLCA.lrt(model0_5, model0_4)
 poLCA.lrt(model0_6, model0_5)
 poLCA.lrt(model0_7, model0_6)
 
-model0_3$probs
+lapply(model0_3$probs, round, 2)
 
 # assign people to classes
 data_null$posterior <- model0_3$posterior
 data_null$predclass <- model0_3$predclass
 
-save(data_null, file = "output_data/lca_no_covariates.RData")
+save(data_null, file = "output_data/lca_no_covariates_17102025.RData")
+
+# pretty table ---
+
+tidy_probs <- function(mat, var_name) {
+  as.data.frame(mat) %>%
+    mutate(Class = paste("Class", row_number()),
+           Variable = var_name) %>%
+    select(Variable, Class, everything())
+}
+
+df_plot <- bind_rows(
+  tidy_probs(model0_3$probs$vacc_eff, "Vaccine Efficacy"),
+  tidy_probs(model0_3$probs$concerned, "Concerned"),
+  tidy_probs(model0_3$probs$vacc_important, "Vaccine Importance")
+)
+
+profiles_tab <-
+  df_plot %>%
+  group_by(Variable) %>%
+  gt() %>%
+  tab_header(
+    title = "Latent Class Profile Probabilities") %>%
+  fmt_number(columns = starts_with("Pr"), decimals = 3) %>%
+  cols_label(
+    `Pr(1)` = "Strongly Disagree",
+    `Pr(2)` = "Tend to disagree",
+    `Pr(4)` = "Don't know",
+    `Pr(3)` = "Neither agree nor disagree",
+    `Pr(5)` = "Tend to agree",
+    `Pr(6)` = "Strongly Agree"
+  ) %>%
+  data_color(
+    columns = starts_with("Pr"),
+    palette = "Blues",
+    domain = c(0, 1))
+
+profiles_tab
+
+gtsave(profiles_tab, filename = "tables/profiles_tab_17102025.png")
 
 #################################################
 # understand what type of person in each class
