@@ -21,10 +21,13 @@ load(here::here("../data_clean_17102025.RData"))
 form_null <- cbind(vacc_eff, concerned, vacc_important) ~ 1
 
 data0 <- data[, c(
+  # manifest variables
   "vacc_eff", "concerned", "vacc_important",
+  # covariates
   "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status",
   "working_status", "parent_guardian", "children_in_household")]
 
+# define consistent factor level order
 new_order <- c(
   "Strongly disagree",
   "Tend to disagree",
@@ -62,8 +65,18 @@ model0_7 <- poLCA(form_null, data = data_null, nclass = 7, maxiter = 10000, grap
 
 model_fit <- data.frame(
   Classes = c(1, 2, 3, 4, 5, 6),
-  AIC     = c(model0_1$aic, model0_2$aic, model0_3$aic, model0_4$aic, model0_5$aic, model0_6$aic),
-  BIC     = c(model0_1$aic, model0_2$bic, model0_3$bic, model0_4$bic, model0_5$bic, model0_6$bic)) |>
+  AIC     = c(model0_1$aic,
+              model0_2$aic,
+              model0_3$aic,
+              model0_4$aic,
+              model0_5$aic,
+              model0_6$aic),
+  BIC     = c(model0_1$aic,
+              model0_2$bic,
+              model0_3$bic,
+              model0_4$bic,
+              model0_5$bic,
+              model0_6$bic)) |>
   pivot_longer(
     cols = c(AIC, BIC),
     names_to = "Criterion",
@@ -142,6 +155,131 @@ profiles_tab <-
 profiles_tab
 
 gtsave(profiles_tab, filename = "tables/profiles_tab_17102025.png")
+
+
+###############################################
+# Bias-Adjusted 3-Step Approach (BCH) approach
+
+library(poLCA)
+library(nnet)
+
+# multinomial regression relative to baseline
+
+f_onestep <- cbind(item1, item2, item3) ~ age + sex
+
+lca_model <- poLCA(f_onestep, data = my_data, nclass = 3, nrep = 10)
+
+
+# binary logistic regression (vs everyone)
+
+# 1. Extract the class membership from your basic model
+# lca_basic <- poLCA(f, data, nclass=3)
+my_data$predicted_class <- lca_basic$predclass
+
+# 2. Create a binary variable for specific class care about (e.g., Class 2)
+# Returns 1 if Class 2, 0 if Class 1 or 3
+my_data$is_class_2 <- ifelse(my_data$predicted_class == 2, 1, 0)
+
+binary_model <- glm(is_class_2 ~ age + sex, data = my_data, family = "binomial")
+
+summary(binary_model)
+# Odds Ratios
+exp(coef(binary_model))
+
+# plot class 2 predictions ---
+
+# 1. Run the One-Step LCA with covariates
+f_cov <- cbind(item1, item2, item3) ~ age
+lca_cov <- poLCA(f_cov, my_data, nclass = 3)
+
+# 2. Create a new dataset to "predict" on
+# We vary 'age' but keep other variables constant
+new_data <- data.frame(age = seq(min(my_data$age), max(my_data$age), by = 1))
+
+# 3. Calculate probabilities manually (poLCA doesn't have a 'predict' function for new data)
+probs <- poLCA.pred(lca_cov, new_data) # NOTE: poLCA doesn't have a native .pred function, we must use the coefficients.
+
+# --- SIMPLIFIED ALTERNATIVE FOR PLOTTING ---
+# we can just plot the existing posterior probabilities against age for your specific class.
+
+# 1. Get the probability of being in Class 2 for every person
+class2_prob <- lca_cov$posterior[, 2]
+
+# 2. Plot Age vs. Probability of Class 2
+plot(my_data$age, class2_prob,
+     main = "Effect of Age on Likelihood of Class 2",
+     xlab = "Age", ylab = "Probability of Class 2",
+     pch = 19, col = rgb(0,0,1,0.2)) # transparent blue dots
+
+# 3. Add a smooth trend line to see the pattern
+lines(lowess(my_data$age, class2_prob), col="red", lwd=3)
+
+
+# average marginal effects (AME) ---
+
+## classify-analyse approach
+
+library(marginaleffects)
+library(nnet) # for multinom
+
+# 1. Fit regression (Class ~ Demographics)
+# distinct_classes is hard-coded class assignment from Step 1
+model <- multinom(predicted_class ~ age + sex + income, data = my_data)
+
+# 2. Calculate Average Marginal Effects
+# "variables" tells R which variable to vary.
+# "by" tells R to group the output by that variable.
+avg_predictions <- predictions(
+  model,
+  newdata = datagrid(age = c(20, 30, 40, 50, 60)), # Values want to test
+  by = "age" # Average over everything else, but group by age
+)
+print(avg_predictions)
+
+## Manual Way (Using poLCA directly) ##
+
+# Class Probabilities from poLCA parameters
+get_poLCA_prob <- function(model, newdata) {
+  # 1. Get coefficients (matrix where cols = classes, rows = covariates)
+  # Note: poLCA drops Class 1 coefs (they are 0), so we must add them back
+  betas <- model$coeff
+  betas <- cbind(0, betas) # Add Class 1 (Baseline = 0)
+
+  # 2. Build the Model Matrix (handle intercept and factors automatically)
+  # We use the formula from the model to ensure data matches
+  X_mat <- model.matrix(model$formula, data = newdata)
+
+  # 3. Calculate Log-Odds (Matrix Multiplication)
+  logits <- X_mat %*% betas
+
+  # 4. Convert to Probabilities (Softmax function)
+  exp_logits <- exp(logits)
+  probs <- exp_logits / rowSums(exp_logits)
+
+  return(probs)
+}
+
+# HOW TO USE IT FOR MARGINAL EFFECTS ---
+
+# 1. Define the counterfactual scenario (e.g., Everyone is Age 30)
+# create a copy of your real data
+scenario_age_30 <- my_data
+# but force everyone's age to be 30
+scenario_age_30$age <- 30
+
+# 2. Calculate probabilities for this scenario using the function above
+probs_30 <- get_poLCA_prob(lca_model, scenario_age_30)
+
+# 3. Average the probabilities (Marginalize)
+# This gives you the Average Probability of Class 2 if everyone was 30
+avg_prob_class2 <- mean(probs_30[, 2])
+
+print(paste("Average Probability of Class 2 at Age 30:", round(avg_prob_class2, 3)))
+
+
+#####################
+# original analysis #
+#####################
 
 #################################################
 # understand what type of person in each class
@@ -306,7 +444,7 @@ ggsave(plot = gg2, path = "figures", filename = "pred_effect_2step_plot.png",
 save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
 
 
-## marginal effect forest plot
+## marginal effect forest plot ---
 
 eff_list <- allEffects(mod = res_2step)
 
@@ -399,8 +537,8 @@ data_direct_sub <- data_complete
 
 # form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade + ethnicity_grp
 form1 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
-  # Age + Gender + social_grade + marital_status + house_tenure + working_status + parent_guardian + children_in_household
-  # Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household
+  # Age + Gender + social_grade + marital_status + working_status + parent_guardian + children_in_household
+  # Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household
   Age + Gender + social_grade + marital_status + parent_guardian + children_in_household
 
 model_direct_sub <- poLCA(form1, data = data_direct_sub, nclass = 3, maxiter = 10000, graphs = TRUE)
