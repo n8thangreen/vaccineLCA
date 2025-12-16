@@ -14,6 +14,14 @@ library(gt)
 library(forcats)
 library(marginaleffects)
 
+set.seed(123)
+
+# # assume this is the model with the reproducible order
+# saved_start_probs_0 <- model0_3$probs.start
+# saved_start_probs_cov <- model_cov$probs.start
+# save(saved_start_probs_0, saved_start_probs_cov, file = here::here("data/saved_start_probs"))
+# load(here::here("data/saved_start_probs"))
+
 load(here::here("../data_clean_17102025.RData"))
 
 # model formula (all variables must be factors or integers)
@@ -55,7 +63,7 @@ data_null <- data_complete
 # fit different number of classes
 model0_1 <- poLCA(form_null, data = data_null, nclass = 1, maxiter = 10000, graphs = TRUE, nrep = 10)
 model0_2 <- poLCA(form_null, data = data_null, nclass = 2, maxiter = 10000, graphs = TRUE, nrep = 10)
-model0_3 <- poLCA(form_null, data = data_null, nclass = 3, maxiter = 10000, graphs = TRUE, nrep = 10)
+model0_3 <- poLCA(form_null, data = data_null, nclass = 3, maxiter = 10000, graphs = TRUE, nrep = 10) #probs.start = saved_start_probs_0
 
 # model0_4 <- poLCA(form_null, data = data_null, nclass = 4, maxiter = 10000, graphs = TRUE, nrep = 10)
 # model0_5 <- poLCA(form_null, data = data_null, nclass = 5, maxiter = 10000, graphs = TRUE, nrep = 10)
@@ -219,24 +227,25 @@ print_poLCA_stars <- function(model) {
   }
 }
 
-
+# deal with separationg
 data_3step <- data0 |>
   filter(marital_status != "blank") |>
   # ethnicity_grp != "Prefer not to say"
   mutate(
-    # fct_collapse is designed exactly for merging categories
-    marital_status = fct_collapse(marital_status,
-                                  "Separated/ Divorced" = c("Separated/ Divorced", "Widowed")),
-    ethnicity_grp = fct_collapse(ethnicity_grp,
-                                 "Mixed" = c("Mixed", "Other"))
+    marital_status =
+      fct_collapse(marital_status,
+                   "Separated/ Divorced" = c("Separated/ Divorced", "Widowed")),
+    ethnicity_grp =
+      fct_collapse(ethnicity_grp,
+                   "Mixed" = c("Mixed", "Other"))
   ) |>
   droplevels() #
 
 form_cov <- cbind(vacc_eff, concerned, vacc_important) ~
   Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household
 
-model_cov <- poLCA(form_cov, data = data_3step, nclass = 3, nrep = 10)
-model_cov
+model_cov <- poLCA(form_cov, data = data_3step, nclass = 3, nrep = 10) #probs.start = saved_start_probs_cov
+
 print_poLCA_stars(model_cov)
 
 
