@@ -168,7 +168,7 @@ gtsave(profiles_tab, filename = "tables/profiles_tab_17102025.png")
 
 
 ###############################################
-# Bias-Adjusted 3-Step Approach approach
+# bias-adjusted 3-Step approach
 
 # check class separation ---
 
@@ -227,7 +227,7 @@ print_poLCA_stars <- function(model) {
   }
 }
 
-# deal with separationg
+# deal with separation
 data_3step <- data0 |>
   filter(marital_status != "blank") |>
   # ethnicity_grp != "Prefer not to say"
