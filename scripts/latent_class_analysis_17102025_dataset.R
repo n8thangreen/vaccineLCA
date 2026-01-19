@@ -1,5 +1,5 @@
 # latent class analysis with vaccine survey data
-# using the october data set
+# using the (second) october data set
 
 
 library(poLCA)
@@ -13,6 +13,7 @@ library(purrr)
 library(gt)
 library(forcats)
 library(marginaleffects)
+
 
 set.seed(123)
 
@@ -60,64 +61,76 @@ data_complete <- na.omit(data[, c(
 
 data_null <- data_complete
 
-# fit different number of classes
+# fit different number of classes ---
+
 model0_1 <- poLCA(form_null, data = data_null, nclass = 1, maxiter = 10000, graphs = TRUE, nrep = 10)
 model0_2 <- poLCA(form_null, data = data_null, nclass = 2, maxiter = 10000, graphs = TRUE, nrep = 10)
 model0_3 <- poLCA(form_null, data = data_null, nclass = 3, maxiter = 10000, graphs = TRUE, nrep = 10) #probs.start = saved_start_probs_0
 
-# model0_4 <- poLCA(form_null, data = data_null, nclass = 4, maxiter = 10000, graphs = TRUE, nrep = 10)
-# model0_5 <- poLCA(form_null, data = data_null, nclass = 5, maxiter = 10000, graphs = TRUE, nrep = 10)
-# model0_6 <- poLCA(form_null, data = data_null, nclass = 6, maxiter = 10000, graphs = TRUE, nrep = 10)
-# model0_7 <- poLCA(form_null, data = data_null, nclass = 7, maxiter = 10000, graphs = TRUE, nrep = 10)
-#
-# # decide how many classes?
-#
-# model_fit <- data.frame(
-#   Classes = c(1, 2, 3, 4, 5, 6),
-#   AIC     = c(model0_1$aic,
-#               model0_2$aic,
-#               model0_3$aic,
-#               model0_4$aic,
-#               model0_5$aic,
-#               model0_6$aic),
-#   BIC     = c(model0_1$aic,
-#               model0_2$bic,
-#               model0_3$bic,
-#               model0_4$bic,
-#               model0_5$bic,
-#               model0_6$bic)) |>
-#   pivot_longer(
-#     cols = c(AIC, BIC),
-#     names_to = "Criterion",
-#     values_to = "Value")
-#
-# # line plot of AIC, BIC for different number of latent classes
-# gg <-
-#   ggplot(model_fit, aes(x = Classes, y = Value, color = Criterion, group = Criterion)) +
-#   geom_line(linewidth = 1) +
-#   geom_point(size = 3) +
-#   labs(
-#     x = "Number of Latent Classes",
-#     y = "Criterion Value") +
-#   scale_x_continuous(breaks = unique(model_fit$Classes)) + # ensure all class numbers are ticks
-#   theme_minimal() +
-#   theme(
-#     legend.position = "bottom") +
-#   scale_color_manual(values = c("AIC" = "darkblue", "BIC" = "darkred"))
-#
-# gg
-#
-# ggsave(plot = gg, path = "figures", filename = "nclass_plot_17102025.png",
-#        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+# check different number of latent classes
+check_num_classes <- FALSE
+if (check_num_classes) {
+  model0_4 <- poLCA(form_null, data = data_null, nclass = 4, maxiter = 10000, graphs = TRUE, nrep = 10)
+  model0_5 <- poLCA(form_null, data = data_null, nclass = 5, maxiter = 10000, graphs = TRUE, nrep = 10)
+  model0_6 <- poLCA(form_null, data = data_null, nclass = 6, maxiter = 10000, graphs = TRUE, nrep = 10)
+  model0_7 <- poLCA(form_null, data = data_null, nclass = 7, maxiter = 10000, graphs = TRUE, nrep = 10)
+
+  # decide how many classes?
+
+  model_fit <- data.frame(
+    Classes = c(1, 2, 3, 4, 5, 6),
+    AIC     = c(model0_1$aic,
+                model0_2$aic,
+                model0_3$aic,
+                model0_4$aic,
+                model0_5$aic,
+                model0_6$aic),
+    BIC     = c(model0_1$aic,
+                model0_2$bic,
+                model0_3$bic,
+                model0_4$bic,
+                model0_5$bic,
+                model0_6$bic)) |>
+    pivot_longer(
+      cols = c(AIC, BIC),
+      names_to = "Criterion",
+      values_to = "Value")
+
+  # line plot of AIC, BIC for different number of latent classes
+  gg <-
+    ggplot(model_fit, aes(x = Classes, y = Value, color = Criterion, group = Criterion)) +
+    geom_line(linewidth = 1) +
+    geom_point(size = 3) +
+    labs(
+      x = "Number of Latent Classes",
+      y = "Criterion Value") +
+    scale_x_continuous(breaks = unique(model_fit$Classes)) + # ensure all class numbers are ticks
+    theme_minimal() +
+    theme(
+      legend.position = "bottom") +
+    scale_color_manual(values = c("AIC" = "darkblue", "BIC" = "darkred"))
+
+  gg
+
+  ggsave(plot = gg, path = "figures", filename = "nclass_plot_17102025.png",
+         width = 8, height = 6, units = "in", dpi = 320, bg = "white")
+}
+
+# Capture the Class Definitions ---
+# extract 'probs' (the definition of the classes) directly from output
+# This object contains the exact probability matrices for every class
+master_class_definitions <- model0_3$probs
+
+save(master_class_definitions, file = "output_data/locked_class_defs.RData")
 
 
 # likelihood ratio test
 poLCA.lrt(model0_3, model0_2)
 
-# poLCA.lrt(model0_4, model0_3)
-# poLCA.lrt(model0_5, model0_4)
-# poLCA.lrt(model0_6, model0_5)
-# poLCA.lrt(model0_7, model0_6)
+if(exists("model0_4")) poLCA.lrt(model0_4, model0_3)
+if(exists("model0_5")) poLCA.lrt(model0_5, model0_4)
+if(exists("model0_6")) poLCA.lrt(model0_6, model0_5)
+if(exists("model0_7")) poLCA.lrt(model0_7, model0_6)
 
 lapply(model0_3$probs, round, 2)
 
@@ -129,17 +142,22 @@ save(data_null, file = "output_data/lca_no_covariates_17102025.RData")
 
 # pretty table ---
 
-tidy_probs <- function(mat, var_name) {
+class_shares <- round(model0_3$P * 100, 1)
+
+tidy_probs <- function(mat, var_name, shares) {
   as.data.frame(mat) %>%
-    mutate(Class = paste("Class", row_number()),
-           Variable = var_name) %>%
+    mutate(
+      # Creates a label like "Class 1 (35.2%)"
+      Class = paste0("Class ", row_number(), " (", shares[row_number()], "%)"),
+      Variable = var_name
+    ) %>%
     select(Variable, Class, everything())
 }
 
 df_plot <- bind_rows(
-  tidy_probs(model0_3$probs$vacc_eff, "Vaccine Efficacy"),
-  tidy_probs(model0_3$probs$concerned, "Concerned"),
-  tidy_probs(model0_3$probs$vacc_important, "Vaccine Importance")
+  tidy_probs(model0_3$probs$vacc_eff, "Vaccine Efficacy", class_shares),
+  tidy_probs(model0_3$probs$concerned, "Concerned", class_shares),
+  tidy_probs(model0_3$probs$vacc_important, "Vaccine Importance", class_shares)
 )
 
 profiles_tab <-
@@ -185,16 +203,16 @@ entropy_score <- calc_entropy(model0_3)  # 0.84 so not bad
 print(paste("Entropy:", round(entropy_score, 3)))
 # If this is < 0.90, consider one-step approach
 
-# multinomial regression relative to baseline
 
-# Helper function to print poLCA regression results with stars
+# --- multinomial regression relative to baseline ---
+
+# helper function to print poLCA regression results with stars
 print_poLCA_stars <- function(model) {
   # 1. Get coefficients and standard errors
   # poLCA drops Class 1 (reference), so Col 1 = Class 2, Col 2 = Class 3, etc.
   coeffs <- model$coeff
   se <- model$coeff.se
 
-  # 2. Loop through each column in the matrix
   for(i in 1:ncol(coeffs)) {
 
     # Calculate the Class Label (Column 1 is actually Class 2, etc.)
@@ -210,7 +228,7 @@ print_poLCA_stars <- function(model) {
                            ifelse(p_val < 0.05, "*",
                                   ifelse(p_val < 0.1, ".", ""))))
 
-    # Create the clean dataframe
+    # clean dataframe
     results <- data.frame(
       Estimate = round(coeffs[, i], 3),
       Std.Error = round(se[, i], 3),
@@ -227,10 +245,11 @@ print_poLCA_stars <- function(model) {
   }
 }
 
-# deal with separation
+
+# deal with separation by collapsing groups
 data_3step <- data0 |>
   filter(marital_status != "blank") |>
-  # ethnicity_grp != "Prefer not to say"
+         # ethnicity_grp != "Prefer not to say") |>
   mutate(
     marital_status =
       fct_collapse(marital_status,
@@ -241,21 +260,99 @@ data_3step <- data0 |>
   ) |>
   droplevels() #
 
+# formula
 form_cov <- cbind(vacc_eff, concerned, vacc_important) ~
   Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household
 
-model_cov <- poLCA(form_cov, data = data_3step, nclass = 3, nrep = 10) #probs.start = saved_start_probs_cov
+# model_cov <- poLCA(
+#   form_cov,
+#   data = data_3step,
+#   nclass = 3,
+#   verbose = FALSE,
+#   nrep = 10) #probs.start = saved_start_probs_cov
+
+# for fixed starting probs
+model_cov <- poLCA(
+  form_cov,
+  data = data_3step,
+  nclass = 3,
+  probs.start = master_class_definitions,
+  nrep = 1, # Only need 1 rep because we are giving it the "correct" answer to start with
+  maxiter = 1000,
+  verbose = FALSE
+)
 
 print_poLCA_stars(model_cov)
 
+# --- class table ---
 
-# binary logistic regression (vs everyone) ---
-# classify-analyse approach
+# We use colMeans of the posterior because class probabilities vary per person now
+class_shares <- round(colMeans(model_cov$posterior) * 100, 1)
 
-# 1. Extract class membership from basic model
-data_3step$predicted_class <- model0_3$predclass
+# 2. Define Custom Names for the Classes (Order 1, 2, 3)
+# class_names <- c("Believers", "Disengaged", "Skeptical")
+class_names <- c("", "", "")
 
-# 2. Create a binary variable for specific class care about (e.g., Class 2)
+# 3. Update Helper Function to include Name AND Size
+tidy_probs <- function(mat, var_name, shares, names) {
+  as.data.frame(mat) %>%
+    mutate(
+      # Creates label like: "Class 1: Believers (39.4%)"
+      Class = paste0("Class ", row_number(), ": ", names[row_number()], " (", shares[row_number()], "%)"),
+      Variable = var_name
+    ) %>%
+    select(Variable, Class, everything())
+}
+
+# 4. Extract Probabilities (Pass the 'class_names' vector here)
+df_plot <- bind_rows(
+  tidy_probs(model_cov$probs$vacc_eff, "Vaccine Efficacy", class_shares, class_names),
+  tidy_probs(model_cov$probs$concerned, "Concerned", class_shares, class_names),
+  tidy_probs(model_cov$probs$vacc_important, "Vaccine Importance", class_shares, class_names)
+)
+
+# 5. Create the GT Table
+profiles_tab <-
+  df_plot %>%
+  group_by(Variable) %>%
+  gt() %>%
+  tab_header(
+    title = "Latent Class Profiles"
+  ) %>%
+  fmt_number(columns = starts_with("Pr"), decimals = 3) %>%
+
+  # Label the columns
+  cols_label(
+    `Pr(1)` = "Strongly Disagree",
+    `Pr(2)` = "Tend to disagree",
+    `Pr(3)` = "Don't know",
+    `Pr(4)` = "Neither agree nor disagree",
+    `Pr(5)` = "Tend to agree",
+    `Pr(6)` = "Strongly Agree"
+  ) %>%
+
+  # Move 'Neither' before 'Don't Know'
+  cols_move(
+    columns = `Pr(4)`,
+    after = `Pr(2)`
+  ) %>%
+
+  data_color(
+    columns = starts_with("Pr"),
+    palette = "Blues",
+    domain = c(0, 1)
+  )
+
+profiles_tab
+
+
+# --- binary logistic regression (vs everyone else) ---
+# "classify-analyse" approach
+
+# extract class membership from basic model
+data_3step$predicted_class <- model0_3$predclass[data0$marital_status != "blank"]
+
+# create a binary variable for specific class care about (e.g., Class 2)
 # Returns 1 if Class 2, 0 if Class 1 or 3
 data_3step$is_class_2 <- ifelse(data_3step$predicted_class == 2, 1, 0)
 
@@ -264,26 +361,27 @@ binary_model <- glm(
   data = data_3step, family = "binomial")
 
 summary(binary_model)
-exp(coef(binary_model))  # OR
+exp(coef(binary_model))  # odds-ratio
 
 # plot class 2 predictions ---
 
-# 2. Create a new dataset to "predict" on
+# create a new dataset to "predict" on
 # We vary one but keep other variables constant
 # new_data <- data.frame(age = seq(min(data_3step$Age), max(data_3step$Age), by = 1))
 new_data <- data.frame(age = levels(data_3step$Age))
 
-# 3. Calculate probabilities manually (poLCA doesn't have a 'predict' function for new data)
+# calculate probabilities manually (poLCA doesn't have a 'predict' function for new data)
 # probs <- poLCA.pred(lca_cov, new_data) # NOTE: poLCA doesn't have a native .pred function, we must use the coefficients.
 
 # --- SIMPLIFIED ALTERNATIVE FOR PLOTTING ---
 # just plot existing posterior probabilities against age for specific class
 
 # get probability of being in Class 2 for every person
-class2_prob <- model0_3$posterior[, 2]
+class2_prob <- model0_3$posterior[data0$marital_status != "blank", 2]
 
 covariate_names <-
-  c("Age", "Gender", "social_grade", "ethnicity_grp", "marital_status", "working_status", "parent_guardian", "children_in_household")
+  c("Age", "Gender", "social_grade", "ethnicity_grp", "marital_status",
+    "working_status", "parent_guardian", "children_in_household")
 
 for (cov in covariate_names) {
   plot(data_3step[[cov]], class2_prob,
