@@ -1385,6 +1385,6 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
   )
 ```
 
-```{r gnerate-html, eval=FALSE, echo=FALSE}
+```{r generate-html, eval=FALSE, echo=FALSE}
 rmarkdown::render(here::here("scripts/separate_regression_17102025.Rmd"), output_format = "html_document")
 ```

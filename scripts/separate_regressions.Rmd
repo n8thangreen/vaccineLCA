@@ -511,6 +511,10 @@ The covariates used are
 8.  Parent or guardian dependency age group
 9.  House tenure
 
+```{r common_formula}
+common_formula <- "outcome_variable ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status2 + parent_guardian18 + children_in_household"
+```
+
 ## Vaccinated last year
 
 ```{r vacc_last_yr-fit-regn, fig.height=10, message=FALSE, warning=FALSE}
@@ -1388,6 +1392,6 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
   )
 ```
 
-```{r gnerate-html, eval=FALSE, echo=FALSE}
+```{r generate-html, eval=FALSE, echo=FALSE}
 rmarkdown::render(here::here("scripts/analysis.Rmd"), output_format = "html_document")
 ```
