@@ -1,4 +1,4 @@
-# Vaccine analysis {#vaccine-analysis}
+# Vaccine analysis
 
 As part of the pan-London "Why We Get Vaccinated" campaign conducted a baseline survey of about 2000 people via YouGov. It had both multiple choice questions and open text questions.
 
