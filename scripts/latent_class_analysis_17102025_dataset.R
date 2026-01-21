@@ -23,7 +23,7 @@ set.seed(123)
 # save(saved_start_probs_0, saved_start_probs_cov, file = here::here("data/saved_start_probs"))
 # load(here::here("data/saved_start_probs"))
 
-load(here::here("../data_clean_17102025.RData"))
+load(here::here("../data_clean_wave2.RData"))
 
 # model formula (all variables must be factors or integers)
 # no covariates
@@ -140,6 +140,7 @@ data_null$predclass <- model0_3$predclass
 
 save(data_null, file = "output_data/lca_no_covariates_17102025.RData")
 
+# ----------------
 # pretty table ---
 
 class_shares <- round(model0_3$P * 100, 1)

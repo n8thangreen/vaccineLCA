@@ -1,4 +1,5 @@
 # latent class analysis with vaccine survey data
+# wave 1
 #
 # alternatively, could use
 # brms mixture()? https://arxiv.org/pdf/1905.09501
@@ -13,23 +14,41 @@ library(tidyr)
 library(poLCAExtra)
 library(purrr)
 
+set.seed(123)
 
-load("~/Ysabella/Vaccination data analysis/data_clean.RData")
+load(here::here("../data_clean_wave1.RData"))
 
 # model formula (all variables must be factors or integers)
 # no covariates
 form0 <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ 1
 
-data0 <- data[, c("vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned",
-                  "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status", "house_tenure",
-                  "working_status", "parent_guardian", "children_in_household")]
-# NAs
+data0 <- data[, c(
+  "vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned",
+  "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status", "house_tenure",
+  "working_status", "parent_guardian", "children_in_household")]
+
+# define consistent factor level order
+new_order <- c(
+  "Strongly disagree",
+  "Tend to disagree",
+  "Don't know",
+  "Neither agree nor disagree",
+  "Tend to agree",
+  "Strongly agree")
+
+data0 <- data0 |>
+  mutate(concerned = fct_relevel(concerned, new_order),
+         vacc_important = fct_relevel(vacc_important, new_order),
+         vacc_eff = fct_relevel(vacc_eff, new_order))
+
+# check NAs
 sapply(data0, FUN = \(x) table(is.na(x)))
 
+data_complete <- na.omit(data[, c(
+  "vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned",
+  "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status", "house_tenure",
+  "working_status", "parent_guardian", "children_in_household")])
 
-data_complete <- na.omit(data[, c("vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned",
-                                  "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status", "house_tenure",
-                                  "working_status", "parent_guardian", "children_in_household")])
 data_null <- data_complete
 
 # fit different number of classes
@@ -85,7 +104,7 @@ model0_3$probs
 data_null$posterior <- model0_3$posterior
 data_null$predclass <- model0_3$predclass
 
-save(data_null, file = "output_data/lca_no_covariates.RData")
+save(data_null, file = "output_data/lca_no_covariates_wave1.RData")
 
 #################################################
 # understand what type of person in each class
@@ -152,6 +171,340 @@ most_frequent_row <- lapply(
 )
 
 most_frequent_row
+
+# ----------------
+# pretty table ---
+
+class_shares <- round(model0_3$P * 100, 1)
+
+tidy_probs <- function(mat, var_name, shares) {
+  as.data.frame(mat) %>%
+    mutate(
+      # Creates a label like "Class 1 (35.2%)"
+      Class = paste0("Class ", row_number(), " (", shares[row_number()], "%)"),
+      Variable = var_name
+    ) %>%
+    select(Variable, Class, everything())
+}
+
+df_plot <- bind_rows(
+  tidy_probs(model0_3$probs$vacc_eff, "Vaccine Efficacy", class_shares),
+  tidy_probs(model0_3$probs$concerned, "Concerned", class_shares),
+  tidy_probs(model0_3$probs$vacc_important, "Vaccine Importance", class_shares),
+  tidy_probs(model0_3$probs$mmr_doses, "MMR Doses", class_shares),
+  tidy_probs(model0_3$probs$vacc_next_yr, "Vaccinate Next Year", class_shares),
+  tidy_probs(model0_3$probs$vacc_last_yr, "Vaccinated Last Year", class_shares)
+)
+
+
+profiles_tab <-
+  df_plot %>%
+  group_by(Variable) %>%
+  gt() %>%
+  tab_header(
+    title = "Latent Class Profile Probabilities") %>%
+  fmt_number(columns = starts_with("Pr"), decimals = 3) %>%
+  cols_label(
+    `Pr(1)` = "Strongly Disagree",
+    `Pr(2)` = "Tend to disagree",
+    `Pr(4)` = "Don't know",
+    `Pr(3)` = "Neither agree nor disagree",
+    `Pr(5)` = "Tend to agree",
+    `Pr(6)` = "Strongly Agree"
+  ) %>%
+  data_color(
+    columns = starts_with("Pr"),
+    palette = "Blues",
+    domain = c(0, 1))
+
+profiles_tab
+
+gtsave(profiles_tab, filename = "tables/profiles_tab_wave1.png")
+
+
+
+#################
+
+###############################################
+# bias-adjusted 3-Step approach
+
+# check class separation ---
+
+#
+calc_entropy <- function(model) {
+  p <- model$posterior
+  # Avoid log(0)
+  entropy <- -sum(p * log(p + 1e-10))
+  # Normalized entropy
+  return(1 - (entropy / (nrow(p) * log(ncol(p)))))
+}
+
+entropy_score <- calc_entropy(model0_3)  # 0.84 so not bad
+print(paste("Entropy:", round(entropy_score, 3)))
+# If this is < 0.90, consider one-step approach
+
+
+# --- multinomial regression relative to baseline ---
+
+# helper function to print poLCA regression results with stars
+print_poLCA_stars <- function(model) {
+  # 1. Get coefficients and standard errors
+  # poLCA drops Class 1 (reference), so Col 1 = Class 2, Col 2 = Class 3, etc.
+  coeffs <- model$coeff
+  se <- model$coeff.se
+
+  for(i in 1:ncol(coeffs)) {
+
+    # Calculate the Class Label (Column 1 is actually Class 2, etc.)
+    class_num <- i + 1
+
+    # Calculate t-values and p-values
+    t_val <- coeffs[, i] / se[, i]
+    p_val <- 2 * (1 - pnorm(abs(t_val)))
+
+    # Create Significance Stars
+    stars <- ifelse(p_val < 0.001, "***",
+                    ifelse(p_val < 0.01, "**",
+                           ifelse(p_val < 0.05, "*",
+                                  ifelse(p_val < 0.1, ".", ""))))
+
+    # clean dataframe
+    results <- data.frame(
+      Estimate = round(coeffs[, i], 3),
+      Std.Error = round(se[, i], 3),
+      t_value = round(t_val, 3),
+      p_value = round(p_val, 4),
+      Signif = stars
+    )
+
+    # Print Header and Table
+    cat(paste0("\n=========================================\n"))
+    cat(paste0("   Class ", class_num, " vs Reference (Class 1) \n"))
+    cat(paste0("=========================================\n"))
+    print(results)
+  }
+}
+
+
+# deal with separation by collapsing groups
+data_3step <- data0 |>
+  filter(marital_status != "blank") |>
+  # ethnicity_grp != "Prefer not to say") |>
+  mutate(
+    marital_status =
+      fct_collapse(marital_status,
+                   "Separated/ Divorced" = c("Separated/ Divorced", "Widowed")),
+    ethnicity_grp =
+      fct_collapse(ethnicity_grp,
+                   "Mixed" = c("Mixed", "Other"))
+  ) |>
+  droplevels() #
+
+# formula
+form_cov <- cbind(vacc_eff, concerned, vacc_important) ~
+  Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household
+
+# model_cov <- poLCA(
+#   form_cov,
+#   data = data_3step,
+#   nclass = 3,
+#   verbose = FALSE,
+#   nrep = 10) #probs.start = saved_start_probs_cov
+
+# for fixed starting probs
+model_cov <- poLCA(
+  form_cov,
+  data = data_3step,
+  nclass = 3,
+  probs.start = master_class_definitions,
+  nrep = 1, # Only need 1 rep because we are giving it the "correct" answer to start with
+  maxiter = 1000,
+  verbose = FALSE
+)
+
+print_poLCA_stars(model_cov)
+
+# --- class table ---
+
+# We use colMeans of the posterior because class probabilities vary per person now
+class_shares <- round(colMeans(model_cov$posterior) * 100, 1)
+
+# 2. Define Custom Names for the Classes (Order 1, 2, 3)
+# class_names <- c("Believers", "Disengaged", "Skeptical")
+class_names <- c("", "", "")
+
+# 3. Update Helper Function to include Name AND Size
+tidy_probs <- function(mat, var_name, shares, names) {
+  as.data.frame(mat) %>%
+    mutate(
+      # Creates label like: "Class 1: Believers (39.4%)"
+      Class = paste0("Class ", row_number(), ": ", names[row_number()], " (", shares[row_number()], "%)"),
+      Variable = var_name
+    ) %>%
+    select(Variable, Class, everything())
+}
+
+# 4. Extract Probabilities (Pass the 'class_names' vector here)
+df_plot <- bind_rows(
+  tidy_probs(model_cov$probs$vacc_eff, "Vaccine Efficacy", class_shares, class_names),
+  tidy_probs(model_cov$probs$concerned, "Concerned", class_shares, class_names),
+  tidy_probs(model_cov$probs$vacc_important, "Vaccine Importance", class_shares, class_names)
+)
+
+# 5. Create the GT Table
+profiles_tab <-
+  df_plot %>%
+  group_by(Variable) %>%
+  gt() %>%
+  tab_header(
+    title = "Latent Class Profiles"
+  ) %>%
+  fmt_number(columns = starts_with("Pr"), decimals = 3) %>%
+
+  # Label the columns
+  cols_label(
+    `Pr(1)` = "Strongly Disagree",
+    `Pr(2)` = "Tend to disagree",
+    `Pr(3)` = "Don't know",
+    `Pr(4)` = "Neither agree nor disagree",
+    `Pr(5)` = "Tend to agree",
+    `Pr(6)` = "Strongly Agree"
+  ) %>%
+
+  # Move 'Neither' before 'Don't Know'
+  cols_move(
+    columns = `Pr(4)`,
+    after = `Pr(2)`
+  ) %>%
+
+  data_color(
+    columns = starts_with("Pr"),
+    palette = "Blues",
+    domain = c(0, 1)
+  )
+
+profiles_tab
+
+
+# --- binary logistic regression (vs everyone else) ---
+# "classify-analyse" approach
+
+# extract class membership from basic model
+data_3step$predicted_class <- model0_3$predclass[data0$marital_status != "blank"]
+
+# create a binary variable for specific class care about (e.g., Class 2)
+# Returns 1 if Class 2, 0 if Class 1 or 3
+data_3step$is_class_2 <- ifelse(data_3step$predicted_class == 2, 1, 0)
+
+binary_model <- glm(
+  is_class_2 ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household,
+  data = data_3step, family = "binomial")
+
+summary(binary_model)
+exp(coef(binary_model))  # odds-ratio
+
+# plot class 2 predictions ---
+
+# create a new dataset to "predict" on
+# We vary one but keep other variables constant
+# new_data <- data.frame(age = seq(min(data_3step$Age), max(data_3step$Age), by = 1))
+new_data <- data.frame(age = levels(data_3step$Age))
+
+# calculate probabilities manually (poLCA doesn't have a 'predict' function for new data)
+# probs <- poLCA.pred(lca_cov, new_data) # NOTE: poLCA doesn't have a native .pred function, we must use the coefficients.
+
+# --- SIMPLIFIED ALTERNATIVE FOR PLOTTING ---
+# just plot existing posterior probabilities against age for specific class
+
+# get probability of being in Class 2 for every person
+class2_prob <- model0_3$posterior[data0$marital_status != "blank", 2]
+
+covariate_names <-
+  c("Age", "Gender", "social_grade", "ethnicity_grp", "marital_status",
+    "working_status", "parent_guardian", "children_in_household")
+
+for (cov in covariate_names) {
+  plot(data_3step[[cov]], class2_prob,
+       xlab = cov,
+       ylab = "Probability of Class 2",
+       col = "lightgrey")
+  # outline = FALSE)  # hides extreme outliers for clarity
+
+  # calculate the MEAN probability for each group
+  group_means <- tapply(class2_prob, data_3step[[cov]], mean)
+
+  # trend line
+  points(group_means,
+         type = "b",
+         pch = 19,
+         col = "red",
+         lwd = 3)
+}
+
+# dont eval
+if (FALSE) {
+
+  # average marginal effects (AME) ---
+
+  ##TODO:
+
+  ## classify-analyse approach
+
+  # 1. Fit regression (Class ~ Demographics)
+  # distinct_classes is hard-coded class assignment from Step 1
+  model <- multinom(predicted_class ~ age + sex + income, data = data_3step)
+
+  # 2. Calculate Average Marginal Effects
+  # "variables" tells R which variable to vary.
+  # "by" tells R to group the output by that variable.
+  avg_predictions <- predictions(
+    model,
+    newdata = datagrid(age = c(20, 30, 40, 50, 60)), # Values want to test
+    by = "age" # Average over everything else, but group by age
+  )
+  print(avg_predictions)
+
+  ## Manual Way (Using poLCA directly) ##
+
+  # Class Probabilities from poLCA parameters
+  get_poLCA_prob <- function(model, newdata) {
+    # 1. Get coefficients (matrix where cols = classes, rows = covariates)
+    # Note: poLCA drops Class 1 coefs (they are 0), so we must add them back
+    betas <- model$coeff
+    betas <- cbind(0, betas) # Add Class 1 (Baseline = 0)
+
+    # 2. Build the Model Matrix (handle intercept and factors automatically)
+    # We use the formula from the model to ensure data matches
+    X_mat <- model.matrix(model$formula, data = newdata)
+
+    # 3. Calculate Log-Odds (Matrix Multiplication)
+    logits <- X_mat %*% betas
+
+    # 4. Convert to Probabilities (Softmax function)
+    exp_logits <- exp(logits)
+    probs <- exp_logits / rowSums(exp_logits)
+
+    return(probs)
+  }
+
+  # HOW TO USE IT FOR MARGINAL EFFECTS ---
+
+  # 1. Define the counterfactual scenario (e.g., Everyone is Age 30)
+  # create a copy of your real data
+  scenario_age_30 <- data_3step
+  # but force everyone's age to be 30
+  scenario_age_30$age <- 30
+
+  # 2. Calculate probabilities for this scenario using the function above
+  probs_30 <- get_poLCA_prob(lca_model, scenario_age_30)
+
+  # 3. Average the probabilities (Marginalize)
+  # This gives you the Average Probability of Class 2 if everyone was 30
+  avg_prob_class2 <- mean(probs_30[, 2])
+
+  print(paste("Average Probability of Class 2 at Age 30:", round(avg_prob_class2, 3)))
+}
+
 
 #####################
 # include covariates
@@ -250,7 +603,7 @@ ggsave(plot = gg2, path = "figures", filename = "pred_effect_2step_plot.png",
 save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
 
 
-## marginal effect forest plot
+## marginal effect forest plot ---
 
 eff_list <- allEffects(mod = res_2step)
 
