@@ -114,7 +114,7 @@ data <- vaccine_survey |>
          Ethnicity = "Ethnicity...3") |>
   
   mutate(Age = factor(Age, levels = c("18-24", "25-34", "35-44", "45-54", "55+")),  #, ordered = TRUE
-         Gender = as.factor(Gender)) |> 
+         Gender = factor(Gender, levels = c("Female", "Male"))) |> 
   
   # social grade:
   # ABC1: more affluent or middle-class groups (Grades A, B, and C1)
@@ -135,21 +135,29 @@ data <- vaccine_survey |>
     #   TRUE ~ as.character(house_tenure) # keep all other levels as they are
     # ),
 
-    Age45 = case_when(
-      Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
-      Age %in% c("45-54", "55+") ~ "45+",
-      TRUE ~ as.character(Age)
+    Age45 = factor(
+      case_when(
+        Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
+        Age %in% c("45-54", "55+") ~ "45+",
+        TRUE ~ as.character(Age)
+      ),
+      levels = c("under 45", "45+")
     ),
-
-    working_status2 = case_when(
-      working_status %in% c("Working full time", "Working part time") ~ "Working",
-      TRUE ~ as.character(working_status)
+    
+    working_status2 = factor(
+      case_when(
+        working_status %in% c("Working full time", "Working part time") ~ "Working",
+        TRUE ~ as.character(working_status)
+      ),
+      levels = c("Working", "Full time student", "Retired", "Unemployed", "Not working/ Other")
     ),
-
-    parent_guardian18 = case_when(
-      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
-      # parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "over 18",
-      TRUE ~ as.character(parent_guardian)
+    
+    parent_guardian18 = factor(
+      case_when(
+        parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
+        TRUE ~ as.character(parent_guardian)
+      ),
+      levels = c("18 and under", "Over 18 years", "Not parent/ guardian")
     )
   )
 ```
@@ -175,7 +183,7 @@ data <- data |>
 ```
 
 ```{r save-clean-data}
-save(data, file = here::here("../data_clean_17102025.RData"))
+save(data, file = here::here("../data_clean_wave2.RData"))
 ```
 
 # Empirical analysis

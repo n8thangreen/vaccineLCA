@@ -138,24 +138,33 @@ data <- vaccine_survey |>
     #   house_tenure %in% c("Neither I live with my parents, family or friends but pay some rent to them", "Neither I live rent-free with my parents, family or friends") ~ "Friends / family",
     #   TRUE ~ as.character(house_tenure) # keep all other levels as they are
     # ),
-
-    Age45 = case_when(
-      Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
-      Age %in% c("45-54", "55+") ~ "45+",
-      TRUE ~ as.character(Age)
+    
+    Age45 = factor(
+      case_when(
+        Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
+        Age %in% c("45-54", "55+") ~ "45+",
+        TRUE ~ as.character(Age)
+      ),
+      levels = c("under 45", "45+")
     ),
-
-    working_status2 = case_when(
-      working_status %in% c("Working full time", "Working part time") ~ "Working",
-      TRUE ~ as.character(working_status)
+    
+    working_status2 = factor(
+      case_when(
+        working_status %in% c("Working full time", "Working part time") ~ "Working",
+        TRUE ~ as.character(working_status)
+      ),
+      levels = c("Working", "Full time student", "Retired", "Unemployed", "Not working/ Other")
     ),
-
-    parent_guardian18 = case_when(
-      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
-      # parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "over 18",
-      TRUE ~ as.character(parent_guardian)
+    
+    parent_guardian18 = factor(
+      case_when(
+        parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
+        TRUE ~ as.character(parent_guardian)
+      ),
+      levels = c("18 and under", "Over 18 years", "Not parent/ guardian")
     )
   )
+
 # other demographic variables:
 #   "Facebook", "X", "LinkedIn", "Pinterest", "Instagram", "Snapchat", "TikTok", "Facebook Messenger", "WhatsApp", "Skype"
 #   "Gross household income", "Gross personal income"
@@ -170,7 +179,7 @@ Ethnicity was not included in the main data extract as so we need to add it in s
 
 # load data
 data_ethnicity <- readxl::read_xlsx(
-  here::here("../data/7-2025/SAV for LBON (Vaccine survey) 31 4.7.2025 - LABEL.xlsx"), sheet = "single-header")
+  here::here("../data/08-2024/SAV for LBON (Vaccine survey) 31 4.7.2025 - LABEL.xlsx"), sheet = "single-header")
 
 data$ethnicity <- data_ethnicity$Ethnicity
 data$weight <- data_ethnicity$weight
@@ -195,7 +204,7 @@ data <- data |>
 ```
 
 ```{r save-clean-data}
-save(data, file = here::here("../data_clean.RData"))
+save(data, file = here::here("../data_clean_wave1.RData"))
 ```
 
 # Empirical analysis
