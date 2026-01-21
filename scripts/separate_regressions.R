@@ -23,7 +23,7 @@ library(sjPlot)
 library(dotwhisker)
 library(broom)
 
-vaccine_survey <- read_csv(here::here("../Vaccine Survey.csv"))
+vaccine_survey <- read_csv(here::here("../data/08-2024/Vaccine Survey.csv"))
 
 data <- vaccine_survey |>
   mutate(vacc_last_yr = as.factor(`Received flu vaccine last winter`),

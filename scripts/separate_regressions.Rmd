@@ -61,7 +61,7 @@ The data is formatted with possible survey response as column headings and eithe
 We also clean and shorten text and convert to factors.
 
 ```{r load-data, message=FALSE, warning=FALSE}
-vaccine_survey <- read_csv(here::here("../data/07-2025/Vaccine Survey.csv"))
+vaccine_survey <- read_csv(here::here("../data/08-2024/Vaccine Survey.csv"))
 ```
 
 ```{r data-clean, message=FALSE, warning=FALSE}
