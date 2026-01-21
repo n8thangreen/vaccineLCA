@@ -6,7 +6,7 @@ editor_options:
   chunk_output_type: console
 ---
 
-# WWGV survey regression analysis
+# WWGV survey regression analysis (second wave)
 
 This document investigates the effect of covariates on the responses given in the Camden vaccine Why We Get Vaccinated (WWGV) October 2025 survey using generalised linear regression.
 
@@ -16,7 +16,7 @@ We have taken binary valued outcomes from the survey and used with logistic regr
 knitr::opts_chunk$set(echo = FALSE)
 ```
 
-```{r message=FALSE, warning=FALSE}
+```{r load-libraries, message=FALSE, warning=FALSE}
 library(readr)
 library(dplyr)
 library(forcats)
@@ -32,6 +32,7 @@ library(tidyr)
 ```
 
 ```{r select-questions-eval}
+# which outcomes to include in analysis
 eval_concerned      <- TRUE
 eval_vacc_important <- TRUE
 eval_vacc_eff       <- TRUE
@@ -50,7 +51,7 @@ We also clean and shorten text and convert to factors.
 vaccine_survey <- read_csv(here::here("../data/10-2025/SAV for UON (Vaccination) 36 17.10.2025 - LABEL.csv"))
 ```
 
-Some of the variable and questions are missing from the first sruvey in this data set so I've commented them out for now.
+Some of the variable and questions are missing from the first survey in this data set so I've commented them out for now.
 
 ```{r data-clean, message=FALSE, warning=FALSE}
 data <- vaccine_survey |>
@@ -89,7 +90,8 @@ data <- vaccine_survey |>
          parent_guardian = factor(parent_guardian, levels = 
                                     c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years", "Over 18 years", "Not parent/ guardian"))) |>
 
-  ##TODO: missing  
+  ##TODO: missing house_tenure
+  #
   # # add a house tenure blank label
   # mutate(house_tenure = ifelse(is.na(`House Tenure`), "blank", `House Tenure`),
   #        house_tenure = iconv(house_tenure, from = "", to = "UTF-8", sub = ""),
@@ -123,7 +125,7 @@ data <- vaccine_survey |>
          marital_status = factor(marital_status, levels =
            c("Married/ Civil Partnership", "Living as married", "Never Married", "Separated/ Divorced", "Widowed", "blank"))) |> 
 
-  # group some level to deal with separation in mode- fits ---
+  # group some level to deal with separation in model fits ---
   
   mutate(
     # house_tenure = case_when(

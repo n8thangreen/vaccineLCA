@@ -8,7 +8,7 @@ editor_options:
 
 <!-- ioslides_presentation: default -->
 
-# Vaccine survey regression analysis
+# WWGV survey regression analysis (first wave)
 
 This document investigates the effect of covariates on the responses given in the Camden vaccine survey using generalised linear regression. This aims to answer questions such as
 
@@ -29,7 +29,7 @@ We have taken binary valued outcomes from the survey and used with logistic regr
 knitr::opts_chunk$set(echo = FALSE)
 ```
 
-```{r message=FALSE, warning=FALSE}
+```{r load-libraries, message=FALSE, warning=FALSE}
 library(readr)
 library(dplyr)
 library(forcats)
@@ -44,13 +44,24 @@ library(kableExtra)
 library(tidyr)
 ```
 
+```{r select-questions-eval}
+# which outcomes to include in analysis
+eval_concerned      <- TRUE
+eval_vacc_important <- TRUE
+eval_vacc_eff       <- TRUE
+eval_vacc_last_yr   <- FALSE
+eval_vacc_next_yr   <- FALSE
+eval_campaign_hear  <- FALSE
+eval_mmr_doses      <- FALSE
+```
+
 ## Data cleaning
 
 The data is formatted with possible survey response as column headings and either selected or empty. We need to combine these columns in to a single covariate column.
 We also clean and shorten text and convert to factors.
 
 ```{r load-data, message=FALSE, warning=FALSE}
-vaccine_survey <- read_csv(here::here("../Vaccine Survey.csv"))
+vaccine_survey <- read_csv(here::here("../data/07-2025/Vaccine Survey.csv"))
 ```
 
 ```{r data-clean, message=FALSE, warning=FALSE}
@@ -106,7 +117,7 @@ data <- vaccine_survey |>
                                  c("Own outright", "Own with a mortgage", "Rent-free", "Rent from a housing association", "Rent from a private landlord", "Rent from my local authority", "Family/ friends but pay rent", "Shared ownership scheme", "Other", "blank"))) |>
                                                             
   mutate(Age = factor(Age, levels = c("18-24", "25-34", "35-44", "45-54", "55+")),  #, ordered = TRUE
-         Gender = as.factor(Gender)) |> 
+         Gender = factor(Gender, levels = c("Female", "Male"))) |> 
   
   # social grade:
   # ABC1: more affluent or middle-class groups (Grades A, B, and C1)
@@ -118,7 +129,7 @@ data <- vaccine_survey |>
            c("Married/ Civil Partnership", "Living as married", "Never Married", "Separated/ Divorced", "Widowed", "blank"))) |> 
   ##TODO: why are there 41 NAs?
 
-  # group some level to deal with separation in mode- fits ---
+  # group some level to deal with separation in model fits ---
   
   mutate(
     # house_tenure = case_when(
