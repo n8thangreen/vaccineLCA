@@ -51,48 +51,7 @@ data_harmonised <- data |>
     Age, Gender, social_grade, ethnicity_grp, marital_status,
     working_status, parent_guardian, children_in_household
     # NOTE: 'house_tenure' is excluded as it is missing in Year 2
-  ) |>
-
-  # A. FORCE FACTOR LEVELS (Crucial for comparison)
-  mutate(
-    vacc_eff = factor(vacc_eff, levels = new_order),
-    concerned = factor(concerned, levels = new_order),
-    vacc_important = factor(vacc_important, levels = new_order)
-  ) |>
-
-  # B. APPLY COVARIATE GROUPING (Matching Year 2 logic)
-  mutate(
-    # Collapse Marital Status
-    marital_status = fct_collapse(marital_status,
-                                  "Separated/ Divorced" = c("Separated/ Divorced", "Widowed")),
-
-    # Collapse Ethnicity
-    ethnicity_grp = fct_collapse(ethnicity_grp,
-                                 "Mixed" = c("Mixed", "Other")),
-
-    # Collapse Working Status (Full/Part time -> "Working")
-    working_status_grouped = case_when(
-      working_status %in% c("Working full time", "Working part time") ~ "Working",
-      TRUE ~ as.character(working_status)
-    ),
-
-    # Collapse Parent Age (All under 18 -> "18 and under")
-    parent_guardian_grouped = case_when(
-      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
-      TRUE ~ as.character(parent_guardian)
-    ),
-
-    # Recode Age (Optional: matches Year 2 'Age45' logic if needed, keeping standard 5 bands for now)
-    Age_grouped = case_when(
-      Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
-      Age %in% c("45-54", "55+") ~ "45+",
-      TRUE ~ as.character(Age)
-    )
-  ) |>
-
-  # Remove rows with NAs in the specific columns we use
-  na.omit()
-
+  )
 
 # 3. STEP 1: DEFINE THE CLASSES (MEASUREMENT MODEL) ----------------------------
 # We fit the model using ONLY the manifest variables first.

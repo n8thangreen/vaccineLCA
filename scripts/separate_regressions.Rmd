@@ -61,150 +61,16 @@ The data is formatted with possible survey response as column headings and eithe
 We also clean and shorten text and convert to factors.
 
 ```{r load-data, message=FALSE, warning=FALSE}
-vaccine_survey <- read_csv(here::here("../data/08-2024/Vaccine Survey.csv"))
+vaccine_survey_raw <- readxl::read_xlsx(
+  here::here("../data/08-2024/SAV for LBON (Vaccine survey) 31 4.7.2025 - LABEL.xlsx"), sheet = "single-header")
 ```
 
 ```{r data-clean, message=FALSE, warning=FALSE}
-data <- vaccine_survey |>
-  # answers to questions
-  mutate(
-    `Oldest child received MMR doses` = ifelse(is.na(`Oldest child received MMR doses`), "Not parent", `Oldest child received MMR doses`),
-    #
-    vacc_last_yr = as.factor(`Received flu vaccine last winter`),    # NLV_Q2
-    vacc_next_yr = as.factor(`Flu vaccine likelihood in next year`), # NLV_Q3
-    mmr_doses = as.factor(`Oldest child received MMR doses`),        # NLV_Q5
-    vacc_eff = as.factor(`Vaccines are effective`),                  # NLV_Q6_1
-    concerned = as.factor(`I am concerned about serious adverse effects (i.e. negative side effects or unwanted results) of vaccines`), # NLV_Q6_2
-    vacc_important = factor(`Childhood vaccines are important for a child's health`),  # NNLV_Q6_3
-    negative_hear = `Not applicable - I've only heard negative comments about one or more of these campaigns`) |>  # NLV_Q8a
-  
-  # combine working status to single column
-  mutate(across(c("Working full time", "Working part time", "Full time student", "Retired", "Unemployed", "Not working/ Other"),
-                ~ if_else(.x %in% c("y", "selected"), cur_column(), NA_character_))) %>%
-  mutate(working_status = coalesce(`Working full time`, `Working part time`, `Full time student`, `Retired`, `Unemployed`, `Not working/ Other`),
-         working_status = factor(working_status, levels = 
-                              c("Working full time", "Working part time", "Full time student", "Not working/ Other", "Retired", "Unemployed"))) |>
-  
-  # combine children in household to single column
-  mutate(across(c("0", "1", "2", "3+", "Refused"),
-                ~ if_else(.x %in% c("y", "selected"), cur_column(), NA_character_))) %>%
-  mutate(children_in_household = coalesce(`0`, `1`, `2`, `3+`, `Refused`),
-         children_in_household = as.factor(children_in_household)) |>
-  
-  # combine parent or guardian to single column
-  mutate(across(c("Not parent/ guardian", "4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years", "18 years and under", "Over 18 years"),
-                ~ if_else(.x %in% c("y", "selected"), cur_column(), NA_character_))) %>%
-  mutate(parent_guardian = coalesce(`Not parent/ guardian`, `4 years and under`, `5 to 11 years`, `12 to 16 years`, `17 to 18 years`, `18 years and under`, `Over 18 years`),
-         parent_guardian = factor(parent_guardian, levels = 
-                                    c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years", "Over 18 years", "Not parent/ guardian"))) |>
-  
-  # add a house tenure blank label
-  mutate(house_tenure = ifelse(is.na(`House Tenure`), "blank", `House Tenure`),
-         house_tenure = iconv(house_tenure, from = "", to = "UTF-8", sub = ""),
-         house_tenure = gsub(x = house_tenure, pattern = "[^[:print:]]", replacement = ""),  # remove non-printable chars
-         house_tenure = gsub(x = house_tenure, pattern = "\\?\\? ", replacement = "")) |> 
-  
-  # clean house tenure to shorter categories
-  mutate(house_tenure =
-           case_match(
-             house_tenure,
-             "Neither I live rent-free with my parents, family or friends" ~ "Rent-free",
-             "Neither I live with my parents, family or friends but pay some rent to them" ~ "Family/ friends but pay rent",
-             "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)" ~
-               "Shared ownership scheme",
-             .default = house_tenure),
-         house_tenure = factor(house_tenure, levels = 
-                                 c("Own outright", "Own with a mortgage", "Rent-free", "Rent from a housing association", "Rent from a private landlord", "Rent from my local authority", "Family/ friends but pay rent", "Shared ownership scheme", "Other", "blank"))) |>
-                                                            
-  mutate(Age = factor(Age, levels = c("18-24", "25-34", "35-44", "45-54", "55+")),  #, ordered = TRUE
-         Gender = factor(Gender, levels = c("Female", "Male"))) |> 
-  
-  # social grade:
-  # ABC1: more affluent or middle-class groups (Grades A, B, and C1)
-  # C2DE: less affluent or working-class groups (Grades C2, D, and E)
-  mutate(social_grade = ifelse(`Social Grade` == "ABC1", "High", "Low")) |> 
-  mutate(marital_status = `Marital Status`,
-         marital_status = ifelse(is.na(marital_status), "blank", marital_status),
-         marital_status = factor(marital_status, levels =
-           c("Married/ Civil Partnership", "Living as married", "Never Married", "Separated/ Divorced", "Widowed", "blank"))) |> 
-  ##TODO: why are there 41 NAs?
-
-  # group some level to deal with separation in model fits ---
-  
-  mutate(
-    # house_tenure = case_when(
-    #   house_tenure %in% c("Own outright", "Own with a mortgage", "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)") ~ "Owns",
-    #   house_tenure %in% c("Rent from a private landlord", "Rent from my local authority", "Rent from a housing association") ~ "Rents",
-    #   house_tenure %in% c("Neither I live with my parents, family or friends but pay some rent to them", "Neither I live rent-free with my parents, family or friends") ~ "Friends / family",
-    #   TRUE ~ as.character(house_tenure) # keep all other levels as they are
-    # ),
-    
-    Age45 = factor(
-      case_when(
-        Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
-        Age %in% c("45-54", "55+") ~ "45+",
-        TRUE ~ as.character(Age)
-      ),
-      levels = c("under 45", "45+")
-    ),
-    
-    working_status2 = factor(
-      case_when(
-        working_status %in% c("Working full time", "Working part time") ~ "Working",
-        TRUE ~ as.character(working_status)
-      ),
-      levels = c("Working", "Full time student", "Retired", "Unemployed", "Not working/ Other")
-    ),
-    
-    parent_guardian18 = factor(
-      case_when(
-        parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
-        TRUE ~ as.character(parent_guardian)
-      ),
-      levels = c("18 and under", "Over 18 years", "Not parent/ guardian")
-    )
+vaccine_survey <- 
+  process_survey_wave(
+    survey_data = vaccine_survey_raw,
+    output_path = here("data_clean_wave1.RData")
   )
-
-# other demographic variables:
-#   "Facebook", "X", "LinkedIn", "Pinterest", "Instagram", "Snapchat", "TikTok", "Facebook Messenger", "WhatsApp", "Skype"
-#   "Gross household income", "Gross personal income"
-```
-
-Ethnicity was not included in the main data extract as so we need to add it in separately.
-
-```{r add-ethnicity, message=FALSE, warning=FALSE}
-# assume the two data sets are in the same order!
-# otherwise its tricky to match because there's no patient ID in the vaccine slice data set
-##TODO: just use this data set from the start
-
-# load data
-data_ethnicity <- readxl::read_xlsx(
-  here::here("../data/08-2024/SAV for LBON (Vaccine survey) 31 4.7.2025 - LABEL.xlsx"), sheet = "single-header")
-
-data$ethnicity <- data_ethnicity$Ethnicity
-data$weight <- data_ethnicity$weight
-
-# standard top-level categories used by the UK's Office for National Statistics (ONS) for England and Wales
-# "5+1" classification system (the "+1" referring to the "Prefer not to say" or non-response category)
-data <- data |> 
-  mutate(ethnicity_grp = case_when(
-    ethnicity %in% c("English / Welsh / Scottish / Northern Irish / British", "Irish",
-                     "Gypsy or Irish Traveller", "Any other White background") ~ "White",
-    ethnicity %in% c("Indian", "Pakistani", "Bangladeshi", "Chinese",
-                     "Any other Asian background") ~ "Asian",
-    ethnicity %in% c("African", "Caribbean",
-                     "Any other Black / African / Caribbean background") ~ "Black",
-    ethnicity %in% c("White and Black Caribbean", "White and Black African", "White and Asian",
-                     "Any other Mixed / Multiple ethnic background") ~ "Mixed",
-    ethnicity %in% c("Arab", "Any other ethnic group") ~ "Other",
-    ethnicity == "Prefer not to say" ~ "Prefer not to say",
-    TRUE ~ "Unknown"),
-    ethnicity_grp = as.factor(ethnicity_grp),
-    ethnicity_grp = relevel(ref = "White", ethnicity_grp))
-```
-
-```{r save-clean-data}
-save(data, file = here::here("../data_clean_wave1.RData"))
 ```
 
 # Empirical analysis

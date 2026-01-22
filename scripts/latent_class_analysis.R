@@ -520,38 +520,12 @@ data_cov <- data_null
 data_cov$predclass <- factor(data_cov$predclass)
 
 # form_2step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status"
-form_2step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
-## simplify merge data groups
-
+# use simplified merge data groups
 # otherwise strong separation
 
-data_recoded <- data_cov |>
-  mutate(
-    house_tenure = case_when(
-      house_tenure %in% c("Own outright", "Own with a mortgage", "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)") ~ "Owns",
-      house_tenure %in% c("Rent from a private landlord", "Rent from my local authority", "Rent from a housing association") ~ "Rents",
-      house_tenure %in% c("Neither I live with my parents, family or friends but pay some rent to them", "Neither I live rent-free with my parents, family or friends") ~ "Friends / family",
-      TRUE ~ as.character(house_tenure) # keep all other levels as they are
-    ),
-
-    Age = case_when(
-      Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
-      Age %in% c("45-54", "55+") ~ "45+",
-      TRUE ~ as.character(Age)
-    ),
-
-    working_status = case_when(
-      working_status %in% c("Working full time", "Working part time") ~ "Working",
-      TRUE ~ as.character(working_status)
-    ),
-
-    parent_guardian = case_when(
-      parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
-      # parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "over 18",
-      TRUE ~ as.character(parent_guardian)
-    )
-  )
+form_2step <- "predclass ~ Age_Group_Binary + Gender + social_grade + ethnicity_grp + marital_status +
+                           house_tenure_grouped + working_status_grouped + parent_guardian_grouped + children_in_household"
 
 # res_2step <- multinom(form_2step, data = data_cov)
 res_2step <- multinom(form_2step, data = data_recoded)
@@ -566,15 +540,15 @@ gtsummary::tbl_regression(res_2step, exponentiate = TRUE) |>
 # effect plots (averaged over non-focal covariates)
 plot(Effect(focal.predictors = "social_grade", mod = res_2step))
 plot(Effect(focal.predictors = "Gender", mod = res_2step))
-plot(Effect(focal.predictors = "Age", mod = res_2step))
+plot(Effect(focal.predictors = "Age_Group_Binary", mod = res_2step))
 plot(Effect(focal.predictors = "ethnicity_grp", mod = res_2step))
 
 plot(allEffects(mod = res_2step), main = "")
 
 # predicted probabilities across age, social grades
-preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "social_grade"))
-# preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "Gender"))
-# preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "ethnicity_grp"))
+preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age_Group_Binary [all]", "social_grade"))
+# preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age_Group_Binary [all]", "Gender"))
+# preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age_Group_Binary [all]", "ethnicity_grp"))
 
 # # ggeffects version
 # plot(preds_cov) +
