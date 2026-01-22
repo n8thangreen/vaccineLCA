@@ -49,8 +49,3 @@ The project identifies distinct groups of people based on five key indicators:
 4. Belief in vaccine effectiveness.
 5. Concern regarding adverse effects.
 
-
-
-```
-
-```
