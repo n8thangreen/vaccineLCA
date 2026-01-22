@@ -34,6 +34,9 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
       rename(concerned_raw = `I am concerned about serious adverse effects (i.e. negative side effects or unwanted results) of vaccines`)
   }
 
+  likert_order <- c("Strongly disagree", "Tend to disagree", "Don't know",
+                    "Neither agree nor disagree", "Tend to agree", "Strongly agree")
+
   # 4. Main Cleaning Pipeline
   data <- data |>
     mutate(
@@ -46,9 +49,12 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
       vacc_last_yr = as.factor(`Received flu vaccine last winter`),
       vacc_next_yr = as.factor(`Flu vaccine likelihood in next year`),
       mmr_doses = as.factor(`Oldest child received MMR doses`),
-      vacc_eff = as.factor(`Vaccines are effective`),
-      concerned = as.factor(concerned_raw),
-      vacc_important = factor(`Childhood vaccines are important for a child's health`),
+
+
+      # Likert Scales
+      vacc_eff = factor(`Vaccines are effective`, levels = likert_order),
+      concerned = factor(concerned_raw, levels = likert_order),
+      vacc_important = factor(`Childhood vaccines are important for a child's health`, levels = likert_order),
 
       # Handle 'negative_hear' (Wave 1 specific)
       negative_hear = if("Not applicable - I've only heard negative comments about one or more of these campaigns" %in% names(.))
@@ -127,6 +133,14 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
   # 7. Global Variable Creation
   data <- data |>
     mutate(
+      # collapsed Marital Status
+      marital_collapsed = fct_collapse(marital_status,
+                                       "Separated/Divorced" = c("Separated/ Divorced", "Widowed")),
+      # collapsed Ethnicity
+      ethnicity_collapsed = if("ethnicity_grp" %in% names(data)) {
+        fct_collapse(ethnicity_grp, "Mixed" = c("Mixed", "Other"))
+      } else { NA },
+
       Age_Group_Binary = factor(case_when(
         Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
         Age %in% c("45-54", "55+") ~ "45+",

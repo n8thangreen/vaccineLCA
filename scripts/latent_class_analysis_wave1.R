@@ -27,20 +27,6 @@ data0 <- data[, c(
   "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status", "house_tenure",
   "working_status", "parent_guardian", "children_in_household")]
 
-# define consistent factor level order
-new_order <- c(
-  "Strongly disagree",
-  "Tend to disagree",
-  "Don't know",
-  "Neither agree nor disagree",
-  "Tend to agree",
-  "Strongly agree")
-
-data0 <- data0 |>
-  mutate(concerned = fct_relevel(concerned, new_order),
-         vacc_important = fct_relevel(vacc_important, new_order),
-         vacc_eff = fct_relevel(vacc_eff, new_order))
-
 # check NAs
 sapply(data0, FUN = \(x) table(is.na(x)))
 
@@ -177,16 +163,6 @@ most_frequent_row
 
 class_shares <- round(model0_3$P * 100, 1)
 
-tidy_probs <- function(mat, var_name, shares) {
-  as.data.frame(mat) %>%
-    mutate(
-      # Creates a label like "Class 1 (35.2%)"
-      Class = paste0("Class ", row_number(), " (", shares[row_number()], "%)"),
-      Variable = var_name
-    ) %>%
-    select(Variable, Class, everything())
-}
-
 df_plot <- bind_rows(
   tidy_probs(model0_3$probs$vacc_eff, "Vaccine Efficacy", class_shares),
   tidy_probs(model0_3$probs$concerned, "Concerned", class_shares),
@@ -230,15 +206,6 @@ gtsave(profiles_tab, filename = "tables/profiles_tab_wave1.png")
 
 # check class separation ---
 
-#
-calc_entropy <- function(model) {
-  p <- model$posterior
-  # Avoid log(0)
-  entropy <- -sum(p * log(p + 1e-10))
-  # Normalized entropy
-  return(1 - (entropy / (nrow(p) * log(ncol(p)))))
-}
-
 entropy_score <- calc_entropy(model0_3)  # 0.84 so not bad
 print(paste("Entropy:", round(entropy_score, 3)))
 # If this is < 0.90, consider one-step approach
@@ -246,63 +213,15 @@ print(paste("Entropy:", round(entropy_score, 3)))
 
 # --- multinomial regression relative to baseline ---
 
-# helper function to print poLCA regression results with stars
-print_poLCA_stars <- function(model) {
-  # 1. Get coefficients and standard errors
-  # poLCA drops Class 1 (reference), so Col 1 = Class 2, Col 2 = Class 3, etc.
-  coeffs <- model$coeff
-  se <- model$coeff.se
-
-  for(i in 1:ncol(coeffs)) {
-
-    # Calculate the Class Label (Column 1 is actually Class 2, etc.)
-    class_num <- i + 1
-
-    # Calculate t-values and p-values
-    t_val <- coeffs[, i] / se[, i]
-    p_val <- 2 * (1 - pnorm(abs(t_val)))
-
-    # Create Significance Stars
-    stars <- ifelse(p_val < 0.001, "***",
-                    ifelse(p_val < 0.01, "**",
-                           ifelse(p_val < 0.05, "*",
-                                  ifelse(p_val < 0.1, ".", ""))))
-
-    # clean dataframe
-    results <- data.frame(
-      Estimate = round(coeffs[, i], 3),
-      Std.Error = round(se[, i], 3),
-      t_value = round(t_val, 3),
-      p_value = round(p_val, 4),
-      Signif = stars
-    )
-
-    # Print Header and Table
-    cat(paste0("\n=========================================\n"))
-    cat(paste0("   Class ", class_num, " vs Reference (Class 1) \n"))
-    cat(paste0("=========================================\n"))
-    print(results)
-  }
-}
-
-
 # deal with separation by collapsing groups
 data_3step <- data0 |>
   filter(marital_status != "blank") |>
   # ethnicity_grp != "Prefer not to say") |>
-  mutate(
-    marital_status =
-      fct_collapse(marital_status,
-                   "Separated/ Divorced" = c("Separated/ Divorced", "Widowed")),
-    ethnicity_grp =
-      fct_collapse(ethnicity_grp,
-                   "Mixed" = c("Mixed", "Other"))
-  ) |>
   droplevels() #
 
 # formula
 form_cov <- cbind(vacc_eff, concerned, vacc_important) ~
-  Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household
+  Age + Gender + social_grade + ethnicity_collapsed + marital_collapsed + working_status + parent_guardian + children_in_household
 
 # model_cov <- poLCA(
 #   form_cov,
@@ -332,17 +251,6 @@ class_shares <- round(colMeans(model_cov$posterior) * 100, 1)
 # 2. Define Custom Names for the Classes (Order 1, 2, 3)
 # class_names <- c("Believers", "Disengaged", "Skeptical")
 class_names <- c("", "", "")
-
-# 3. Update Helper Function to include Name AND Size
-tidy_probs <- function(mat, var_name, shares, names) {
-  as.data.frame(mat) %>%
-    mutate(
-      # Creates label like: "Class 1: Believers (39.4%)"
-      Class = paste0("Class ", row_number(), ": ", names[row_number()], " (", shares[row_number()], "%)"),
-      Variable = var_name
-    ) %>%
-    select(Variable, Class, everything())
-}
 
 # 4. Extract Probabilities (Pass the 'class_names' vector here)
 df_plot <- bind_rows(

@@ -14,7 +14,6 @@ library(gt)
 library(forcats)
 library(marginaleffects)
 
-
 set.seed(123)
 
 # # assume this is the model with the reproducible order
@@ -35,20 +34,6 @@ data0 <- data[, c(
   # covariates
   "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status",
   "working_status", "parent_guardian", "children_in_household")]
-
-# define consistent factor level order
-new_order <- c(
-  "Strongly disagree",
-  "Tend to disagree",
-  "Don't know",
-  "Neither agree nor disagree",
-  "Tend to agree",
-  "Strongly agree")
-
-data0 <- data0 |>
-  mutate(concerned = fct_relevel(concerned, new_order),
-         vacc_important = fct_relevel(vacc_important, new_order),
-         vacc_eff = fct_relevel(vacc_eff, new_order))
 
 # check NAs
 sapply(data0, FUN = \(x) table(is.na(x)))
@@ -188,23 +173,14 @@ print(paste("Entropy:", round(entropy_score, 3)))
 
 # --- multinomial regression relative to baseline ---
 
-# deal with separation by collapsing groups
 data_3step <- data0 |>
   filter(marital_status != "blank") |>
          # ethnicity_grp != "Prefer not to say") |>
-  mutate(
-    marital_status =
-      fct_collapse(marital_status,
-                   "Separated/ Divorced" = c("Separated/ Divorced", "Widowed")),
-    ethnicity_grp =
-      fct_collapse(ethnicity_grp,
-                   "Mixed" = c("Mixed", "Other"))
-  ) |>
   droplevels() #
 
 # formula
 form_cov <- cbind(vacc_eff, concerned, vacc_important) ~
-  Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household
+  Age + Gender + social_grade + ethnicity_collapsed + marital_collapsed + working_status + parent_guardian + children_in_household
 
 # model_cov <- poLCA(
 #   form_cov,
