@@ -73,7 +73,7 @@ gg <-
 
 gg
 
-ggsave(plot = gg, path = "figures", filename = "nclass_plot.png",
+ggsave(plot = gg, path = "figures", filename = "nclass_plot_wave1.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
 
@@ -479,10 +479,10 @@ gg2 <-
 
 gg2
 
-ggsave(plot = gg2, path = "figures", filename = "pred_effect_2step_plot.png",
+ggsave(plot = gg2, path = "figures", filename = "pred_effect_2step_plot_wave1.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
-save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
+save(preds_cov, file = "output_data/lca_covariates_two_step_wave1.RData")
 
 
 ## marginal effect forest plot ---
@@ -567,7 +567,7 @@ gg_eff_grid <-
 
 gg_eff_grid
 
-ggsave(plot = gg_eff_grid, path = "figures", filename = "pred_effect_grid_plot.png",
+ggsave(plot = gg_eff_grid, path = "figures", filename = "pred_effect_grid_plot_wave1.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
 
@@ -638,7 +638,7 @@ data_direct_recoded$posterior <- model_direct_recoded$posterior
 # regression coefficients
 model_direct_recoded$coeff
 
-save(data_direct_recoded, model_direct_recoded, file = "output_data/lca_covariates_direct_recoded.RData")
+save(data_direct_recoded, model_direct_recoded, file = "output_data/lca_covariates_direct_recoded_wave1.RData")
 
 ########
 # plots
@@ -660,7 +660,7 @@ gg3 <-
 
 gg3
 
-ggsave(plot = gg3, path = "figures", filename = "pred_effect_stackedbar_plot.png",
+ggsave(plot = gg3, path = "figures", filename = "pred_effect_stackedbar_plot_wave1.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
 # bar chart
@@ -678,7 +678,7 @@ gg4 <-
 
 gg4
 
-ggsave(plot = gg4, path = "figures", filename = "pred_effect_plot.png",
+ggsave(plot = gg4, path = "figures", filename = "pred_effect_plot_wave1.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
 # within cluster line plot
@@ -737,7 +737,7 @@ gg5 <-
 
 gg5
 
-ggsave(plot = gg5, path = "figures", filename = "pred_effect_single_plot.png",
+ggsave(plot = gg5, path = "figures", filename = "pred_effect_single_plot_wave1.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
 
@@ -775,7 +775,7 @@ tern_plot <-
   theme_showarrows() +
   theme_clockwise()
 
-ggsave(plot = tern_plot, path = "figures", filename = "tern_plot.png",
+ggsave(plot = tern_plot, path = "figures", filename = "tern_plot_wave1.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
 
