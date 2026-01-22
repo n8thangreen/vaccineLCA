@@ -350,7 +350,7 @@ save(
 
 A pairs scatter plot gives an idea of the relationship between pairs of outcomes.
 
-```{r message=FALSE, warning=FALSE, eval=FALSE}
+```{r pairs-scatterplot-wave2, message=FALSE, warning=FALSE, eval=FALSE}
 mmr_aggregate_dummy <- 
   rbind.data.frame(mmr_aggregate,
       list("parent_guardian", "Not parent/ guardian", 0, 0))
@@ -458,7 +458,7 @@ ggplot(eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point(data = last_yr_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
-```{r eval=FALSE, message=FALSE, warning=FALSE}
+```{r vacc_last_yr-lor-dwplot-wave2, eval=FALSE, message=FALSE, warning=FALSE}
 fit %>%
   tidy(conf.int = TRUE) %>%
   dwplot() +
@@ -581,7 +581,7 @@ ggplot(next_yr_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point(data = next_yr_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
-```{r eval=FALSE, message=FALSE, warning=FALSE}
+```{r vacc_next_yr-lor-dwplot-wave2, eval=FALSE, message=FALSE, warning=FALSE}
 fit |> 
   tidy(conf.int = TRUE) |> 
   dwplot() +
@@ -708,7 +708,7 @@ ggplot(mmr_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point(data = mmr_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
-```{r eval=FALSE, message=FALSE, warning=FALSE}
+```{r mmr_doses-lor-dwplot-wave2, eval=FALSE, message=FALSE, warning=FALSE}
 fit %>%
   tidy(conf.int = TRUE) %>%
   dwplot() +
@@ -836,7 +836,7 @@ ggplot(vacc_eff_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point(data = vacc_eff_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
-```{r eval=FALSE, message=FALSE, warning=FALSE}
+```{r vacc_eff-lor-dwplot-wave2, eval=FALSE, message=FALSE, warning=FALSE}
 fit %>%
   tidy(conf.int = TRUE) %>%
   dwplot() +
@@ -962,7 +962,7 @@ ggplot(vacc_concerned_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point(data = concern_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
-```{r eval=FALSE}
+```{r vacc_concerned-lor-dwplot-wave2, eval=FALSE}
 fit |> 
   tidy(conf.int = TRUE) |> 
   dwplot() +
@@ -1088,7 +1088,7 @@ ggplot(vacc_imp_df, aes(x = predictor_level, y = fit, color = signif)) +
   geom_point(data = vacc_imp_aggregate, color = "black", pch = 1, stroke = 1.5)
 ```
 
-```{r eval=FALSE, message=FALSE, warning=FALSE}
+```{r vacc_important-lor-dwplot-wave2,  eval=FALSE, message=FALSE, warning=FALSE}
 fit |> 
   tidy(conf.int = TRUE) |> 
   dwplot() +
