@@ -433,7 +433,7 @@ data_cov$predclass <- factor(data_cov$predclass)
 # otherwise strong separation
 
 form_2step <- "predclass ~ Age_Group_Binary + Gender + social_grade + ethnicity_grp + marital_status +
-                           house_tenure_grouped + working_status_grouped + parent_guardian_grouped + children_in_household"
+                           house_tenure_grouped + working_status_grouped + parent_guardian18 + children_in_household"
 
 # res_2step <- multinom(form_2step, data = data_cov)
 res_2step <- multinom(form_2step, data = data_recoded)

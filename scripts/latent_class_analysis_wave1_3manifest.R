@@ -70,7 +70,7 @@ probs_start <- model_base$probs
 
 form_cov <- cbind(vacc_eff, concerned, vacc_important) ~
   Age + Gender + social_grade + ethnicity_grp + marital_status +
-  working_status_grouped + parent_guardian_grouped + children_in_household
+  working_status_grouped + parent_guardian18 + children_in_household
 
 model_cov <- poLCA(
   form_cov,

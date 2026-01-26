@@ -24,8 +24,11 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
                 matches("I am concerned about serious adverse effects")) |>
 
     # Demographics (Wave 2 specific names)
-    rename_with(~ "Gender", matches("^Are you...\\?")) |>
-    rename_with(~ "Ethnicity", matches("^Ethnicity\\.\\.\\.3")) # Matches "Ethnicity...3"
+    rename_with(~ "Gender", matches("^Are you...\\?"))
+
+  if (("^Ethnicity\\.\\.\\.3" %in% names(data)) && (!"Ethnicity" %in% names(data))) {
+    data <- data |> rename_with(~ "Ethnicity", matches("^Ethnicity\\.\\.\\.3"))
+  }
 
   # 3. Handle 'Concerned' Column Consistency
   # If Wave 1 name exists, rename it to 'concerned_raw' to match the Wave 2 logic above
@@ -36,6 +39,13 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
 
   likert_order <- c("Strongly disagree", "Tend to disagree", "Don't know",
                     "Neither agree nor disagree", "Tend to agree", "Strongly agree")
+
+  neg_hear_orig_colname <- "Not applicable - I've only heard negative comments about one or more of these campaigns"
+
+  # Handle 'negative_hear' (Wave 1 specific)
+  if (!neg_hear_orig_colname %in% names(data)) {
+    data[[neg_hear_orig_colname]] <- NA
+  }
 
   # 4. Main Cleaning Pipeline
   data <- data |>
@@ -56,9 +66,7 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
       concerned = factor(concerned_raw, levels = likert_order),
       vacc_important = factor(`Childhood vaccines are important for a child's health`, levels = likert_order),
 
-      # Handle 'negative_hear' (Wave 1 specific)
-      negative_hear = if("Not applicable - I've only heard negative comments about one or more of these campaigns" %in% names(.))
-        `Not applicable - I've only heard negative comments about one or more of these campaigns` else NA
+      negative_hear = .data[[neg_hear_orig_colname]]
     ) |>
 
     # --- Coalesce Matrix Questions ---
@@ -150,7 +158,7 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
         working_status %in% c("Working full time", "Working part time") ~ "Working",
         TRUE ~ as.character(working_status)), levels = c("Working", "Full time student", "Retired", "Unemployed", "Not working/ Other")),
 
-      parent_guardian_grouped = factor(case_when(
+      parent_guardian18 = factor(case_when(
         parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
         TRUE ~ as.character(parent_guardian)), levels = c("18 and under", "Over 18 years", "Not parent/ guardian")),
 

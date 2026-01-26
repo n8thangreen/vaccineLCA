@@ -42,6 +42,7 @@ library(broom)
 library(knitr)
 library(kableExtra)
 library(tidyr)
+library(vaccineanalysis)
 ```
 
 ```{r select-questions-eval}
@@ -57,7 +58,7 @@ eval_mmr_doses      <- FALSE
 
 ## Data cleaning
 
-The data is formatted with possible survey response as column headings and either selected or empty. We need to combine these columns in to a single covariate column.
+The data are formatted with possible survey response as column headings and either selected or empty. We need to combine these columns in to a single covariate column.
 We also clean and shorten text and convert to factors.
 
 ```{r load-data, message=FALSE, warning=FALSE}
@@ -66,10 +67,10 @@ vaccine_survey_raw <- readxl::read_xlsx(
 ```
 
 ```{r data-clean, message=FALSE, warning=FALSE}
-vaccine_survey <- 
+data <- 
   process_survey_wave(
     survey_data = vaccine_survey_raw,
-    output_path = here("data_clean_wave1.RData")
+    output_path = here::here("../data_clean_wave1.RData")
   )
 ```
 
@@ -81,19 +82,19 @@ This is equivalent to the data slice Excel workbook provided with the data. We c
 
 ```{r vacc_last_yr-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_last_yr <- data |>
-  select(vacc_last_yr, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
-         'children_in_household', 'parent_guardian', 'house_tenure',
-         weight) |> 
-  filter(vacc_last_yr != "Don't know/ can't recall") |> 
-  mutate(vacc_last_yr = fct_drop(vacc_last_yr),
-         vacc_last_yr = as.numeric(vacc_last_yr) - 1)
+  dplyr::select(vacc_last_yr, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+                'children_in_household', 'parent_guardian', 'house_tenure',
+                weight) |> 
+  dplyr::filter(vacc_last_yr != "Don't know/ can't recall") |> 
+  dplyr::mutate(vacc_last_yr = fct_drop(vacc_last_yr),
+                vacc_last_yr = as.numeric(vacc_last_yr) - 1)
 
 last_yr_aggregate <- dat_last_yr |> 
-  pivot_longer(cols = c(-vacc_last_yr, -weight), 
-               names_to = "predictor",
-               values_to = "predictor_level") |> 
-  group_by(predictor, predictor_level) |> 
-  summarise(
+  tidyr::pivot_longer(cols = c(-vacc_last_yr, -weight), 
+                      names_to = "predictor",
+                      values_to = "predictor_level") |> 
+  dplyr::group_by(predictor, predictor_level) |> 
+  dplyr::summarise(
     vaccination_rate = weighted.mean(vacc_last_yr, w = weight, na.rm = TRUE),
     sample_size = n(),
     weighted_pop = sum(weight, na.rm = TRUE),
@@ -117,21 +118,21 @@ ggplot(last_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = 
 
 ```{r vacc_next_yr-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_next_yr <- data |>
-  select(vacc_next_yr, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
-         'children_in_household', 'parent_guardian', 'house_tenure',
-         weight) |> 
-  filter(vacc_next_yr != "Don't know/ unsure") %>%
-  mutate(vacc_next_yr = case_when(
+  dplyr::select(vacc_next_yr, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+                'children_in_household', 'parent_guardian', 'house_tenure',
+                weight) |> 
+  dplyr::filter(vacc_next_yr != "Don't know/ unsure") %>%
+  dplyr::mutate(vacc_next_yr = case_when(
     vacc_next_yr %in% c("Fairly likely", "Very likely") ~ 1,
     vacc_next_yr %in% c("Not at all likely", "Not very likely") ~ 0
   ))
 
 next_yr_aggregate <- dat_next_yr |> 
-  pivot_longer(cols = c(-vacc_next_yr, -weight), 
-               names_to = "predictor",
-               values_to = "predictor_level") |> 
-  group_by(predictor, predictor_level) |> 
-  summarise(
+  tidyr::pivot_longer(cols = c(-vacc_next_yr, -weight), 
+                      names_to = "predictor",
+                      values_to = "predictor_level") |> 
+  dplyr::group_by(predictor, predictor_level) |> 
+  dplyr::summarise(
     vaccination_rate = weighted.mean(vacc_next_yr, w = weight, na.rm = TRUE),
     sample_size = n(),
     weighted_pop = sum(weight, na.rm = TRUE),
@@ -156,20 +157,20 @@ ggplot(next_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = 
 
 ```{r mmr_doses-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_mmr <- data |>
-  select(mmr_doses, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
-         'children_in_household', 'parent_guardian', 'house_tenure',
-         weight) |> 
-  filter(mmr_doses %in% 
-           c("Yes, I have", "No, I haven't")) |>
-  mutate(mmr_doses = fct_drop(mmr_doses),
-         mmr_doses = as.numeric(mmr_doses) - 1)
+  dplyr::select(mmr_doses, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+                'children_in_household', 'parent_guardian', 'house_tenure',
+                weight) |> 
+  dplyr::filter(mmr_doses %in% 
+                  c("Yes, I have", "No, I haven't")) |>
+  dplyr::mutate(mmr_doses = fct_drop(mmr_doses),
+                mmr_doses = as.numeric(mmr_doses) - 1)
 
 mmr_aggregate <- dat_mmr |> 
-  pivot_longer(cols = c(-mmr_doses, -weight), 
-               names_to = "predictor",
-               values_to = "predictor_level") |> 
-  group_by(predictor, predictor_level) |> 
-  summarise(
+  tidyr::pivot_longer(cols = c(-mmr_doses, -weight), 
+                      names_to = "predictor",
+                      values_to = "predictor_level") |> 
+  dplyr::group_by(predictor, predictor_level) |> 
+  dplyr::summarise(
     p_mmr_doses = weighted.mean(mmr_doses, w = weight, na.rm = TRUE),
     sample_size = n(),
     weighted_pop = sum(weight, na.rm = TRUE),
@@ -193,21 +194,21 @@ ggplot(mmr_aggregate, aes(x = predictor_level, y = p_mmr_doses, fill = predictor
 
 ```{r vacc_eff-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_vacc_eff <- data |>
-  select(vacc_eff, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
-         'children_in_household', 'parent_guardian', 'house_tenure',
-         weight) |> 
-  filter(vacc_eff != "Neither agree nor disagree") |>
-  mutate(vacc_eff = case_when(
+  dplyr::select(vacc_eff, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+                'children_in_household', 'parent_guardian', 'house_tenure',
+                weight) |> 
+  dplyr::filter(vacc_eff != "Neither agree nor disagree") |>
+  dplyr::mutate(vacc_eff = case_when(
     vacc_eff %in% c("Strongly agree", "Tend to agree") ~ 1,
     vacc_eff %in% c("Strongly disagree", "Tend to disagree") ~ 0
   ))
 
 vacc_eff_aggregate <- dat_vacc_eff |> 
-  pivot_longer(cols = c(-vacc_eff, -weight), 
-               names_to = "predictor",
-               values_to = "predictor_level") |> 
-  group_by(predictor, predictor_level) |> 
-  summarise(
+  tidyr::pivot_longer(cols = c(-vacc_eff, -weight), 
+                      names_to = "predictor",
+                      values_to = "predictor_level") |> 
+  dplyr::group_by(predictor, predictor_level) |> 
+  dplyr::summarise(
     p_vacc_eff = weighted.mean(vacc_eff, w = weight, na.rm = TRUE),
     sample_size = n(),
     weighted_pop = sum(weight, na.rm = TRUE),
@@ -231,21 +232,21 @@ ggplot(vacc_eff_aggregate, aes(x = predictor_level, y = p_vacc_eff, fill = predi
 
 ```{r concerned-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_concerned <- data |>
-  select(concerned, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
-         'children_in_household', 'parent_guardian', 'house_tenure',
-         weight) |> 
-  filter(concerned != "Neither agree nor disagree") |>
-  mutate(concerned = case_when(
+  dplyr::select(concerned, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+                'children_in_household', 'parent_guardian', 'house_tenure',
+                weight) |> 
+  dplyr::filter(concerned != "Neither agree nor disagree") |>
+  dplyr::mutate(concerned = case_when(
     concerned %in% c("Strongly agree", "Tend to agree") ~ 1,
     concerned %in% c("Strongly disagree", "Tend to disagree") ~ 0
   ))
 
 concern_aggregate <- dat_concerned |> 
-  pivot_longer(cols = c(-concerned, -weight), 
-               names_to = "predictor",
-               values_to = "predictor_level") |> 
-  group_by(predictor, predictor_level) |> 
-  summarise(
+  tidyr::pivot_longer(cols = c(-concerned, -weight), 
+                      names_to = "predictor",
+                      values_to = "predictor_level") |> 
+  dplyr::group_by(predictor, predictor_level) |> 
+  dplyr::summarise(
     p_concerned = weighted.mean(concerned, w = weight, na.rm = TRUE),
     sample_size = n(),
     weighted_pop = sum(weight, na.rm = TRUE),
@@ -269,23 +270,23 @@ ggplot(concern_aggregate, aes(x = predictor_level, y = p_concerned, fill = predi
 
 ```{r vacc_imp-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 dat_vacc_imp <- data |>
-  select(vacc_important, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
-         'children_in_household', 
-         'parent_guardian18',  # 'parent_guardian',
-         'house_tenure',
-         weight) |> 
-  filter(vacc_important != "Neither agree nor disagree") |>
-  mutate(vacc_important = case_when(
+  dplyr::select(vacc_important, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+                'children_in_household', 
+                'parent_guardian18',  # 'parent_guardian',
+                'house_tenure',
+                weight) |> 
+  dplyr::filter(vacc_important != "Neither agree nor disagree") |>
+  dplyr::mutate(vacc_important = case_when(
     vacc_important %in% c("Strongly agree", "Tend to agree") ~ 1,
     vacc_important %in% c("Strongly disagree", "Tend to disagree") ~ 0
   ))
 
 vacc_imp_aggregate <- dat_vacc_imp |> 
-  pivot_longer(cols = c(-vacc_important, -weight), 
-               names_to = "predictor",
-               values_to = "predictor_level") |> 
-  group_by(predictor, predictor_level) |> 
-  summarise(
+  tidyr::pivot_longer(cols = c(-vacc_important, -weight), 
+                      names_to = "predictor",
+                      values_to = "predictor_level") |> 
+  dplyr::group_by(predictor, predictor_level) |> 
+  dplyr::summarise(
     p_vacc_important = weighted.mean(vacc_important, w = weight, na.rm = TRUE),
     sample_size = n(),
     weighted_pop = sum(weight, na.rm = TRUE),
@@ -310,18 +311,18 @@ ggplot(vacc_imp_aggregate, aes(x = predictor_level, y = p_vacc_important, fill =
 ```{r campaign_hear-histograms, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png"}
 # remove heard negative and then did they hear anything?
 dat_hear <- data |>
-  mutate(campaign_hear = ifelse(is.na(`Not applicable - I've not heard anything about any of these campaigns`), 1, 0)) |> 
+  dplyr::mutate(campaign_hear = ifelse(is.na(`Not applicable - I've not heard anything about any of these campaigns`), 1, 0)) |> 
   dplyr::filter(!negative_hear %in% c("y", "selected")) |> 
-  select(campaign_hear, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
-         'children_in_household', 'parent_guardian', 'house_tenure',
-         weight)
+  dplyr::select(campaign_hear, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
+                'children_in_household', 'parent_guardian', 'house_tenure',
+                weight)
 
 hear_aggregate <- dat_hear |> 
-  pivot_longer(cols = c(-campaign_hear, -weight), 
-               names_to = "predictor",
-               values_to = "predictor_level") |> 
-  group_by(predictor, predictor_level) |> 
-  summarise(
+  tidyr::pivot_longer(cols = c(-campaign_hear, -weight), 
+                      names_to = "predictor",
+                      values_to = "predictor_level") |> 
+  dplyr::group_by(predictor, predictor_level) |> 
+  dplyr::summarise(
     p_campaign_hear = mean(campaign_hear, na.rm = TRUE),
     p_campaign_hear = weighted.mean(campaign_hear, w = weight, na.rm = TRUE),
     sample_size = n(),
@@ -385,10 +386,6 @@ The covariates used are
 7.  Number of children in household
 8.  Parent or guardian dependency age group
 9.  House tenure
-
-```{r common_formula}
-common_formula <- "outcome_variable ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status2 + parent_guardian18 + children_in_household"
-```
 
 ## Vaccinated last year
 
