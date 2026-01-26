@@ -29,6 +29,7 @@ library(broom)
 library(knitr)
 library(kableExtra)
 library(tidyr)
+library(vaccineanalysis)
 ```
 
 ```{r select-questions-eval}
@@ -52,7 +53,7 @@ vaccine_survey_raw <- read_csv(here::here("../data/10-2025/SAV for UON (Vaccinat
 ```
 
 ```{r data-clean, message=FALSE, warning=FALSE}
-vaccine_survey <- 
+data <- 
   process_survey_wave(
     survey_data = vaccine_survey_raw,
     output_path = here("data_clean_wave2.RData")

@@ -10,23 +10,40 @@
 #' @export
 process_survey_wave <- function(survey_data, output_path = NULL) {
 
-  # 2. Standardize Column Names (Wave 2 to Standard)
-  # Uses matches() to be robust if the column names slightly vary or don't exist (Wave 1)
+  # 2. Standardize Column Names
   data <- survey_data |>
-    # Outcomes
-    rename_with(~ "Oldest child received MMR doses",
-                matches("For the following question, by 'MMR vaccine' we mean the measles")) |>
-    rename_with(~ "Received flu vaccine last winter",
-                matches("Did you get the flu vaccine last winter")) |>
-    rename_with(~ "Flu vaccine likelihood in next year",
-                matches("How likely, if at all, are you to get the flu vaccine this year?")) |>
+    # Outcomes ---
+
+    # wave 1
+
+    # MMR Doses
+    rename_with(
+      .fn = ~ rep("Oldest child received MMR doses", length(.)),
+      .cols = matches("For the following question, by 'MMR vaccine' we mean the measles")
+    ) |>
+
+    # Flu Last Winter
+    rename_with(
+      .fn = ~ rep("Received flu vaccine last winter", length(.)),
+      .cols = matches("Did you get the flu vaccine last winter")
+    ) |>
+
+    # Flu Next Year
+    rename_with(
+      .fn = ~ rep("Flu vaccine likelihood in next year", length(.)),
+      .cols = matches("How likely, if at all, are you to get the flu vaccine this year?")
+    ) |>
+
+    # waves 1 & 2
     rename_with(~ "concerned_raw",
                 matches("I am concerned about serious adverse effects")) |>
+    # "Vaccines are effective"
+    # "Childhood vaccines are important for a child's health"
 
     # Demographics (Wave 2 specific names)
     rename_with(~ "Gender", matches("^Are you...\\?"))
 
-  if (("^Ethnicity\\.\\.\\.3" %in% names(data)) && (!"Ethnicity" %in% names(data))) {
+  if (("Ethnicity...3" %in% names(data)) && (!"Ethnicity" %in% names(data))) {
     data <- data |> rename_with(~ "Ethnicity", matches("^Ethnicity\\.\\.\\.3"))
   }
 
@@ -37,36 +54,44 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
       rename(concerned_raw = `I am concerned about serious adverse effects (i.e. negative side effects or unwanted results) of vaccines`)
   }
 
-  likert_order <- c("Strongly disagree", "Tend to disagree", "Don't know",
-                    "Neither agree nor disagree", "Tend to agree", "Strongly agree")
+  likert_order <- c("Strongly disagree", "Tend to disagree",
+                    "Don't know", "Neither agree nor disagree",
+                    "Tend to agree", "Strongly agree")
 
   neg_hear_orig_colname <- "Not applicable - I've only heard negative comments about one or more of these campaigns"
 
-  # Handle 'negative_hear' (Wave 1 specific)
-  if (!neg_hear_orig_colname %in% names(data)) {
-    data[[neg_hear_orig_colname]] <- NA
+  required_cols <- c(
+    "Oldest child received MMR doses",
+    "Received flu vaccine last winter",
+    "Flu vaccine likelihood in next year",
+    "concerned_raw",
+    "Vaccines are effective",
+    "Childhood vaccines are important for a child's health",
+    neg_hear_orig_colname
+  )
+
+  for (col in required_cols) {
+    if (!col %in% names(data)) {
+      data[[col]] <- NA
+    }
   }
 
   # 4. Main Cleaning Pipeline
   data <- data |>
     mutate(
-      # Handle specific NA cases for MMR
-      `Oldest child received MMR doses` = ifelse(is.na(`Oldest child received MMR doses`),
-                                                 "Not parent",
-                                                 `Oldest child received MMR doses`),
+      # Outcomes
+      `Oldest child received MMR doses` = coalesce(`Oldest child received MMR doses`, "Not parent"),
 
-      # Factorize primary outcomes
-      vacc_last_yr = as.factor(`Received flu vaccine last winter`),
-      vacc_next_yr = as.factor(`Flu vaccine likelihood in next year`),
-      mmr_doses = as.factor(`Oldest child received MMR doses`),
-
+      vacc_last_yr = as.factor(`Received flu vaccine last winter`),    # NLV_Q2
+      vacc_next_yr = as.factor(`Flu vaccine likelihood in next year`), # NLV_Q3
+      mmr_doses    = as.factor(`Oldest child received MMR doses`),     # NLV_Q5
 
       # Likert Scales
-      vacc_eff = factor(`Vaccines are effective`, levels = likert_order),
-      concerned = factor(concerned_raw, levels = likert_order),
-      vacc_important = factor(`Childhood vaccines are important for a child's health`, levels = likert_order),
+      vacc_eff       = factor(`Vaccines are effective`, levels = likert_order),  # NLV_Q6_1
+      concerned      = factor(concerned_raw, levels = likert_order),  # NLV_Q6_2
+      vacc_important = factor(`Childhood vaccines are important for a child's health`, levels = likert_order),  # NNLV_Q6_3
 
-      negative_hear = .data[[neg_hear_orig_colname]]
+      negative_hear = .data[[neg_hear_orig_colname]]  # NLV_Q8a
     ) |>
 
     # --- Coalesce Matrix Questions ---
@@ -94,7 +119,11 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
     mutate(
       Age = factor(Age, levels = c("18-24", "25-34", "35-44", "45-54", "55+")),
       Gender = factor(Gender, levels = c("Female", "Male")),
+
+      # ABC1: more affluent or middle-class groups (Grades A, B, and C1)
+      # C2DE: less affluent or working-class groups (Grades C2, D, and E)
       social_grade = ifelse(`Social Grade` == "ABC1", "High", "Low"),
+
       marital_status = ifelse(is.na(`Marital Status`), "blank", `Marital Status`),
       marital_status = factor(marital_status, levels = c("Married/ Civil Partnership", "Living as married", "Never Married", "Separated/ Divorced", "Widowed", "blank"))
     )
