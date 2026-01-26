@@ -45,7 +45,7 @@ eval_mmr_doses      <- FALSE
 
 ## Data cleaning
 
-The data is formatted with possible survey response as column headings and either selected or empty. We need to combine these columns in to a single covariate column.
+The data are formatted with possible survey response as column headings and either selected or empty. We need to combine these columns in to a single covariate column.
 We also clean and shorten text and convert to factors.
 
 ```{r load-data, message=FALSE, warning=FALSE}
@@ -56,7 +56,7 @@ vaccine_survey_raw <- read_csv(here::here("../data/10-2025/SAV for UON (Vaccinat
 data <- 
   process_survey_wave(
     survey_data = vaccine_survey_raw,
-    output_path = here("data_clean_wave2.RData")
+    output_path = here::here("../data_clean_wave2.RData")
   )
 ```
 
@@ -180,7 +180,7 @@ ggplot(mmr_aggregate, aes(x = predictor_level, y = p_mmr_doses, fill = predictor
 ```{r vacc_eff-histograms-17102025, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_vacc_eff}
 dat_vacc_eff <- data |>
   select(vacc_eff, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 
-         'working_status2',   # 'working_status',
+         'working_status_grouped',   # 'working_status',
          'children_in_household',
          'parent_guardian18',  # 'parent_guardian'
          weight
@@ -222,7 +222,7 @@ ggplot(vacc_eff_aggregate, aes(x = predictor_level, y = p_vacc_eff, fill = predi
 ```{r concerned-histograms-17102025, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_concerned}
 dat_concerned <- data |>
   select(concerned, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status',
-         'working_status2',  #'working_status',
+         'working_status_grouped',  #'working_status',
          'children_in_household',
          'parent_guardian18',  #'parent_guardian'
          weight
@@ -264,7 +264,7 @@ ggplot(concern_aggregate, aes(x = predictor_level, y = p_concerned, fill = predi
 ```{r vacc_imp-histograms-17102025, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_vacc_important}
 dat_vacc_imp <- data |>
   select(vacc_important, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 
-         'working_status2',  # 'working_status',
+         'working_status_grouped',  # 'working_status',
          'children_in_household',
          'parent_guardian18',  #'parent_guardian'
          weight
@@ -388,7 +388,7 @@ The covariates used are
 9.  ~~House tenure~~ (MISSING)
 
 ```{r common_formula}
-common_formula <- "outcome_variable ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status2 + parent_guardian18 + children_in_household"
+common_formula <- "outcome_variable ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status_grouped + parent_guardian18 + children_in_household"
 ```
 
 ## Vaccinated last year
@@ -774,7 +774,7 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 form_full <- 
   # removed "house_tenure"
   # "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household"
-  "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status2 + parent_guardian18 + children_in_household"
+  "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status_grouped + parent_guardian18 + children_in_household"
 
 fit <- 
   dat_vacc_eff |> 
@@ -901,7 +901,7 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 
 ```{r vacc_concerned-fits-17102025, fig.height=10, eval=eval_concerned, message=FALSE, warning=FALSE}
 form_full <- 
-  "concerned ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status2 + parent_guardian18 + children_in_household"
+  "concerned ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status_grouped + parent_guardian18 + children_in_household"
   # "concerned ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household"
   # "concerned ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
@@ -1027,7 +1027,7 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 
 ```{r vacc_important-fits-17102025, fig.height=10, eval=eval_vacc_important, message=FALSE, warning=FALSE}
 form_full <- 
-  "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status2 + parent_guardian18 + children_in_household"
+  "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status_grouped + parent_guardian18 + children_in_household"
   # "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household"
   # "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
@@ -1153,7 +1153,7 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 
 ```{r campaign_hear-fits-17102025, fig.height=10, eval=eval_campaign_hear, message=FALSE, warning=FALSE}
 form_full <- 
-  "campaign_hear ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status2 + parent_guardian18 + children_in_household"
+  "campaign_hear ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status_grouped + parent_guardian18 + children_in_household"
   # "campaign_hear ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
 fit <- glm(form_full, data = dat_hear, 
