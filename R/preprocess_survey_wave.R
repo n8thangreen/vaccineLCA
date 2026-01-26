@@ -172,7 +172,7 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
     mutate(
       # collapsed Marital Status
       marital_collapsed = fct_collapse(marital_status,
-                                       "Separated/Divorced" = c("Separated/ Divorced", "Widowed")),
+                                       "Separated/Divorced/Widowed" = c("Separated/ Divorced", "Widowed")),
       # collapsed Ethnicity
       ethnicity_collapsed = if("ethnicity_grp" %in% names(data)) {
         fct_collapse(ethnicity_grp, "Mixed" = c("Mixed", "Other"))
