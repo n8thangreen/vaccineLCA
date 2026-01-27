@@ -88,7 +88,7 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
 
       # Likert Scales
       vacc_eff       = factor(`Vaccines are effective`, levels = likert_order),  # NLV_Q6_1
-      concerned      = factor(concerned_raw, levels = likert_order),  # NLV_Q6_2
+      concerned      = factor(concerned_raw, levels = likert_order),             # NLV_Q6_2
       vacc_important = factor(`Childhood vaccines are important for a child's health`, levels = likert_order),  # NNLV_Q6_3
 
       negative_hear = .data[[neg_hear_orig_colname]]  # NLV_Q8a
