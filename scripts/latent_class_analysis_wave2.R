@@ -1,5 +1,6 @@
 # latent class analysis with vaccine survey data
-# using the (second) october data set
+# using wave 2
+# october 2025
 
 
 library(poLCA)
