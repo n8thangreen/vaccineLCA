@@ -150,6 +150,10 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
     data$house_tenure <- as.factor(data$house_tenure)
   }
 
+  if ("Ethnicity...78" %in% names(data)) {
+    data <- data |> dplyr::rename(borough_name = "Ethnicity...78")
+  }
+
   # 6. Ethnicity Handling (Internal Column Only)
   if ("Ethnicity" %in% names(data)) {
     data <- data |>
