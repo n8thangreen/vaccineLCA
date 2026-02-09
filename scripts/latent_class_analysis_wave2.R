@@ -42,8 +42,10 @@ sapply(data0, FUN = \(x) table(is.na(x)))
 #
 data_complete <- na.omit(data[, c(
   "vacc_eff", "concerned", "vacc_important",
-  "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status",
-  "working_status", "parent_guardian", "children_in_household")])
+  "Age", "Age_Group_Binary", "Gender", "social_grade", "ethnicity_grp", "ethnicity_collapsed",
+  "marital_status", "marital_collapsed",
+  "working_status", "working_status_grouped",
+  "parent_guardian18", "parent_guardian", "children_in_household")])
 
 data_null <- data_complete
 
@@ -55,6 +57,7 @@ model0_3 <- poLCA(form_null, data = data_null, nclass = 3, maxiter = 10000, grap
 
 # check different number of latent classes
 check_num_classes <- FALSE
+
 if (check_num_classes) {
   model0_4 <- poLCA(form_null, data = data_null, nclass = 4, maxiter = 10000, graphs = TRUE, nrep = 10)
   model0_5 <- poLCA(form_null, data = data_null, nclass = 5, maxiter = 10000, graphs = TRUE, nrep = 10)
@@ -98,7 +101,7 @@ if (check_num_classes) {
 
   gg
 
-  ggsave(plot = gg, path = "figures", filename = "nclass_plot_17102025.png",
+  ggsave(plot = gg, path = "figures", filename = "nclass_plot_wave2.png",
          width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 }
 
@@ -124,7 +127,7 @@ lapply(model0_3$probs, round, 2)
 data_null$posterior <- model0_3$posterior
 data_null$predclass <- model0_3$predclass
 
-save(data_null, file = "output_data/lca_no_covariates_17102025.RData")
+save(data_null, file = "output_data/lca_no_covariates_wave2.RData")
 
 # ----------------
 # pretty table ---
@@ -159,7 +162,7 @@ profiles_tab <-
 
 profiles_tab
 
-gtsave(profiles_tab, filename = "tables/profiles_tab_17102025.png")
+gtsave(profiles_tab, filename = "tables/profiles_tab_wave2.png")
 
 
 ###############################################

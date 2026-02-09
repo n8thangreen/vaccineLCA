@@ -29,8 +29,12 @@ all(sapply(data0, FUN = \(x) table(is.na(x))) == nrow(data0))
 
 data_complete <- na.omit(data[, c(
   "vacc_last_yr", "vacc_next_yr", "mmr_doses", "vacc_eff", "concerned",
-  "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status", "marital_collapsed", "house_tenure",
-  "working_status", "parent_guardian18", "parent_guardian", "children_in_household")])
+  "Age", "Age_Group_Binary", "Gender", "social_grade",
+  "ethnicity_grp", "ethnicity_collapsed",
+  "marital_status", "marital_collapsed",
+  "house_tenure", "house_tenure_grouped",
+  "working_status", "working_status_grouped",
+  "parent_guardian18", "parent_guardian", "children_in_household")])
 
 data_null <- data_complete
 
