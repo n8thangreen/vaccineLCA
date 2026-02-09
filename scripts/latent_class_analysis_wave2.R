@@ -1,4 +1,4 @@
-# latent class analysis with vaccine survey data
+# latent class analysis with WWGV vaccine survey data
 # using wave 2
 # october 2025
 
@@ -308,6 +308,36 @@ for (cov in covariate_names) {
          col = "red",
          lwd = 3)
 }
+
+
+
+##################################################################
+# with area id
+
+# without area id in model ---
+##TODO:
+
+results_df <- clean_data %>%
+  mutate(
+    lca_class = lca_model$predclass,
+    prob_class1 = lca_model$posterior[,1],
+    prob_class2 = lca_model$posterior[,2],
+    prob_class3 = lca_model$posterior[,3]
+  )
+
+area_summary <- results_df %>%
+  group_by(area_id, lca_class) %>%
+  summarise(count = n()) %>%
+  mutate(percentage = count / sum(count))
+
+
+
+
+
+
+
+
+##################################################
 
 # dont eval
 if (FALSE) {

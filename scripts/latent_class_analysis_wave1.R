@@ -1,4 +1,4 @@
-# latent class analysis with vaccine survey data
+# latent class analysis with WWGV vaccine survey data
 # wave 1 (2024)
 
 
@@ -186,7 +186,6 @@ extract_lca_probs <- function(model, data, var_name, clean_name) {
     select(Variable, Level, Class, Prob)
 }
 
-# List format: c("variable_in_model" = "Nice Title for Table")
 vars_to_plot <- c(
   "vacc_eff"       = "Vaccine Efficacy",
   "concerned"      = "Concerned",
@@ -470,3 +469,22 @@ for (cov in covariate_names) {
          lwd = 3)
 }
 
+##################################################################
+# with area id
+
+
+# without area id in model ---
+##TODO: missing variable
+
+# results_df <- clean_data %>%
+#   mutate(
+#     lca_class = lca_model$predclass,
+#     prob_class1 = lca_model$posterior[,1],
+#     prob_class2 = lca_model$posterior[,2],
+#     prob_class3 = lca_model$posterior[,3]
+#   )
+#
+# area_summary <- results_df %>%
+#   group_by(area_id, lca_class) %>%
+#   summarise(count = n()) %>%
+#   mutate(percentage = count / sum(count))

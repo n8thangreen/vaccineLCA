@@ -66,7 +66,7 @@ This is equivalent to the data slice Excel workbook provided with the data. We c
 
 ## Vaccinated last year
 
-```{r vacc_last_yr-histograms-17102025, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_vacc_last_yr}
+```{r vacc_last_yr-histograms-wave2, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_vacc_last_yr}
 dat_last_yr <- data |>
   select(vacc_last_yr, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
          'children_in_household', 'parent_guardian', 'house_tenure',
@@ -102,7 +102,7 @@ ggplot(last_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = 
 
 ## Vaccinated next year
 
-```{r vacc_next_yr-histograms-17102025, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_vacc_next_yr}
+```{r vacc_next_yr-histograms-wave2, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_vacc_next_yr}
 dat_next_yr <- data |>
   select(vacc_next_yr, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
          'children_in_household', 'parent_guardian', 'house_tenure',
@@ -140,7 +140,7 @@ ggplot(next_yr_aggregate, aes(x = predictor_level, y = vaccination_rate, fill = 
 
 ## MMR doses
 
-```{r mmr_doses-histograms-17102025, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_mmr_doses}
+```{r mmr_doses-histograms-wave2, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_mmr_doses}
 dat_mmr <- data |>
   select(mmr_doses, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 'working_status',
          'children_in_household', 'parent_guardian', 'house_tenure',
@@ -177,7 +177,7 @@ ggplot(mmr_aggregate, aes(x = predictor_level, y = p_mmr_doses, fill = predictor
 
 ## Vaccine effective
 
-```{r vacc_eff-histograms-17102025, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_vacc_eff}
+```{r vacc_eff-histograms-wave2, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_vacc_eff}
 dat_vacc_eff <- data |>
   select(vacc_eff, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 
          'working_status_grouped',   # 'working_status',
@@ -219,7 +219,7 @@ ggplot(vacc_eff_aggregate, aes(x = predictor_level, y = p_vacc_eff, fill = predi
 
 ## Concerned about negative side effects
 
-```{r concerned-histograms-17102025, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_concerned}
+```{r concerned-histograms-wave2, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_concerned}
 dat_concerned <- data |>
   select(concerned, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status',
          'working_status_grouped',  #'working_status',
@@ -261,7 +261,7 @@ ggplot(concern_aggregate, aes(x = predictor_level, y = p_concerned, fill = predi
 
 ## Vaccines important
 
-```{r vacc_imp-histograms-17102025, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_vacc_important}
+```{r vacc_imp-histograms-wave2, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_vacc_important}
 dat_vacc_imp <- data |>
   select(vacc_important, Age, Gender, 'social_grade', 'ethnicity_grp', 'marital_status', 
          'working_status_grouped',  # 'working_status',
@@ -303,7 +303,7 @@ ggplot(vacc_imp_aggregate, aes(x = predictor_level, y = p_vacc_important, fill =
 
 ## Heard (positive) about campaign
 
-```{r campaign_hear-histograms-17102025, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_campaign_hear}
+```{r campaign_hear-histograms-wave2, message=FALSE, warning=FALSE, fig.height=10, fig.path="figures/", dev="png", eval=eval_campaign_hear}
 # remove heard negative and then did they hear anything?
 dat_hear <- data |>
   mutate(campaign_hear = ifelse(is.na(`Not applicable - I've not heard anything about any of these campaigns`), 1, 0)) |> 
@@ -343,7 +343,7 @@ ggplot(hear_aggregate, aes(x = predictor_level, y = p_campaign_hear, fill = pred
 save(
   # dat_last_yr, dat_next_yr, dat_mmr, dat_hear,
   dat_vacc_eff, dat_concerned, dat_vacc_imp,
-     file = here::here("data/separate_outcome_data_17102025.RData"))
+     file = here::here("data/separate_outcome_data_wave2.RData"))
 ```
 
 
@@ -369,7 +369,7 @@ data.frame(
                   lower = list(continuous = GGally::wrap("smooth", method = "lm", se = FALSE))
   )
 
-ggsave(filename = "figures/pair-scatterplot_17102025.png")
+ggsave(filename = "figures/pair-scatterplot_wave2.png")
 ```
 
 # Regression analysis
@@ -410,7 +410,7 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable_styling(full_width = FALSE)
 ```
 
-```{r vacc_last_yr-plot-effect-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_last_yr, message=FALSE, warning=FALSE}
+```{r vacc_last_yr-plot-effect-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_last_yr, message=FALSE, warning=FALSE}
 # plot(allEffects(fit))
 
 # effect ie average on prob scale
@@ -471,7 +471,7 @@ fit %>%
   xlab("Log-odds ratio for vaccinated last year")
 ```
 
-```{r vacc_last_yr-lor-forest-plot-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_last_yr, message=FALSE, warning=FALSE}
+```{r vacc_last_yr-lor-forest-plot-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_last_yr, message=FALSE, warning=FALSE}
 coef_df <- tidy(fit, conf.int = TRUE) |>
   filter(term != "(Intercept)") # don't plot intercept
 
@@ -520,7 +520,7 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 
 ## Vaccinated next year
 
-```{r vacc_next_yr-fits-17102025, fig.height=10, eval=eval_vacc_next_yr, message=FALSE, warning=FALSE}
+```{r vacc_next_yr-fits-wave2, fig.height=10, eval=eval_vacc_next_yr, message=FALSE, warning=FALSE}
 form_full <-
   "vacc_next_yr ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
@@ -535,7 +535,7 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable_styling(full_width = FALSE)
 ```
 
-```{r vacc_next_yr-plot-effects-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_next_yr, message=FALSE, warning=FALSE}
+```{r vacc_next_yr-plot-effects-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_next_yr, message=FALSE, warning=FALSE}
 # plot(allEffects(fit))
 
 next_yr_list <- as.data.frame(allEffects(fit))
@@ -594,7 +594,7 @@ fit |>
   xlab("Log-odds ratio for vaccinated next year")
 ```
 
-```{r vacc_next_yr-lor-forest-plot-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_next_yr, message=FALSE, warning=FALSE}
+```{r vacc_next_yr-lor-forest-plot-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_next_yr, message=FALSE, warning=FALSE}
 coef_df <- tidy(fit, conf.int = TRUE) |>
   filter(term != "(Intercept)") # don't plot intercept
 
@@ -643,7 +643,7 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 
 ## MMR doses
 
-```{r mmr_doses-fits-17102025, fig.height=10, eval=eval_mmr_doses, message=FALSE, warning=FALSE}
+```{r mmr_doses-fits-wave2, fig.height=10, eval=eval_mmr_doses, message=FALSE, warning=FALSE}
 form_full <-
   "mmr_doses ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
 
@@ -662,7 +662,7 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable_styling(full_width = FALSE)
 ```
 
-```{r mmr_doses-plot-effects-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_mmr_doses, message=FALSE, warning=FALSE}
+```{r mmr_doses-plot-effects-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_mmr_doses, message=FALSE, warning=FALSE}
 # plot(allEffects(fit))
 
 mmr_list <- as.data.frame(allEffects(fit))
@@ -721,7 +721,7 @@ fit %>%
   xlab("Log-odds ratio for MMR doses")
 ```
 
-```{r mmr_doses-lor-forest-plot-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_mmr_doses, message=FALSE, warning=FALSE}
+```{r mmr_doses-lor-forest-plot-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_mmr_doses, message=FALSE, warning=FALSE}
 coef_df <- tidy(fit, conf.int = TRUE) |>
   filter(term != "(Intercept)") # don't plot intercept
 
@@ -770,7 +770,7 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 
 ## Vaccine effective
 
-```{r vacc_eff-fits-17102025, fig.height=10, eval=eval_vacc_eff, message=FALSE, warning=FALSE}
+```{r vacc_eff-fits-wave2, fig.height=10, eval=eval_vacc_eff, message=FALSE, warning=FALSE}
 form_full <- 
   # removed "house_tenure"
   # "vacc_eff ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household"
@@ -790,7 +790,7 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable_styling(full_width = FALSE)
 ```
 
-```{r vacc_eff-plot-effects-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_eff, message=FALSE, warning=FALSE}
+```{r vacc_eff-plot-effects-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_eff, message=FALSE, warning=FALSE}
 # plot(allEffects(fit))
 
 vacc_eff_list <- as.data.frame(allEffects(fit))
@@ -849,7 +849,7 @@ fit %>%
   xlab("Log-odds ratio for vaccine effective")
 ```
 
-```{r vacc_eff-lor-forest-plot-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_eff, message=FALSE, warning=FALSE}
+```{r vacc_eff-lor-forest-plot-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_eff, message=FALSE, warning=FALSE}
 coef_df <- tidy(fit, conf.int = TRUE) |>
   filter(term != "(Intercept)") # don't plot intercept
 
@@ -899,7 +899,7 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 
 ## Concerned about negative side effects
 
-```{r vacc_concerned-fits-17102025, fig.height=10, eval=eval_concerned, message=FALSE, warning=FALSE}
+```{r vacc_concerned-fits-wave2, fig.height=10, eval=eval_concerned, message=FALSE, warning=FALSE}
 form_full <- 
   "concerned ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status_grouped + parent_guardian18 + children_in_household"
   # "concerned ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household"
@@ -916,7 +916,7 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable_styling(full_width = FALSE)
 ```
 
-```{r vacc_concerned-plot-effects-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_concerned, message=FALSE, warning=FALSE}
+```{r vacc_concerned-plot-effects-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_concerned, message=FALSE, warning=FALSE}
 # plot(allEffects(fit))
 
 vacc_concerned_list <- as.data.frame(allEffects(fit))
@@ -975,7 +975,7 @@ fit |>
   xlab("Log-odds ratio for concerned about negative side effects")
 ```
 
-```{r vacc_concerned-lor-forest-plot-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_concerned, message=FALSE, warning=FALSE}
+```{r vacc_concerned-lor-forest-plot-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_concerned, message=FALSE, warning=FALSE}
 coef_df <- tidy(fit, conf.int = TRUE) |>
   filter(term != "(Intercept)") # don't plot intercept
 
@@ -1025,7 +1025,7 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 
 ## Childhood vaccines are important for a child's health
 
-```{r vacc_important-fits-17102025, fig.height=10, eval=eval_vacc_important, message=FALSE, warning=FALSE}
+```{r vacc_important-fits-wave2, fig.height=10, eval=eval_vacc_important, message=FALSE, warning=FALSE}
 form_full <- 
   "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status_grouped + parent_guardian18 + children_in_household"
   # "vacc_important ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household"
@@ -1042,7 +1042,7 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable_styling(full_width = FALSE)
 ```
 
-```{r vacc_important-plot-effects-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_important, message=FALSE, warning=FALSE}
+```{r vacc_important-plot-effects-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_important, message=FALSE, warning=FALSE}
 # plot(allEffects(fit))
 
 vacc_imp_list <- as.data.frame(allEffects(fit))
@@ -1101,7 +1101,7 @@ fit |>
   xlab("Log-odds ratio for think childhood vaccines are important for a child's health")
 ```
 
-```{r vacc_important-lor-forest-plot-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_important, message=FALSE, warning=FALSE}
+```{r vacc_important-lor-forest-plot-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_vacc_important, message=FALSE, warning=FALSE}
 coef_df <- tidy(fit, conf.int = TRUE) |>
   filter(term != "(Intercept)") # don't plot intercept
 
@@ -1151,7 +1151,7 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 
 ## Heard (positive) about campaign
 
-```{r campaign_hear-fits-17102025, fig.height=10, eval=eval_campaign_hear, message=FALSE, warning=FALSE}
+```{r campaign_hear-fits-wave2, fig.height=10, eval=eval_campaign_hear, message=FALSE, warning=FALSE}
 form_full <- 
   "campaign_hear ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status_grouped + parent_guardian18 + children_in_household"
   # "campaign_hear ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
@@ -1167,7 +1167,7 @@ broom::tidy(fit, conf.int = TRUE) |>
   kable_styling(full_width = FALSE)
 ```
 
-```{r campaign_hear-plot-effects-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_campaign_hear, message=FALSE, warning=FALSE}
+```{r campaign_hear-plot-effects-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_campaign_hear, message=FALSE, warning=FALSE}
 hear_list <- as.data.frame(allEffects(fit))
 
 # Convert to list of data frames with a consistent column name
@@ -1224,7 +1224,7 @@ fit |>
   xlab("Log-odds ratio for heard (positive) about campaign")
 ```
 
-```{r campaign_hear-lor-forest-plot-17102025, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_campaign_hear, message=FALSE, warning=FALSE}
+```{r campaign_hear-lor-forest-plot-wave2, fig.height=10, fig.width=10, fig.path="figures/", dev="png", eval=eval_campaign_hear, message=FALSE, warning=FALSE}
 coef_df <- tidy(fit, conf.int = TRUE) |>
   filter(term != "(Intercept)") # don't plot intercept
 
@@ -1272,5 +1272,5 @@ ggplot(coef_df, aes(x = level, y = estimate, color = significance)) +
 ```
 
 ```{r generate-html, eval=FALSE, echo=FALSE}
-rmarkdown::render(here::here("scripts/separate_regression_17102025.Rmd"), output_format = "html_document")
+rmarkdown::render(here::here("scripts/separate_regression_wave2.Rmd"), output_format = "html_document")
 ```
