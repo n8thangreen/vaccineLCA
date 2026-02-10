@@ -35,16 +35,6 @@ SAVE_MODE <- FALSE
 # no covariates
 form_null <- cbind(vacc_eff, concerned, vacc_important) ~ 1
 
-data0 <- data[, c(
-  # manifest variables
-  "vacc_eff", "concerned", "vacc_important",
-  # covariates
-  "Age", "Gender", "social_grade", "ethnicity_grp", "marital_status",
-  "working_status", "parent_guardian", "children_in_household")]
-
-# check NAs
-sapply(data0, FUN = \(x) table(is.na(x)))
-
 #
 data_complete <- na.omit(data[, c(
   "vacc_eff", "concerned", "vacc_important",
@@ -130,7 +120,7 @@ lapply(model0_3$probs, round, 2)
 
 # assign people to classes
 data_null$posterior <- model0_3$posterior
-data_null$predclass <- model0_3$predclass
+data_null$predclass <- factor(model0_3$predclass)
 
 save_data(data_null, filename = here::here("output_data/lca_no_covariates_wave2.RData"))
 
@@ -170,9 +160,14 @@ profiles_tab
 
 gtsave(profiles_tab, filename = here::here("tables/profiles_tab_wave2.png"))
 
+#####################
+# include covariates
+#####################
 
 ###############################################
 # bias-adjusted 3-Step approach
+# to predict class membership
+# point estimate with no uncertainty
 
 # check class separation ---
 
@@ -183,32 +178,45 @@ print(paste("Entropy:", round(entropy_score, 3)))
 
 # --- multinomial regression relative to baseline ---
 
-data_3step <- data0 |>
+data_3step <- data_null |>
   filter(marital_status != "blank") |>
          # ethnicity_grp != "Prefer not to say") |>
   droplevels() #
+
+form_3step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+
+res_3step <- multinom(form_3step, data = data_cov)
+
+summary(res_3step)  # coefficients
+
+
+##############################
+# single step with covariates
 
 # formula
 form_cov <- cbind(vacc_eff, concerned, vacc_important) ~
   Age + Gender + social_grade + ethnicity_collapsed + marital_collapsed + working_status + parent_guardian + children_in_household
 
-# model_cov <- poLCA(
-#   form_cov,
-#   data = data_3step,
-#   nclass = 3,
-#   verbose = FALSE,
-#   nrep = 10) #probs.start = saved_start_probs_cov
-
-# for fixed starting probs
-model_cov <- poLCA(
-  form_cov,
-  data = data_3step,
-  nclass = 3,
-  probs.start = master_class_definitions,
-  nrep = 1, # Only need 1 rep because we are giving it the "correct" answer to start with
-  maxiter = 1000,
-  verbose = FALSE
-)
+if (exists("master_class_definitions")) {
+  #
+  model_cov <- poLCA(
+    form_cov,
+    data = data_3step,
+    nclass = 3,
+    verbose = FALSE,
+    nrep = 10)
+} else {
+  # for fixed starting probs
+  model_cov <- poLCA(
+    form_cov,
+    data = data_3step,
+    nclass = 3,
+    probs.start = master_class_definitions,
+    nrep = 1, # Only need 1 rep because we are giving it the "correct" answer to start with
+    maxiter = 1000,
+    verbose = FALSE
+  )
+}
 
 print_poLCA_stars(model_cov)
 
@@ -267,7 +275,7 @@ profiles_tab
 # "classify-analyse" approach
 
 # extract class membership from basic model
-data_3step$predicted_class <- model0_3$predclass[data0$marital_status != "blank"]
+data_3step$predicted_class <- model0_3$predclass[data_null$marital_status != "blank"]
 
 # create a binary variable for specific class care about (e.g., Class 2)
 # Returns 1 if Class 2, 0 if Class 1 or 3
@@ -294,7 +302,7 @@ new_data <- data.frame(age = levels(data_3step$Age))
 # just plot existing posterior probabilities against age for specific class
 
 # get probability of being in Class 2 for every person
-class2_prob <- model0_3$posterior[data0$marital_status != "blank", 2]
+class2_prob <- model0_3$posterior[data_null$marital_status != "blank", 2]
 
 covariate_names <-
   c("Age", "Gender", "social_grade", "ethnicity_grp", "marital_status",
@@ -482,75 +490,26 @@ if (FALSE) {
 
   most_frequent_row
 
-  #####################
-  # include covariates
-  #####################
-
-  data_cov <- data_null
-
-  #####################################
-  # three-step approach
-  # to predict class membership
-  # point estimate with no uncertainty
-
-  data_cov$predclass <- factor(data_cov$predclass)
-
-  # form_2step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status"
-  form_2step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
-
-  ## simplify merge data groups
-
-  # otherwise strong separation
-
-  data_recoded <- data_cov |>
-    mutate(
-      house_tenure = case_when(
-        house_tenure %in% c("Own outright", "Own with a mortgage", "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)") ~ "Owns",
-        house_tenure %in% c("Rent from a private landlord", "Rent from my local authority", "Rent from a housing association") ~ "Rents",
-        house_tenure %in% c("Neither I live with my parents, family or friends but pay some rent to them", "Neither I live rent-free with my parents, family or friends") ~ "Friends / family",
-        TRUE ~ as.character(house_tenure) # keep all other levels as they are
-      ),
-
-      Age = case_when(
-        Age %in% c("18-24", "25-34", "35-44") ~ "under 45",
-        Age %in% c("45-54", "55+") ~ "45+",
-        TRUE ~ as.character(Age)
-      ),
-
-      working_status = case_when(
-        working_status %in% c("Working full time", "Working part time") ~ "Working",
-        TRUE ~ as.character(working_status)
-      ),
-
-      parent_guardian = case_when(
-        parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
-        # parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "over 18",
-        TRUE ~ as.character(parent_guardian)
-      )
-    )
-
-  # res_2step <- multinom(form_2step, data = data_cov)
-  res_2step <- multinom(form_2step, data = data_recoded)
-
-  summary(res_2step)  # coefficients
+  ######################################################
+  # plots
 
   # latex table
-  gtsummary::tbl_regression(res_2step, exponentiate = TRUE) |>
+  gtsummary::tbl_regression(res_3step, exponentiate = TRUE) |>
     gtsummary::as_gt() |>
     gt::as_latex()
 
   # effect plots (averaged over non-focal covariates)
-  plot(Effect(focal.predictors = "social_grade", mod = res_2step))
-  plot(Effect(focal.predictors = "Gender", mod = res_2step))
-  plot(Effect(focal.predictors = "Age", mod = res_2step))
-  plot(Effect(focal.predictors = "ethnicity_grp", mod = res_2step))
+  plot(Effect(focal.predictors = "social_grade", mod = res_3step))
+  plot(Effect(focal.predictors = "Gender", mod = res_3step))
+  plot(Effect(focal.predictors = "Age", mod = res_3step))
+  plot(Effect(focal.predictors = "ethnicity_grp", mod = res_3step))
 
-  plot(allEffects(mod = res_2step), main = "")
+  plot(allEffects(mod = res_3step), main = "")
 
   # predicted probabilities across age, social grades
-  preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "social_grade"))
-  # preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "Gender"))
-  # preds_cov <- ggeffects::ggpredict(res_2step, terms = c("Age [all]", "ethnicity_grp"))
+  preds_cov <- ggeffects::ggpredict(res_3step, terms = c("Age [all]", "social_grade"))
+  # preds_cov <- ggeffects::ggpredict(res_3step, terms = c("Age [all]", "Gender"))
+  # preds_cov <- ggeffects::ggpredict(res_3step, terms = c("Age [all]", "ethnicity_grp"))
 
   # # ggeffects version
   # plot(preds_cov) +
@@ -573,7 +532,7 @@ if (FALSE) {
 
   gg2
 
-  ggsave(plot = gg2, path = "figures", filename = "pred_effect_2step_plot.png",
+  ggsave(plot = gg2, path = "figures", filename = "pred_effect_3step_plot.png",
          width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
   save(preds_cov, file = "output_data/lca_covariates_two_step.RData")
@@ -581,7 +540,7 @@ if (FALSE) {
 
   ## marginal effect forest plot ---
 
-  eff_list <- allEffects(mod = res_2step)
+  eff_list <- allEffects(mod = res_3step)
 
   eff_df <- map_dfr(eff_list, ~{
 
@@ -665,78 +624,6 @@ if (FALSE) {
          width = 8, height = 6, units = "in", dpi = 320, bg = "white")
 
 
-  #######################################################
-  ## include covariates _directly_ in latent class model
-
-  data_direct_sub <- data_complete
-
-  # form_cov <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade + ethnicity_grp
-  form_cov <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
-    # Age + Gender + social_grade + marital_status + working_status + parent_guardian + children_in_household
-    # Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household
-    Age + Gender + social_grade + marital_status + parent_guardian + children_in_household
-
-  model_direct_sub <- poLCA(form_cov, data = data_direct_sub, nclass = 3, maxiter = 10000, graphs = TRUE)
-  summary(model_direct_sub)
-
-  data_direct_sub$predclass <- model_direct_sub$predclass
-  data_direct_sub$posterior <- model_direct_sub$posterior
-
-  # regression coefficients
-  model_direct_sub$coeff
-
-  save(data_direct_sub, model_direct_sub, file = "output_data/lca_covariates_direct_subformula.RData")
-
-
-  ## simplify merge groups ##
-
-  # otherwise strong separation
-
-  data_direct_recoded <- data_complete |>
-    mutate(
-      house_tenure = case_when(
-        house_tenure %in% c("Own outright", "Own with a mortgage", "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)") ~ "Owns",
-        house_tenure %in% c("Rent from a private landlord", "Rent from my local authority", "Rent from a housing association") ~ "Rents",
-        TRUE ~ as.character(house_tenure) # keep all other levels as they are
-      ),
-
-      Age = case_when(
-        Age %in% c("18-24", "25-34", "35-44") ~ "under 45",  ##TODO: would this be better as 3 groups, or <55 as a group
-        Age %in% c("45-54", "55+") ~ "45+",
-        TRUE ~ as.character(Age)
-      ),
-
-      working_status = case_when(
-        working_status %in% c("Working full time", "Working part time") ~ "Working",
-        TRUE ~ as.character(working_status)
-      ),
-
-      parent_guardian = case_when(
-        parent_guardian %in% c("4 years and under", "5 to 11 years", "12 to 16 years", "17 to 18 years") ~ "18 and under",
-        TRUE ~ as.character(parent_guardian)
-      )
-    )
-
-  # form_cov <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~ Age + Gender + social_grade + ethnicity_grp
-  form_cov <- cbind(vacc_last_yr, vacc_next_yr, mmr_doses, vacc_eff, concerned) ~
-    # Age + Gender + social_grade + marital_status + house_tenure + working_status + parent_guardian + children_in_household
-    # Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household
-    Age + Gender + social_grade + marital_status + parent_guardian + children_in_household
-
-  model_direct_recoded <- poLCA(form_cov, data = data_direct_recoded, nclass = 3, maxiter = 10000, graphs = TRUE)
-  model_direct_recoded
-
-  data_direct_recoded$predclass <- model_direct_recoded$predclass
-  data_direct_recoded$posterior <- model_direct_recoded$posterior
-
-  # regression coefficients
-  model_direct_recoded$coeff
-
-  save(data_direct_recoded, model_direct_recoded, file = "output_data/lca_covariates_direct_recoded.RData")
-
-  ########
-  # plots
-  ########
 
   # stacked bar chart proportions
   gg3 <-

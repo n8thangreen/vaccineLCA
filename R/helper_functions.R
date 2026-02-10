@@ -96,7 +96,8 @@ create_profile_table <- function(model, var_labels, class_names = NULL) {
     data_color(columns = starts_with("Pr"), palette = "Blues", domain = c(0, 1))
 }
 
-#
+#' so dont always overwrite
+#'
 save_data <- function(data, filename) {
   if (SAVE_MODE) {
     if (grepl("\\.rds$", filename, ignore.case = TRUE)) {
