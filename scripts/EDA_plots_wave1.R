@@ -1,14 +1,6 @@
-
+# EDA plots for wave 1 data
 
 # average marginal effects (AME) ---
-
-##TODO:
-
-## classify-analyse approach
-
-# 1. Fit regression (Class ~ Demographics)
-# distinct_classes is hard-coded class assignment from Step 1
-model <- multinom(predicted_class ~ age + sex + income, data = data_3step)
 
 # 2. Calculate Average Marginal Effects
 # "variables" tells R which variable to vary.
@@ -65,27 +57,10 @@ print(paste("Average Probability of Class 2 at Age 30:", round(avg_prob_class2, 
 # include covariates
 #####################
 
-data_cov <- data_null
-
 #####################################
 # three-step approach
 # to predict class membership
 # point estimate with no uncertainty
-
-data_cov$predclass <- factor(data_cov$predclass)
-
-# form_2step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status"
-
-# use simplified merge data groups
-# otherwise strong separation
-
-form_2step <- "predclass ~ Age_Group_Binary + Gender + social_grade + ethnicity_grp + marital_status +
-                           house_tenure_grouped + working_status_grouped + parent_guardian18 + children_in_household"
-
-# res_2step <- multinom(form_2step, data = data_cov)
-res_2step <- multinom(form_2step, data = data_recoded)
-
-summary(res_2step)  # coefficients
 
 # latex table
 gtsummary::tbl_regression(res_2step, exponentiate = TRUE) |>
@@ -128,8 +103,6 @@ gg2
 
 ggsave(plot = gg2, path = "figures", filename = "pred_effect_2step_plot_wave1.png",
        width = 8, height = 6, units = "in", dpi = 320, bg = "white")
-
-save(preds_cov, file = "output_data/lca_covariates_two_step_wave1.RData")
 
 # --------------------------------
 ## marginal effect forest plot ---
@@ -325,6 +298,7 @@ ggsave(plot = gg5, path = "figures", filename = "pred_effect_single_plot_wave1.p
 
 library(effects)
 library(margins)
+library(ggtern)
 
 ##TODO:
 
@@ -342,7 +316,6 @@ plot(m_effects)
 
 # ternary plot
 
-library(ggtern)
 
 ggdata <- as_tibble(data_direct_sub$posterior, .name_repair = "unique")
 

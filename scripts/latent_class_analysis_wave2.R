@@ -118,7 +118,8 @@ if(exists("model0_7")) poLCA.lrt(model0_7, model0_6)
 
 lapply(model0_3$probs, round, 2)
 
-# assign people to classes
+# assign people to classes ---
+
 data_null$posterior <- model0_3$posterior
 data_null$predclass <- factor(model0_3$predclass)
 
@@ -178,30 +179,38 @@ print(paste("Entropy:", round(entropy_score, 3)))
 
 # --- multinomial regression relative to baseline ---
 
+# remove blank entries
+
 data_3step <- data_null |>
   filter(marital_status != "blank") |>
          # ethnicity_grp != "Prefer not to say") |>
   droplevels() #
 
-form_3step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status + house_tenure + working_status + parent_guardian + children_in_household"
+# missing house_tenure
+form_3step <- "predclass ~ Age + Gender + social_grade + ethnicity_grp + marital_status + working_status + parent_guardian + children_in_household"
 
-res_3step <- multinom(form_3step, data = data_cov)
+res_3step <- multinom(form_3step, data = data_3step)
 
-summary(res_3step)  # coefficients
-
+print(broom::tidy(res_3step), n=1000)
 
 ##############################
 # single step with covariates
 
+data_cov <- data_null |>
+  filter(marital_status != "blank",
+  ethnicity_grp != "Prefer not to say") |>
+  droplevels() #
+
 # formula
 form_cov <- cbind(vacc_eff, concerned, vacc_important) ~
-  Age + Gender + social_grade + ethnicity_collapsed + marital_collapsed + working_status + parent_guardian + children_in_household
+  Age + Gender + social_grade + ethnicity_collapsed + marital_status + working_status + parent_guardian18 + children_in_household
+  # Age + Gender + social_grade + ethnicity_collapsed + marital_collapsed + working_status + parent_guardian + children_in_household
 
 if (exists("master_class_definitions")) {
   #
   model_cov <- poLCA(
     form_cov,
-    data = data_3step,
+    data = data_cov,
     nclass = 3,
     verbose = FALSE,
     nrep = 10)
@@ -209,7 +218,7 @@ if (exists("master_class_definitions")) {
   # for fixed starting probs
   model_cov <- poLCA(
     form_cov,
-    data = data_3step,
+    data = data_cov,
     nclass = 3,
     probs.start = master_class_definitions,
     nrep = 1, # Only need 1 rep because we are giving it the "correct" answer to start with
