@@ -95,3 +95,19 @@ create_profile_table <- function(model, var_labels, class_names = NULL) {
     cols_move(columns = `Pr(4)`, after = `Pr(2)`) %>%
     data_color(columns = starts_with("Pr"), palette = "Blues", domain = c(0, 1))
 }
+
+#
+save_data <- function(data, filename) {
+  if (SAVE_MODE) {
+    if (grepl("\\.rds$", filename, ignore.case = TRUE)) {
+      saveRDS(data, filename)
+    } else if (grepl("\\.RData$", file = filename, ignore.case = TRUE)) {
+      save(data, filename)
+    } else {
+      write.csv(data, filename, row.names = FALSE)
+    }
+    message("✅ Saved: ", filename)
+  } else {
+    message("⚠️ Skipped: ", filename)
+  }
+}

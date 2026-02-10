@@ -18,12 +18,18 @@ library(marginaleffects)
 set.seed(123)
 
 # # assume this is the model with the reproducible order
+# # so that classes are in the same order
+#
 # saved_start_probs_0 <- model0_3$probs.start
 # saved_start_probs_cov <- model_cov$probs.start
-# save(saved_start_probs_0, saved_start_probs_cov, file = here::here("data/saved_start_probs"))
-# load(here::here("data/saved_start_probs"))
+#
+# save(saved_start_probs_0, saved_start_probs_cov,
+#      file = here::here("data/saved_start_probs.RData"))
+# load(here::here("data/saved_start_probs.RData"))
 
 load(here::here("../data_clean_wave2.RData"))
+
+SAVE_MODE <- FALSE
 
 # model formula (all variables must be factors or integers)
 # no covariates
@@ -110,8 +116,7 @@ if (check_num_classes) {
 # This object contains the exact probability matrices for every class
 master_class_definitions <- model0_3$probs
 
-save(master_class_definitions, file = "output_data/locked_class_defs.RData")
-
+save_data(master_class_definitions, filename = here::here("output_data/locked_class_defs.RData"))
 
 # likelihood ratio test
 poLCA.lrt(model0_3, model0_2)
@@ -127,10 +132,11 @@ lapply(model0_3$probs, round, 2)
 data_null$posterior <- model0_3$posterior
 data_null$predclass <- model0_3$predclass
 
-save(data_null, file = "output_data/lca_no_covariates_wave2.RData")
+save_data(data_null, filename = here::here("output_data/lca_no_covariates_wave2.RData"))
 
 # ----------------
-# pretty table ---
+# pretty table
+# ----------------
 
 class_shares <- round(model0_3$P * 100, 1)
 
@@ -162,7 +168,7 @@ profiles_tab <-
 
 profiles_tab
 
-gtsave(profiles_tab, filename = "tables/profiles_tab_wave2.png")
+gtsave(profiles_tab, filename = here::here("tables/profiles_tab_wave2.png"))
 
 
 ###############################################
