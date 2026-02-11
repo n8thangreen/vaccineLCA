@@ -166,18 +166,125 @@ gtsave(profiles_tab, filename = here::here("tables/profiles_tab_wave2.png"))
 # include covariates
 #####################
 
-###############################################
-# bias-adjusted 3-Step approach
-# to predict class membership
-# point estimate with no uncertainty
-
 # check class separation ---
 
 entropy_score <- calc_entropy(model0_3)  # 0.84 so not bad
 print(paste("Entropy:", round(entropy_score, 3)))
 # If this is < 0.90, consider one-step approach
 
+###############################################
+# bias-adjusted 3-step approach
+# to predict class membership
+# point estimate with no uncertainty
 
+weights_df <- get_bch_weights(model0_3)
+
+# Merge weights back to your original data
+# We also keep the posterior probabilities for sanity checking
+step3_data <- cbind(clean_data, weights_df)
+
+# --- STEP 3: The Regression ---
+
+# OPTION A: If your weights are all positive (Ideal Scenario)
+# You run a weighted multinomial regression.
+# Note: You must "expand" the dataset so each person appears 3 times (once per class)
+# weighted by their BCH weight for that class.
+
+# 1. Reshape to "Long" format
+long_data <- step3_data %>%
+  mutate(id = row_number()) %>%
+  tidyr::pivot_longer(
+    cols = starts_with("bch_weight_class"),
+    names_to = "target_class_label",
+    values_to = "bch_weight"
+  ) %>%
+  mutate(
+    # Convert "bch_weight_class1" to just "1"
+    target_class = as.factor(gsub("bch_weight_class", "", target_class_label))
+  )
+
+# 2. Run the Weighted Model
+# We predict the 'target_class' using the weights
+# Note: nnet::multinom allows weights
+final_model <- multinom(
+  target_class ~ Age + Gender + area_id,
+  data = long_data,
+  weights = bch_weight,
+  trace = FALSE
+)
+
+summary(final_model)
+
+# OPTION B: If you have Negative Weights (Common Scenario)
+# 'multinom' will error out.
+# The "Robust" fix is to truncate negative weights to a tiny positive number (e.g., 0.0001)
+# This introduces a tiny amount of bias but allows the model to run.
+
+long_data_robust <- long_data %>%
+  mutate(bch_weight_robust = ifelse(bch_weight < 0, 0.00001, bch_weight))
+
+final_model_robust <- multinom(
+  target_class ~ Age + Gender + area_id,
+  data = long_data_robust,
+  weights = bch_weight_robust,
+  trace = FALSE
+)
+
+print(final_model_robust)
+
+# Verification:
+# to check if the BCH adjustment is working:
+#
+# Look at the D matrix (inside the function).
+# If the diagonal values are high (> 0.8), your classes are
+# clean and BCH won't change much.
+#
+# If the diagonal is low (< 0.7), BCH weights will be large
+# (and potentially negative), meaning the adjustment is working hard to fix the bias.
+
+# brms instead of multinom ---
+
+library(brms)
+
+# 1. Clean the Weights for Stan
+# Stan requires strictly positive weights.
+# We replace negative weights with a tiny number (epsilon) and
+# ensure the variable is numeric.
+data_long_brms <- data_long %>%
+  mutate(
+    bch_weight_clean = ifelse(bch_weight < 0, 0.00001, bch_weight),
+    target_class = as.factor(target_class),
+    area_id = as.factor(area_id)
+  )
+
+# 2. Define the Formula
+# syntax: outcome | weights(weight_column) ~ Fixed_Effects + Random_Effects
+brms_formula <- bf(
+  target_class | weights(bch_weight_clean) ~
+    Age + Gender + social_grade + (1 | borough_name)
+)
+
+# 3. Run the Model
+# family = categorical uses the softmax/multinomial link
+fit_bch <- brm(
+  formula = brms_formula,
+  data = data_long_brms,
+  family = categorical(link = "logit"),
+  chains = 4,
+  cores = 4,
+  iter = 2000,
+  # helps convergence with weighted data
+  control = list(adapt_delta = 0.95)
+)
+
+# 4. View Results
+summary(fit_bch)
+
+
+
+
+#################################################
+# 'classify-analyse' approach
 # --- multinomial regression relative to baseline ---
 
 # remove blank entries
@@ -194,7 +301,7 @@ res_3step <- multinom(form_3step, data = data_3step)
 
 print(broom::tidy(res_3step), n=1000)
 
-##############################
+###################################################
 # single step with covariates
 
 data_cov <- data_null |>
@@ -354,8 +461,9 @@ area_summary <- data_cov %>%
   select(-count)
 
 area_summary_wide <-
-  area_summary|>
-  tidyr::pivot_wider(names_from = "predclass", values_from = "percentage")
+  area_summary |>
+  tidyr::pivot_wider(names_from = "predclass",
+                     values_from = "percentage")
 
 
 
