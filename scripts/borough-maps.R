@@ -1,6 +1,7 @@
 # london borough maps
 
 library(dplyr)
+library(stringr)
 library(sf)
 library(patchwork)
 
@@ -43,10 +44,12 @@ stacked_plot <- (p1 / p2 / p3) +
   plot_layout(guides = "collect") +
   plot_annotation(title = "London Boroughs by Class")
 
+stacked_plot
+
 ggsave(here::here("figures/london_boroughs_classes_stacked.png"),
-       plot = final_layout,
-       width = 6,
-       height = 15,
+       plot = stacked_plot,
+       width = 8,
+       height = 12,
        dpi = 300,
        bg = "white")
 
@@ -68,9 +71,11 @@ single_plot <-
   theme_void() +
   theme(legend.position = "right")
 
+single_plot
+
 ggsave(here::here("figures/london_boroughs_classes_single.png"),
        plot = single_plot,
-       width = 6,
-       height = 15,
+       width = 8,
+       height = 12,
        dpi = 300,
        bg = "white")

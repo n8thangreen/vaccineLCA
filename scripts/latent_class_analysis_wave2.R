@@ -242,7 +242,7 @@ print(final_model_robust)
 # If the diagonal is low (< 0.7), BCH weights will be large
 # (and potentially negative), meaning the adjustment is working hard to fix the bias.
 
-# brms instead of multinom ---
+# --- brms instead of multinom ---
 
 library(brms)
 
@@ -453,7 +453,6 @@ for (cov in covariate_names) {
 
 # without area id in model ---
 
-
 area_summary <- data_cov %>%
   group_by(borough_name, predclass) %>%
   summarise(count = n()) %>%
@@ -467,7 +466,7 @@ area_summary_wide <-
 
 
 
-
+print(na.omit(area_summary_wide), n = 100)
 
 
 
