@@ -41,7 +41,8 @@ data_complete <- na.omit(data[, c(
   "Age", "Age_Group_Binary", "Gender", "social_grade", "ethnicity_grp", "ethnicity_collapsed",
   "marital_status", "marital_collapsed",
   "working_status", "working_status_grouped",
-  "parent_guardian18", "parent_guardian", "children_in_household")])
+  "parent_guardian18", "parent_guardian", "children_in_household",
+  "borough_name")])
 
 data_null <- data_complete
 
@@ -229,6 +230,9 @@ if (exists("master_class_definitions")) {
 
 print_poLCA_stars(model_cov)
 
+data_cov$posterior <- model_cov$posterior
+data_cov$predclass <- factor(model_cov$predclass)
+
 # --- class table ---
 
 # We use colMeans of the posterior because class probabilities vary per person now
@@ -341,20 +345,17 @@ for (cov in covariate_names) {
 # with area id
 
 # without area id in model ---
-##TODO:
 
-results_df <- clean_data %>%
-  mutate(
-    lca_class = lca_model$predclass,
-    prob_class1 = lca_model$posterior[,1],
-    prob_class2 = lca_model$posterior[,2],
-    prob_class3 = lca_model$posterior[,3]
-  )
 
-area_summary <- results_df %>%
-  group_by(area_id, lca_class) %>%
+area_summary <- data_cov %>%
+  group_by(borough_name, predclass) %>%
   summarise(count = n()) %>%
-  mutate(percentage = count / sum(count))
+  mutate(percentage = count / sum(count)) |>
+  select(-count)
+
+area_summary_wide <-
+  area_summary|>
+  tidyr::pivot_wider(names_from = "predclass", values_from = "percentage")
 
 
 
