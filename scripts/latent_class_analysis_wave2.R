@@ -447,7 +447,6 @@ for (cov in covariate_names) {
 }
 
 
-
 ##################################################################
 # with area id
 
@@ -464,6 +463,7 @@ area_summary_wide <-
   tidyr::pivot_wider(names_from = "predclass",
                      values_from = "percentage")
 
+# area_summary_wide[which(area_summary_wide$`3` > 0.65), ]
 
 
 print(na.omit(area_summary_wide), n = 100)

@@ -476,19 +476,22 @@ for (cov in covariate_names) {
 ##################################################################
 # with area id
 
-
 # without area id in model ---
-##TODO: missing variable
 
-# results_df <- clean_data %>%
-#   mutate(
-#     lca_class = lca_model$predclass,
-#     prob_class1 = lca_model$posterior[,1],
-#     prob_class2 = lca_model$posterior[,2],
-#     prob_class3 = lca_model$posterior[,3]
-#   )
-#
-# area_summary <- results_df %>%
-#   group_by(area_id, lca_class) %>%
-#   summarise(count = n()) %>%
-#   mutate(percentage = count / sum(count))
+area_summary <- data_cov %>%
+  group_by(borough_name, predclass) %>%
+  summarise(count = n()) %>%
+  mutate(percentage = count / sum(count)) |>
+  select(-count)
+
+area_summary_wide <-
+  area_summary |>
+  tidyr::pivot_wider(names_from = "predclass",
+                     values_from = "percentage")
+
+# area_summary_wide[which(area_summary_wide$`3` > 0.65), ]
+
+
+print(na.omit(area_summary_wide), n = 100)
+
+

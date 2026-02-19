@@ -10,6 +10,8 @@
 #' @export
 process_survey_wave <- function(survey_data, output_path = NULL) {
 
+  postcode_lookup_table <- read.csv(here::here("data-raw/postcode_sector_borough_lookup.csv"))
+
   # 2. Standardize Column Names
   data <- survey_data |>
     # Outcomes ---
@@ -150,8 +152,13 @@ process_survey_wave <- function(survey_data, output_path = NULL) {
     data$house_tenure <- as.factor(data$house_tenure)
   }
 
+  # mis-named
   if ("Ethnicity...78" %in% names(data)) {
     data <- data |> dplyr::rename(borough_name = "Ethnicity...78")
+  } else if ("postcode_sector" %in% names(data)) {
+    data <- data |>
+      mutate(postcode_sector = toupper(stringr::str_squish(postcode_sector))) %>%
+      left_join(postcode_lookup_table, by = "postcode_sector")
   }
 
   # 6. Ethnicity Handling (Internal Column Only)
