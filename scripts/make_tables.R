@@ -333,18 +333,20 @@ writeLines(as.character(latex_code), "tables/regn_table_campaign_hear.tex")
 load("output_data/lca_with_covariates.RData")
 
 column_vars <- "predclass"
-row_vars <- c("Age", "Gender", "social_grade", "marital_status", "house_tenure",
-              "working_status", "parent_guardian", "children_in_household")
+row_vars <- c("Age", "Gender", "social_grade", "marital_status", #"house_tenure",
+              "working_status", "parent_guardian", "children_in_household", "ethnicity_grp")
 
-data_complete <- na.omit(data_full[, c(column_vars, row_vars)]) |>
-  mutate(house_tenure =
-           case_match(
-             house_tenure,
-             "Neither I live rent-free with my parents, family or friends" ~ "Rent-free",
-             "Neither I live with my parents, family or friends but pay some rent to them" ~ "Family/ friends but pay rent",
-             "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)" ~
-             "Shared ownership scheme",
-             .default = house_tenure)) |>
+# data_complete <- na.omit(data_cov[, c(column_vars, row_vars)]) |>        # with covariate LCA
+data_complete <- na.omit(data_null[, c(column_vars, row_vars)]) |>      # no covariates LCA
+# data_complete <- na.omit(data_full[, c(column_vars, row_vars)]) |>
+  # mutate(house_tenure =
+  #          case_match(
+  #            house_tenure,
+  #            "Neither I live rent-free with my parents, family or friends" ~ "Rent-free",
+  #            "Neither I live with my parents, family or friends but pay some rent to them" ~ "Family/ friends but pay rent",
+  #            "Own (part-own) through shared ownership scheme (i.e. pay part mortgage, part rent)" ~
+  #            "Shared ownership scheme",
+  #            .default = house_tenure)) |>
   rename_with(~ str_to_sentence(str_replace_all(., "_", " ")))
 
 table1 <- data_complete %>%
@@ -360,10 +362,12 @@ table1 <- data_complete %>%
 
 table1
 
+gtsave(as_gt(table1), filename = here::here("tables/covariates_by_class_table.png"))
+
 latex_code <- as_gt(table1) %>%
   gt::as_latex()
 
-writeLines(as.character(latex_code), "tables/results_table.tex")
+writeLines(as.character(latex_code), "tables/covariates_by_class_table.tex")
 
 #########################
 # LCA regression results

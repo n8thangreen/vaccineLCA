@@ -162,9 +162,9 @@ profiles_tab
 
 gtsave(profiles_tab, filename = here::here("tables/profiles_tab_wave2.png"))
 
-#####################
+####################################################
 # include covariates
-#####################
+####################################################
 
 # check class separation ---
 
@@ -185,9 +185,9 @@ step3_data <- cbind(clean_data, weights_df)
 
 # --- STEP 3: The Regression ---
 
-# OPTION A: If your weights are all positive (Ideal Scenario)
-# You run a weighted multinomial regression.
-# Note: You must "expand" the dataset so each person appears 3 times (once per class)
+## OPTION A: If your weights are all positive
+# run a weighted multinomial regression.
+# Note: must "expand" the dataset so each person appears 3 times (once per class)
 # weighted by their BCH weight for that class.
 
 # 1. Reshape to "Long" format
@@ -215,10 +215,10 @@ final_model <- multinom(
 
 summary(final_model)
 
-# OPTION B: If you have Negative Weights (Common Scenario)
+## OPTION B: If have Negative Weights (Common Scenario)
 # 'multinom' will error out.
-# The "Robust" fix is to truncate negative weights to a tiny positive number (e.g., 0.0001)
-# This introduces a tiny amount of bias but allows the model to run.
+# "Robust" fix is to truncate negative weights to a tiny positive number (e.g., 0.0001)
+# introduces a tiny amount of bias but allows the model to run
 
 long_data_robust <- long_data %>%
   mutate(bch_weight_robust = ifelse(bch_weight < 0, 0.00001, bch_weight))
@@ -281,8 +281,6 @@ fit_bch <- brm(
 summary(fit_bch)
 
 
-
-
 #################################################
 # 'classify-analyse' approach
 # --- multinomial regression relative to baseline ---
@@ -316,7 +314,7 @@ form_cov <- cbind(vacc_eff, concerned, vacc_important) ~
 
 if (exists("master_class_definitions")) {
   #
-  model_cov <- poLCA(
+  model_cov <- poLCA::poLCA(
     form_cov,
     data = data_cov,
     nclass = 3,
@@ -324,7 +322,7 @@ if (exists("master_class_definitions")) {
     nrep = 10)
 } else {
   # for fixed starting probs
-  model_cov <- poLCA(
+  model_cov <- poLCA::poLCA(
     form_cov,
     data = data_cov,
     nclass = 3,
@@ -339,6 +337,8 @@ print_poLCA_stars(model_cov)
 
 data_cov$posterior <- model_cov$posterior
 data_cov$predclass <- factor(model_cov$predclass)
+
+save(data_cov, file = here::here("data/data_cov_single_step_poLCA.RData"))
 
 # --- class table ---
 
@@ -476,7 +476,7 @@ print(na.omit(area_summary_wide), n = 100)
 # dont eval
 if (FALSE) {
 
-  # average marginal effects (AME) ---
+  # --- average marginal effects (AME) ---
 
   ##TODO:
 
@@ -608,7 +608,7 @@ if (FALSE) {
   most_frequent_row
 
   ######################################################
-  # plots
+  # plots & tables
 
   # latex table
   gtsummary::tbl_regression(res_3step, exponentiate = TRUE) |>
@@ -739,7 +739,6 @@ if (FALSE) {
 
   ggsave(plot = gg_eff_grid, path = "figures", filename = "pred_effect_grid_plot.png",
          width = 8, height = 6, units = "in", dpi = 320, bg = "white")
-
 
 
   # stacked bar chart proportions
