@@ -287,6 +287,7 @@ radar_plot <-
     group.colours = my_colors,
     legend.position = "bottom"
   )
+
 radar_plot
 
 ggsave(plot = radar_plot, path = here::here("figures"),
