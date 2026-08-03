@@ -181,7 +181,7 @@ weights_df <- get_bch_weights(model0_3)
 
 # Merge weights back to your original data
 # We also keep the posterior probabilities for sanity checking
-step3_data <- cbind(clean_data, weights_df)
+step3_data <- cbind(data_complete, weights_df)
 
 # --- STEP 3: The Regression ---
 
