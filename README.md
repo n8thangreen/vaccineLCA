@@ -1,4 +1,4 @@
-# Vaccine analysis
+# Vaccine Latent Class Analysis
 
 **Analysis of the "Why We Get Vaccinated" Pan-London Campaign Survey**
 
